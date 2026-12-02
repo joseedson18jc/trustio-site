@@ -26,6 +26,14 @@ const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const LLM_API_KEY = Deno.env.get("TRUSTIO_LLM_API_KEY") ?? Deno.env.get("LLM_API_KEY") ?? Deno.env.get("XAI_API_KEY") ?? "";
 const LLM_BASE_URL = (Deno.env.get("TRUSTIO_LLM_BASE_URL") ?? Deno.env.get("LLM_BASE_URL") ?? "https://api.x.ai/v1").replace(/\/$/, "");
 const LLM_MODEL = (Deno.env.get("TRUSTIO_LLM_MODEL") ?? Deno.env.get("LLM_MODEL") ?? "grok-4").trim();
+// Teste grátis (01/12/2026): só texto, respostas curtas e no máximo 4 perguntas (cota no banco).
+// Com o segredo TESTE_LLM_API_KEY, quem está no teste é atendido pela Venice (API OpenAI-compatível);
+// sem ele, o teste continua no modelo da Trustio. Assinantes não mudam.
+const TESTE_LLM_API_KEY = (Deno.env.get("TESTE_LLM_API_KEY") ?? "").trim();
+const TESTE_LLM_BASE_URL = (Deno.env.get("TESTE_LLM_BASE_URL") ?? "https://api.venice.ai/api/v1").trim().replace(/\/$/, "");
+const TESTE_LLM_MODEL = (Deno.env.get("TESTE_LLM_MODEL") ?? "deepseek-v4-1-flash-1017-uncensored").trim();
+const TESTE_MAX_TOKENS = Math.min(4096, Math.max(256, Math.floor(Number(Deno.env.get("TESTE_MAX_TOKENS")) || 800)));
+const TESTE_CONCISO = "Teste grátis: responda de forma completa, mas concisa (no máximo uns 400 palavras), em texto.";
 
 // Nome do modelo que vai na chamada, nesta ordem: app_settings.llm_model; o que o próprio
 // servidor anuncia em GET /models (com um modelo só na lista, vale esse; com vários, como num
@@ -355,6 +363,15 @@ Deno.serve(async (req) => {
   }
   const leadId = reservation.lead_id!;
   const release = () => admin.rpc("release_chat_message", { p_lead_id: leadId });
+  // Teste grátis: só texto. Foto ou áudio não consome a pergunta.
+  const ehTeste = !reservation.subscriber;
+  const testeVenice = ehTeste && TESTE_LLM_API_KEY.length > 0;
+  if (ehTeste && (audio || imagens.length)) {
+    await release();
+    return json(403, { error: "somente_texto" }, origin);
+  }
+  const BASE_URL = testeVenice ? TESTE_LLM_BASE_URL : LLM_BASE_URL;
+  const API_KEY = testeVenice ? TESTE_LLM_API_KEY : LLM_API_KEY;
 
   let transcricaoAudio = "";
   if (audio) {
@@ -438,15 +455,15 @@ Deno.serve(async (req) => {
   const pedido = typeof body.modelo === "string" ? body.modelo.slice(0, 200) || null : pref?.modelo ?? null;
   // 25 s, como a descoberta do modelo logo abaixo: a primeira consulta depois de muito tempo pode
   // acordar o servidor, e um tempo curto aqui faria a escolha cair para o padrão sem motivo.
-  const escolhido = pedido ? escolhaPermitida(await modelosEscolhiveis(admin, 25_000), pedido, !!reservation.subscriber) : null;
-  const modeloConfigurado = escolhido ?? await modeloDoBanco(admin);
-  let modelo = await modeloDaChamada(modeloConfigurado);
+  const escolhido = !testeVenice && pedido ? escolhaPermitida(await modelosEscolhiveis(admin, 25_000), pedido, !!reservation.subscriber) : null;
+  const modeloConfigurado = testeVenice ? TESTE_LLM_MODEL : escolhido ?? await modeloDoBanco(admin);
+  let modelo = testeVenice ? TESTE_LLM_MODEL : await modeloDaChamada(modeloConfigurado);
   console.log("llm_modelo", modelo);
   // Janela do plano: o servidor da Trustio anuncia uma para o teste e outra para assinantes, e
   // recebe o plano em cada pedido (ele mesmo barra o que passar da janela do teste). Servidor que
   // não anuncia (outro provedor) não recebe o campo, e vale LLM_CONTEXTO.
   const plano = reservation.subscriber ? "pago" : "teste";
-  const contextoDoServidor = (await catalogoDoServidor(25_000))?.contexto ?? null;
+  const contextoDoServidor = testeVenice ? null : (await catalogoDoServidor(25_000))?.contexto ?? null;
   const janela = contextoDoServidor ? contextoDoServidor[plano] : LLM_CONTEXTO;
   // Busca na web: com a chave da Exa, só no servidor da Trustio (o formato de ferramentas foi testado
   // nele) e sem fotos. A ferramenta só é oferecida ao modelo se a conta ainda puder buscar hoje.
@@ -472,6 +489,7 @@ Deno.serve(async (req) => {
     "Priorize a precisão factual. Não invente dados, fontes ou detalhes; não apresente inferências como fatos; indique incerteza quando houver e evite afirmações absolutas sem fundamento.",
     ...(skillAtiva ? [blocoDaSkill(skillAtiva)] : []),
     ...(buscaLigada ? [instrucoesDeBusca(hoje, fala === "conversa")] : buscaSituacao?.acesso === "teste" ? [SEM_BUSCA] : []),
+    ...(ehTeste ? [TESTE_CONCISO] : []),
     ...(fala === "conversa" ? ["A pessoa está conversando com você por voz e a sua resposta será lida em voz alta. Responda em tom de conversa, curto (de duas a quatro frases), sem listas, tabelas, código, fórmulas nem Markdown."] : []),
   ].join("\n\n");
 
@@ -482,15 +500,17 @@ Deno.serve(async (req) => {
   type OpcoesDaChamada = { semRaciocinio?: boolean; maxTokens?: number };
   // Botão parar: um só sinal corta qualquer chamada ao modelo deste envio, em andamento ou futura.
   const cortar = new AbortController();
-  const pedirModelo = (mensagens: unknown[], comBusca: boolean, opcoes: OpcoesDaChamada = {}) => fetch(`${LLM_BASE_URL}/chat/completions`, {
+  const pedirModelo = (mensagens: unknown[], comBusca: boolean, opcoes: OpcoesDaChamada = {}) => fetch(`${BASE_URL}/chat/completions`, {
     method: "POST",
     signal: cortar.signal,
-    headers: { "Authorization": `Bearer ${LLM_API_KEY}`, "Content-Type": "application/json", "X-Trustio-Plano": plano },
+    headers: { "Authorization": `Bearer ${API_KEY}`, "Content-Type": "application/json", "X-Trustio-Plano": plano },
     body: JSON.stringify({
       model: modelo, messages: mensagens, stream: true, temperature: 0.2,
       ...(comBusca ? { tools: [FERRAMENTA_BUSCA] } : {}),
       stream_options: { include_usage: true },
-      ...(opcoes.maxTokens ? { max_tokens: opcoes.maxTokens } : LLM_MAX_TOKENS ? { max_tokens: LLM_MAX_TOKENS } : {}),
+      ...(opcoes.maxTokens ? { max_tokens: opcoes.maxTokens } : ehTeste ? { max_tokens: TESTE_MAX_TOKENS } : LLM_MAX_TOKENS ? { max_tokens: LLM_MAX_TOKENS } : {}),
+      // Venice: sem o prompt de sistema próprio dela, vale só o da Trustio.
+      ...(testeVenice ? { venice_parameters: { include_venice_system_prompt: false } } : {}),
       ...(LLAMA_TIMINGS ? { timings_per_token: true } : {}),
       ...(contextoDoServidor ? { trustio_plano: plano } : {}),
       // Conversa por voz: o servidor da Trustio responde sem raciocínio, para a fala começar na hora.
@@ -617,7 +637,7 @@ Deno.serve(async (req) => {
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
       saida = controller;
-      send({ conversation_id: convId, limite: LLM_MAX_TOKENS, modelo, skill: skillAtiva,
+      send({ conversation_id: convId, limite: ehTeste ? TESTE_MAX_TOKENS : LLM_MAX_TOKENS, modelo, skill: skillAtiva,
         ...(transcricaoAudio ? { mensagem_usuario: message } : {}) });
     },
     // Navegador foi embora: só para de enviar; a leitura do modelo segue.
@@ -798,7 +818,7 @@ Deno.serve(async (req) => {
       await reader.cancel().catch(() => {});
       for (let i = 0; i < 20 && !foiParado(); i++) {
         await new Promise((r) => setTimeout(r, 2000));
-        const ok = await fetch(`${LLM_BASE_URL}/models`, { headers: { "Authorization": `Bearer ${LLM_API_KEY}` }, signal: AbortSignal.timeout(3000) })
+        const ok = await fetch(`${BASE_URL}/models`, { headers: { "Authorization": `Bearer ${API_KEY}` }, signal: AbortSignal.timeout(3000) })
           .then((r) => r.ok).catch(() => false);
         if (ok) break;
       }
@@ -895,6 +915,14 @@ Deno.serve(async (req) => {
 
     if (full) {
       await admin.from("messages").insert({ conversation_id: convId, user_id: user.id, role: "assistant", content: full.slice(inicioDoFinal).trim() || full, model: modelo });
+      // Última pergunta do teste respondida: encerra o teste agora, e o site já mostra os planos.
+      const fimDoTeste = ehTeste && reservation.remaining === 0
+        ? await admin.rpc("encerrar_teste_por_cota", { p_lead_id: leadId })
+            .then(({ data, error }: { data: unknown; error: unknown }) => {
+              if (error) console.error("encerrar_teste_erro", error);
+              return typeof data === "string" ? data : null;
+            })
+        : null;
       await admin.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", convId);
       if (interrompido) send({ error: "stream_interrompido" });
       // A segunda rodada (depois da busca) falhou, mas a primeira já tinha escrito algo: avisa.
@@ -914,7 +942,7 @@ Deno.serve(async (req) => {
         janela,
         remaining: reservation.remaining ?? null,
         limit: reservation.subscriber ? null : reservation.limit,
-        trial_ends_at: reservation.trial_ends_at ?? null,
+        trial_ends_at: fimDoTeste ?? reservation.trial_ends_at ?? null,
       });
     } else {
       // Nada de texto. Só devolve a pergunta à cota se nada chegou ao navegador: raciocínio

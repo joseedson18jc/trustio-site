@@ -1,6 +1,7 @@
 {
   "_nota": "Os diálogos de demonstração são traduzidos para quem lê em inglês entender o caso de uso; o produto em si fala português. Nomes de ferramenta (consultar_pedido, criar_etiqueta…) são código e ficam iguais.",
   "text": {
+    "VoiceAI com xAI | Agentes de voz e texto da Trustio": "VoiceAI with xAI | Trustio voice and text agents",
     "VoiceAI powered by xSpace | Trustio — agentes Omnichannel de voz e texto no Brasil": "VoiceAI powered by xSpace | Trustio — Omnichannel voice and text agents in Brazil",
     "Agentes Omnichannel: voz, WhatsApp, Telegram, e-mail, SMS, iMessage e agenda. Modelos Grok Voice da xAI orquestrados pela Trustio, com telefonia, guardrails e registros hospedados no Brasil.": "Omnichannel agents: voice, WhatsApp, Telegram, email, SMS, iMessage and calendar. xAI's Grok Voice models orchestrated by Trustio, with telephony, guardrails and logs hosted in Brazil.",
     "Trustio VoiceAI · powered by xSpace": "Trustio VoiceAI · powered by xSpace",

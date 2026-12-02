@@ -20,6 +20,7 @@ import {
 import { SKILLS, blocoDaSkill, skillDoPedido } from "./skills.ts";
 import { type ModeloEscolhivel, escolhaPermitida, normalizarModelos, temBuscaPropria } from "./modelos.ts";
 import { idDoPedido, vigiarParada } from "./parar.ts";
+import { BLOQUEIO_MENOR, declaraMenor } from "./menor.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -490,7 +491,21 @@ Deno.serve(async (req) => {
     try { hoje = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "full" }).format(new Date()); }
     catch { /* fica a data ISO */ }
   }
+  // Trava de menor (menor.ts): conta que já declarou ter menos de 18 anos fica marcada para sempre
+  // (só a equipe limpa) e todo pedido leva o bloqueio de conteúdo adulto no topo do prompt. A marca
+  // nasce de uma declaração em primeira pessoa nesta mensagem ou nas anteriores desta conversa.
+  const { data: leadMenor, error: erroMenor } = await admin.from("crm_leads").select("menor_declarado_em").eq("id", leadId).maybeSingle();
+  if (erroMenor) console.error("menor_ler", erroMenor);
+  let contaMenor = !!(leadMenor as { menor_declarado_em?: string | null } | null)?.menor_declarado_em;
+  if (!contaMenor && (declaraMenor(message) ||
+      (history ?? []).some((m: { role: string; content: unknown }) => m.role === "user" && declaraMenor(String(m.content ?? ""))))) {
+    contaMenor = true;
+    const { error } = await admin.from("crm_leads").update({ menor_declarado_em: new Date().toISOString() })
+      .eq("id", leadId).is("menor_declarado_em", null);
+    if (error) console.error("menor_marcar", error);
+  }
   const systemPrompt = [
+    ...(contaMenor ? [BLOQUEIO_MENOR] : []),
     promptComPreferencias(
       typeof promptRow?.value === "string" ? promptRow.value : "Você é a Trustio, uma assistente de IA privada. Responda em português do Brasil.",
       pref,

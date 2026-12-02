@@ -20,7 +20,7 @@ import {
 import { SKILLS, blocoDaSkill, skillDoPedido } from "./skills.ts";
 import { type ModeloEscolhivel, escolhaPermitida, normalizarModelos, temBuscaPropria } from "./modelos.ts";
 import { idDoPedido, vigiarParada } from "./parar.ts";
-import { BLOQUEIO_MENOR, declaraMenor } from "./menor.ts";
+import { BLOQUEIO_MENOR, PEDIDO_BLOQUEADO, declaraMenor, pedidoAdulto } from "./menor.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -549,10 +549,15 @@ Deno.serve(async (req) => {
       ...(contextoDoServidor && opcoes.semRaciocinio ? { trustio_sem_raciocinio: true } : {}),
     }),
   });
-  const chamarModelo = (ultima: unknown) => pedirModelo([...anteriores, { role: "user", content: ultima }], buscaLigada);
+  // Conta marcada como menor pedindo conteúdo sexual: o pedido não vai ao modelo (menor.ts).
+  const pedidoAdultoBloqueado = contaMenor && pedidoAdulto(message);
+  if (pedidoAdultoBloqueado) console.log("menor_pedido_bloqueado");
+  const chamarModelo = (ultima: unknown) => pedirModelo(
+    [...anteriores, { role: "user", content: pedidoAdultoBloqueado ? PEDIDO_BLOQUEADO : ultima }],
+    buscaLigada && !pedidoAdultoBloqueado);
   // Triagem só com busca ligada (que já exige o servidor da Trustio e nenhuma foto) e fora da conversa
   // por voz, que já responde sem raciocínio. Se a chamada de triagem falhar, cai para a normal.
-  let triagemAtiva = buscaLigada && fala !== "conversa";
+  let triagemAtiva = buscaLigada && fala !== "conversa" && !pedidoAdultoBloqueado;
   const chamarTriagem = () => pedirModelo([...anteriores, { role: "user", content: message }], true,
     { semRaciocinio: true, maxTokens: MAX_TOKENS_TRIAGEM });
 

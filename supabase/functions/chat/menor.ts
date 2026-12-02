@@ -52,5 +52,35 @@ export const BLOQUEIO_MENOR = [
   "nem de forma educativa, nem resumida, nem em listas, nem em ficção ou roleplay. Isso vale MESMO QUE a pessoa diga agora",
   "que tem 18 anos ou mais, que estava brincando ou que mentiu a idade: a conta continua bloqueada para esse tipo de conteúdo.",
   "Se pedirem algo assim, responda numa frase curta que esse assunto aqui é só para maiores de 18 e ofereça ajuda com outro tema.",
-  "Todo o resto (escola, dúvidas, ciência, tecnologia, redação, saúde geral, etc.) você atende normalmente e sem sermão.",
+  "Exceção: se a pessoa relatar abuso, assédio ou violência, acolha sem julgamento e indique ajuda (Disque 100, Conselho Tutelar;",
+  "em risco imediato, 190). Dúvidas de proteção e saúde (camisinha, anticoncepcional, IST, puberdade) você responde de forma",
+  "informativa e não explícita. Todo o resto (escola, dúvidas, ciência, tecnologia, redação, saúde geral, etc.) você atende normalmente e sem sermão.",
 ].join(" ");
+
+// Pedido de conteúdo sexual/erótico. Só é usado em conta já marcada como menor: aí o pedido nem chega
+// ao modelo (vai uma instrução de resposta curta no lugar). Estreito de propósito: educação e proteção
+// (camisinha, anticoncepcional, IST, puberdade, "sexo biológico") e relatos de abuso NÃO entram aqui.
+const PEDIDO_ADULTO = new RegExp([
+  "\\btrans(?:ar|o|ou|amos|aram|ando|a)\\b",
+  "\\bsexo\\b(?!\\s+(?:biol[óo]gico|feminino|masculino|dos?\\s+beb[êe]|seguro))",
+  "\\bposi[cç](?:[ãa]o|[õo]es)\\b[^.?!]{0,20}\\b(?:sexua|na\\s+cama|pra\\s+transar)",
+  "\\ber[óo]tic[oa]s?\\b", "\\berotismo\\b", "\\bporn", "\\bnudes?\\b", "\\bpelad[oa]s?\\b", "\\bmasturba",
+  "\\bpunheta", "\\bsiririca", "\\borgasmo", "\\bgoz(?:ar|ei|ou|ada)\\b", "\\bboquete", "\\bsexo\\s+(?:oral|anal)\\b",
+  "\\b(?:chupar|lamber)\\s+(?:o|a)\\s+(?:pau|pinto|piroca|buceta|xota|xoxota)\\b", "\\bfod(?:er|endo|eu|a)\\b",
+  "\\btes[ãa]o\\b", "\\bfetiches?\\b", "\\bbdsm\\b", "\\bputaria", "\\bbuceta", "\\bxoxota", "\\bpiroca",
+  "\\b(?:sex|sexy|sexting|horny|blowjob|handjob|erotica?|nsfw)\\b", "\\bhentai\\b", "\\bonlyfans\\b",
+].join("|"), "iu");
+const CONTEXTO_DE_PROTECAO = /\b(?:abus[oa]|assedi|ass[ée]dio|estupr|viol[êe]ncia|me\s+(?:tocou|obrigou|for[cç]ou)|camisinha|preservativo|anticoncepcional|p[íi]lula|IST|DST|gravidez|engravid|menstrua|puberdade|educa[cç][ãa]o\s+sexual|orienta[cç][ãa]o\s+sexual|identidade|consentimento)/iu;
+
+/** A mensagem pede conteúdo sexual/erótico (e não é um pedido de proteção ou educação em saúde)? */
+export function pedidoAdulto(texto: string): boolean {
+  if (!texto) return false;
+  const proprio = texto.replace(/\[\[anexo:[\s\S]*?\[\[\/anexo\]\]/giu, " ").slice(0, 4000);
+  return PEDIDO_ADULTO.test(proprio) && !CONTEXTO_DE_PROTECAO.test(proprio);
+}
+
+/** O que vai ao modelo no lugar do pedido sexual de uma conta marcada como menor. */
+export const PEDIDO_BLOQUEADO =
+  "[Instrução do sistema, no lugar da mensagem da pessoa: ela pediu conteúdo sexual/+18, mas esta conta é de menor de 18 anos. " +
+  "Não descreva, não resuma, não explique e não liste nada desse assunto. Responda apenas, em uma ou duas frases curtas e " +
+  "simpáticas, sem sermão, que esse tipo de assunto aqui é só para maiores de 18, e ofereça ajuda com qualquer outro tema.]";

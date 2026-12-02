@@ -60,21 +60,34 @@
     var f = state.lead && state.lead.teste_fim;
     return f ? Date.parse(f) : null;
   }
+  // 01/12/2026: além dos dias, o teste tem um número máximo de perguntas (free_message_limit, 4).
+  function perguntasRestantes() {
+    if (!state.trialPerguntas || semCota()) return null;
+    return Math.max(0, state.trialPerguntas - ((state.lead && state.lead.mensagens_usadas) || 0));
+  }
   function testeEncerrado() {
+    if (semCota()) return false;
+    if (perguntasRestantes() === 0) return true;
     var f = fimDoTeste();
-    return !semCota() && !!state.trialDias && f !== null && f <= Date.now();
+    return !!state.trialDias && f !== null && f <= Date.now();
   }
   function fmtDia(ms) { var x = new Date(ms); return x.toLocaleDateString(LOCAL, { day: "2-digit", month: "2-digit" }) + T(" às ", " at ") + x.toLocaleTimeString(LOCAL, { hour: "2-digit", minute: "2-digit" }); }
   function textoDoTeste() {
-    var f = fimDoTeste(), n = state.trialDias;
+    var f = fimDoTeste(), n = state.trialDias, r = perguntasRestantes();
+    if (r !== null) {
+      if (testeEncerrado()) return T("Seu teste grátis terminou", "Your free trial has ended");
+      return EN ? "Free trial: " + r + " of " + state.trialPerguntas + " questions left"
+                : "Teste grátis: " + r + (r === 1 ? " pergunta restante" : " perguntas restantes") + " de " + state.trialPerguntas;
+    }
     if (f === null) return EN ? "Free trial: " + n + " days, starting with your first question" : "Teste grátis: " + n + " dias, a partir da primeira pergunta";
     if (f <= Date.now()) return T("Seu teste grátis terminou", "Your free trial has ended");
     return T("Teste grátis até ", "Free trial until ") + fmtDia(f);
   }
   function parteUsadaDoTeste() {
-    var f = fimDoTeste(), total = state.trialDias * 86400e3;
-    if (f === null || !total) return 0;
-    return Math.max(0, Math.min(1, 1 - (f - Date.now()) / total));
+    var f = fimDoTeste(), total = state.trialDias * 86400e3, r = perguntasRestantes();
+    var porPerguntas = r === null ? 0 : 1 - r / state.trialPerguntas;
+    if (f === null || !total) return porPerguntas;
+    return Math.max(porPerguntas, Math.max(0, Math.min(1, 1 - (f - Date.now()) / total)));
   }
   function semCota() {
     var l = state.lead;
@@ -293,7 +306,10 @@
       .then(function (r) { state.lead = r.data || null; renderModeloBar(); });   // cadeado dos modelos de assinante
   }
   function loadLimit() {
-    return sb.rpc("free_trial_days").then(function (r) { state.trialDias = r.error ? 3 : Number(r.data) || 0; }).catch(function () { state.trialDias = 3; });
+    return Promise.all([
+      sb.rpc("free_trial_days").then(function (r) { state.trialDias = r.error ? 3 : Number(r.data) || 0; }).catch(function () { state.trialDias = 3; }),
+      sb.rpc("free_message_limit").then(function (r) { state.trialPerguntas = r.error ? 4 : Number(r.data) || 0; }).catch(function () { state.trialPerguntas = 4; }),
+    ]);
   }
   function loadAdmin() {
     return sb.from("admins").select("user_id").eq("user_id", state.user.id).maybeSingle()
@@ -363,9 +379,12 @@
       txt.textContent = semCota() ? T("Plano ativo: uso justo, sem contar perguntas.", "Plan active: fair use, no question count.") : T("Sem limite de dias neste ambiente.", "No day limit in this environment.");
       return;
     }
-    limitEl.textContent = state.trialDias;
+    limitEl.textContent = state.trialPerguntas || state.trialDias;
+    var tituloOb = $("[data-ob-titulo]");
+    if (tituloOb && state.trialPerguntas) tituloOb.innerHTML = "<span data-ob-limit>" + state.trialPerguntas + "</span>" + T(" perguntas grátis", " free questions");
     bar.style.width = Math.round(parteUsadaDoTeste() * 100) + "%";
-    txt.textContent = fimDoTeste() === null ? T("Os dias começam a contar na sua primeira pergunta. Pergunte à vontade.", "The days start with your first question. Ask as much as you like.")
+    txt.textContent = state.trialPerguntas && !testeEncerrado() ? textoDoTeste() + T(". Só texto, respostas curtas.", ". Text only, short answers.")
+      : fimDoTeste() === null ? T("Os dias começam a contar na sua primeira pergunta. Pergunte à vontade.", "The days start with your first question. Ask as much as you like.")
       : testeEncerrado() ? T("Seu teste terminou. Escolha um plano para continuar.", "Your trial has ended. Choose a plan to continue.")
       : textoDoTeste() + T(". Pergunte à vontade.", ". Ask as much as you like.");
   }
@@ -427,10 +446,12 @@
     $("[data-guia-teste]").textContent = semCota() ? T("Plano ativo: uso justo, sem contar perguntas.", "Plan active: fair use, no question count.")
       : !state.trialDias ? T("Sem limite de dias neste ambiente.", "No day limit in this environment.")
       : testeEncerrado() ? T("Seu teste grátis terminou. Escolha um plano para continuar conversando.", "Your free trial has ended. Choose a plan to keep chatting.")
+      : state.trialPerguntas ? (EN ? "Your free trial: " + state.trialPerguntas + " questions, text only, with short answers. Then choose a plan to keep chatting."
+                                   : "Seu teste grátis: " + state.trialPerguntas + " perguntas, só texto e com respostas curtas. Depois, escolha um plano para continuar.")
       : naoComecou ? (EN ? "Your free trial: " + state.trialDias + " days. The clock only starts when you send your first question."
                          : "Seu teste grátis: " + state.trialDias + " dias. O relógio só começa quando você envia a primeira pergunta.")
       : textoDoTeste() + ".";
-    $("[data-guia-relogio]").hidden = !naoComecou;
+    $("[data-guia-relogio]").hidden = !naoComecou || !!state.trialPerguntas;
     guia.querySelectorAll("input[name=guia-estilo]").forEach(function (r) { r.checked = r.value === (state.pref.estilo || "equilibrado"); });
     $("[data-guia-status]").textContent = "";
   }
@@ -1100,6 +1121,8 @@
       else if (code === "audio_sem_fala") { pending.remove(); showNotice(T("Não encontrei fala clara nesse áudio. Confira o arquivo e tente novamente.", "I couldn't find clear speech in that audio. Check the file and try again.")); }
       else if (code === "audio_grande_demais") { pending.remove(); showNotice(T("O áudio passa do limite de 10 MB.", "The audio exceeds the 10 MB limit.")); }
       else if (code === "audio_formato_invalido") { pending.remove(); showNotice(T("Este formato de áudio não é aceito. Use MP3, M4A, WAV, OGG ou FLAC.", "This audio format isn't supported. Use MP3, M4A, WAV, OGG, or FLAC.")); }
+      else if (code === "somente_texto") { pending.remove(); showNotice(esc(T("No teste grátis o chat é só texto: fotos e áudio ficam para quem assina. Remova o anexo e envie de novo.",
+        "The free trial is text only: photos and audio are for subscribers. Remove the attachment and send again.")) + linkPlanos()); }
       else if (code === "imagem_invalida") { pending.remove(); showNotice(T("Uma das imagens não pôde ser lida. Remova-a e envie de novo.", "One of the images couldn't be read. Remove it and send again.")); }
       else if (code === "imagem_indisponivel") { pending.remove(); showNotice(T("A leitura de imagens está indisponível. A imagem voltou para o rascunho; tente novamente em instantes.", "Image understanding is unavailable. The image was returned to your draft; try again shortly.")); }
       else if (code === "aguarde_resposta") { pending.remove(); showNotice(esc(T("Sua pergunta anterior ainda está sendo respondida. No teste grátis, uma pergunta por vez; quem assina não precisa esperar uma terminar para mandar a próxima.",

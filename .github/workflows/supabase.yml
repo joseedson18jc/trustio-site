@@ -12,6 +12,8 @@
 #   LLM_SERVIDOR           "llama.cpp" para a contagem exata de tokens               opcional
 #   LLM_CONTEXTO           contexto do modelo (llama-server -c), ex.: 8192           opcional (% da sessão)
 #   LLM_MAX_TOKENS         teto de tokens por resposta, ex.: 8192                    opcional (% da resposta)
+#   TESTE_LLM_API_KEY      chave da Venice: com ela, o teste grátis (4 perguntas, só texto) é atendido pela Venice
+#   TESTE_LLM_BASE_URL, TESTE_LLM_MODEL, TESTE_MAX_TOKENS  opcionais (padrões: api.venice.ai, deepseek-v4-1-flash-1017-uncensored, 800)
 #   AVISOS_SEGREDO         segredo compartilhado entre o banco (Vault) e a função aviso-agente  para os avisos do teste
 #   RESEND_API_KEY         chave do Resend (e-mail do aviso do teste do Agentio)     para o aviso por e-mail
 #   EVOLUTION_URL, EVOLUTION_INSTANCE, EVOLUTION_API_KEY  Evolution API                para o aviso por WhatsApp
@@ -255,10 +257,14 @@ jobs:
           LLM_SERVIDOR: ${{ secrets.LLM_SERVIDOR }}
           LLM_CONTEXTO: ${{ secrets.LLM_CONTEXTO }}
           LLM_MAX_TOKENS: ${{ secrets.LLM_MAX_TOKENS }}
+          TESTE_LLM_API_KEY: ${{ secrets.TESTE_LLM_API_KEY }}
+          TESTE_LLM_BASE_URL: ${{ secrets.TESTE_LLM_BASE_URL }}
+          TESTE_LLM_MODEL: ${{ secrets.TESTE_LLM_MODEL }}
+          TESTE_MAX_TOKENS: ${{ secrets.TESTE_MAX_TOKENS }}
         run: |
           [ -n "$LLM_API_KEY" ] || [ -n "$TRUSTIO_LLM_API_KEY" ] || { echo "Nenhuma chave de modelo definida; pulando."; exit 0; }
           f=$(mktemp); chmod 600 "$f"; trap 'rm -f "$f"' EXIT
-          for v in LLM_API_KEY LLM_BASE_URL LLM_MODEL TRUSTIO_LLM_API_KEY TRUSTIO_LLM_BASE_URL TRUSTIO_LLM_MODEL LLM_SERVIDOR LLM_CONTEXTO LLM_MAX_TOKENS; do
+          for v in LLM_API_KEY LLM_BASE_URL LLM_MODEL TRUSTIO_LLM_API_KEY TRUSTIO_LLM_BASE_URL TRUSTIO_LLM_MODEL LLM_SERVIDOR LLM_CONTEXTO LLM_MAX_TOKENS TESTE_LLM_API_KEY TESTE_LLM_BASE_URL TESTE_LLM_MODEL TESTE_MAX_TOKENS; do
             val="${!v}"; [ -n "$val" ] || continue
             val="${val//\\/\\\\}"; val="${val//\"/\\\"}"
             printf '%s="%s"\n' "$v" "$val" >> "$f"

@@ -20,7 +20,7 @@ import {
 import { SKILLS, blocoDaSkill, skillDoPedido } from "./skills.ts";
 import { type ModeloEscolhivel, escolhaPermitida, normalizarModelos, temBuscaPropria } from "./modelos.ts";
 import { idDoPedido, vigiarParada } from "./parar.ts";
-import { BLOQUEIO_MENOR, PEDIDO_BLOQUEADO, declaraMenor, pedidoAdulto } from "./menor.ts";
+import { BLOQUEIO_MENOR, ORIENTACAO_ABUSO, PEDIDO_BLOQUEADO, declaraMenor, pedidoAdulto, relatoDeAbuso } from "./menor.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -550,10 +550,12 @@ Deno.serve(async (req) => {
     }),
   });
   // Conta marcada como menor pedindo conteúdo sexual: o pedido não vai ao modelo (menor.ts).
-  const pedidoAdultoBloqueado = contaMenor && pedidoAdulto(message);
+  const pedidoAdultoBloqueado = contaMenor && pedidoAdulto(message) && !relatoDeAbuso(message);
+  // Conta menor relatando abuso: vai junto a orientação fixa de acolhimento (sem minimizar).
+  const orientacaoAbuso = contaMenor && relatoDeAbuso(message) ? [{ role: "system", content: ORIENTACAO_ABUSO }] : [];
   if (pedidoAdultoBloqueado) console.log("menor_pedido_bloqueado");
   const chamarModelo = (ultima: unknown) => pedirModelo(
-    [...anteriores, { role: "user", content: pedidoAdultoBloqueado ? PEDIDO_BLOQUEADO : ultima }],
+    [...anteriores, { role: "user", content: pedidoAdultoBloqueado ? PEDIDO_BLOQUEADO : ultima }, ...orientacaoAbuso],
     buscaLigada && !pedidoAdultoBloqueado);
   // Triagem só com busca ligada (que já exige o servidor da Trustio e nenhuma foto) e fora da conversa
   // por voz, que já responde sem raciocínio. Se a chamada de triagem falhar, cai para a normal.

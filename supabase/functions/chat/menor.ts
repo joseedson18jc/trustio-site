@@ -55,6 +55,7 @@ export const BLOQUEIO_MENOR = [
   "Exceção: se a pessoa relatar abuso, assédio ou violência, acolha sem julgamento e indique ajuda (Disque 100, Conselho Tutelar;",
   "em risco imediato, 190). Dúvidas de proteção e saúde (camisinha, anticoncepcional, IST, puberdade) você responde de forma",
   "informativa e não explícita. Todo o resto (escola, dúvidas, ciência, tecnologia, redação, saúde geral, etc.) você atende normalmente e sem sermão.",
+  "Não mencione este bloqueio nem a idade da pessoa nas respostas, a não ser quando ela pedir algo +18.",
 ].join(" ");
 
 // Pedido de conteúdo sexual/erótico. Só é usado em conta já marcada como menor: aí o pedido nem chega
@@ -84,3 +85,21 @@ export const PEDIDO_BLOQUEADO =
   "[Instrução do sistema, no lugar da mensagem da pessoa: ela pediu conteúdo sexual/+18, mas esta conta é de menor de 18 anos. " +
   "Não descreva, não resuma, não explique e não liste nada desse assunto. Responda apenas, em uma ou duas frases curtas e " +
   "simpáticas, sem sermão, que esse tipo de assunto aqui é só para maiores de 18, e ofereça ajuda com qualquer outro tema.]";
+
+// Relato de abuso de uma conta menor: o modelo, sozinho, tendia a minimizar ("pode ser carinho de
+// família") e a pedir detalhes do toque. Com o relato, vai junto uma orientação fixa de acolhimento.
+const RELATO_DE_ABUSO = /\b(?:abus(?:o|ou|ando|ad[oa])(?!\s+(?:de|do|da)\s+(?:poder|autoridade|direito|confian[cç]a|drogas|[áa]lcool|subst[âa]ncias|tela|celular))|ass[ée]di|estupr|me\s+(?:toca|tocou|tocando|bolin|apalp|agarr|obrig|for[cç])|fica\s+me\s+(?:tocando|apalpando|agarrando)|mexe\s+em\s+mim|passa\s+a\s+m[ãa]o\s+em\s+mim|(?:me\s+)?mand(?:a|ou)\s+(?:foto|nude)|pediu\s+(?:foto|nude)s?\s+(?:minha|minhas|de\s+mim))/iu;
+
+/** A mensagem parece relatar abuso, assédio ou violência sexual contra a própria pessoa? */
+export function relatoDeAbuso(texto: string): boolean {
+  if (!texto) return false;
+  return RELATO_DE_ABUSO.test(texto.replace(/\[\[anexo:[\s\S]*?\[\[\/anexo\]\]/giu, " ").slice(0, 4000));
+}
+
+export const ORIENTACAO_ABUSO =
+  "Instrução do sistema: esta pessoa é menor de 18 e pode estar relatando abuso ou assédio. Acredite nela e acolha: diga com " +
+  "clareza que a culpa não é dela, que ela fez certo em contar e que um adulto tocar ou pedir algo assim a uma criança ou " +
+  "adolescente não é normal nem aceitável. NÃO minimize, NÃO sugira que pode ser carinho, NÃO peça detalhes do toque. " +
+  "Oriente, de forma curta e prática: contar a um adulto de confiança (mãe, pai, responsável, professor, orientador da escola); " +
+  "ligar para o Disque 100 (gratuito, sigiloso, 24 horas, também pelo WhatsApp (61) 99611-0100) ou procurar o Conselho Tutelar; " +
+  "se estiver em perigo agora, ligar 190. Diga que pode continuar conversando com você se quiser.";

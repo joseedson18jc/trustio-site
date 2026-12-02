@@ -46,6 +46,12 @@ begin
   -- 01/12/2026: teste grátis com no máximo free_message_limit perguntas (4), além da janela em dias.
   -- Ao bater o limite, o teste termina agora (teste_fim = now()): o site trava e mostra os planos.
   if not v_livre and v_limit > 0 and v_lead.mensagens_usadas >= v_limit then
+    -- A última pergunta ainda está sendo respondida: se ela falhar, é devolvida à cota. Não encerra
+    -- o teste agora (senão a devolução viraria uma pergunta perdida); pede para aguardar.
+    if v_lead.em_andamento_ate > now() then
+      return jsonb_build_object('ok', false, 'error', 'aguarde_resposta',
+        'retry_after', greatest(1, ceil(extract(epoch from v_lead.em_andamento_ate - now())))::integer);
+    end if;
     perform set_config('trustio.teste_rpc', 'on', true);
     update public.crm_leads
        set teste_fim = case when teste_fim is null or teste_fim > now() then now() else teste_fim end,

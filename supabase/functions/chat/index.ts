@@ -26,13 +26,19 @@ const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const LLM_API_KEY = Deno.env.get("TRUSTIO_LLM_API_KEY") ?? Deno.env.get("LLM_API_KEY") ?? Deno.env.get("XAI_API_KEY") ?? "";
 const LLM_BASE_URL = (Deno.env.get("TRUSTIO_LLM_BASE_URL") ?? Deno.env.get("LLM_BASE_URL") ?? "https://api.x.ai/v1").replace(/\/$/, "");
 const LLM_MODEL = (Deno.env.get("TRUSTIO_LLM_MODEL") ?? Deno.env.get("LLM_MODEL") ?? "grok-4").trim();
-// Teste grátis (01/12/2026): só texto, respostas curtas e no máximo 4 perguntas (cota no banco).
-// Com o segredo TESTE_LLM_API_KEY, quem está no teste é atendido pela Venice (API OpenAI-compatível);
-// sem ele, o teste continua no modelo da Trustio. Assinantes não mudam.
+// Venice (API OpenAI-compatível), com a chave no segredo TESTE_LLM_API_KEY. Desde 01/12/2026 atende
+// todo mundo: quem está no teste (só texto, respostas curtas, no máximo 4 perguntas, cota no banco)
+// e quem paga (sem limite de perguntas, com fotos, áudio e busca na web da própria Venice).
+// PAGOS_NA_VENICE=0 devolve os pagantes ao modelo da Trustio (LLM_*/TRUSTIO_LLM_*). Sem a chave,
+// tudo volta ao modelo da Trustio.
 const TESTE_LLM_API_KEY = (Deno.env.get("TESTE_LLM_API_KEY") ?? "").trim();
 const TESTE_LLM_BASE_URL = (Deno.env.get("TESTE_LLM_BASE_URL") ?? "https://api.venice.ai/api/v1").trim().replace(/\/$/, "");
 const TESTE_LLM_MODEL = (Deno.env.get("TESTE_LLM_MODEL") ?? "deepseek-v4-1-flash-1017-uncensored").trim();
 const TESTE_MAX_TOKENS = Math.min(4096, Math.max(256, Math.floor(Number(Deno.env.get("TESTE_MAX_TOKENS")) || 800)));
+const PAGOS_NA_VENICE = (Deno.env.get("PAGOS_NA_VENICE") ?? "1").trim() !== "0";
+// Transcrição de áudio na Venice e busca na web dela para pagantes ("auto": só quando a pergunta pede; "off" desliga).
+const VENICE_STT_MODEL = (Deno.env.get("VENICE_STT_MODEL") ?? "openai/whisper-large-v3").trim();
+const VENICE_BUSCA = (Deno.env.get("VENICE_BUSCA") ?? "auto").trim();
 const TESTE_CONCISO = "Teste grátis: responda de forma completa, mas concisa (no máximo uns 400 palavras), em texto.";
 
 // Nome do modelo que vai na chamada, nesta ordem: app_settings.llm_model; o que o próprio
@@ -232,7 +238,8 @@ Deno.serve(async (req) => {
   // provedor ficam restritos a administradores, que são quem precisa deles no painel mestre.
   if (req.method === "GET") {
     const { data: ehAdmin } = await admin.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
-    const configurado = LLM_API_KEY.length > 0;
+    const todosNaVenice = TESTE_LLM_API_KEY.length > 0 && PAGOS_NA_VENICE;
+    const configurado = LLM_API_KEY.length > 0 || todosNaVenice;
     const acesso = await liberacao(admin, user.id);
     return json(200, {
       ok: true,
@@ -244,11 +251,12 @@ Deno.serve(async (req) => {
       pre_assinante: acesso.pre_assinante ?? false,
       modelo_configurado: configurado,
       // Modelos que a pessoa pode escolher (lista do admin). Vazia: só o padrão.
-      modelos: configurado ? await modelosEscolhiveis(admin) : [],
+      // Todo mundo na Venice: um modelo só, sem o seletor dos modelos da Trustio.
+      modelos: configurado && !todosNaVenice ? await modelosEscolhiveis(admin) : [],
       // O modelo efetivo (banco, /models do servidor ou LLM_MODEL), o mesmo que a conversa usa.
       // Sem consultar o servidor: a verificação não pode esperar um GET /models lento.
-      modelo: ehAdmin && configurado ? (await modeloDoBanco(admin)) ?? modeloDescoberto?.id ?? LLM_MODEL : null,
-      provedor: ehAdmin && configurado ? new URL(LLM_BASE_URL).host : null,
+      modelo: ehAdmin && configurado ? (todosNaVenice ? TESTE_LLM_MODEL : (await modeloDoBanco(admin)) ?? modeloDescoberto?.id ?? LLM_MODEL) : null,
+      provedor: ehAdmin && configurado ? new URL(todosNaVenice ? TESTE_LLM_BASE_URL : LLM_BASE_URL).host : null,
     }, origin);
   }
 
@@ -328,7 +336,7 @@ Deno.serve(async (req) => {
   if (!message) return json(400, { error: "mensagem_vazia" }, origin);
 
   // Sem chave do modelo nada é consumido nem gravado.
-  if (!LLM_API_KEY) return json(503, { error: "modelo_nao_configurado" }, origin);
+  if (!LLM_API_KEY && !TESTE_LLM_API_KEY) return json(503, { error: "modelo_nao_configurado" }, origin);
 
   // As datas anunciadas no site valem aqui, não só no texto: ter a chave configurada
   // para atender o acesso antecipado não pode abrir o chat para todo mundo. Vem antes
@@ -365,7 +373,7 @@ Deno.serve(async (req) => {
   const release = () => admin.rpc("release_chat_message", { p_lead_id: leadId });
   // Teste grátis: só texto. Foto ou áudio não consome a pergunta.
   const ehTeste = !reservation.subscriber;
-  const testeVenice = ehTeste && TESTE_LLM_API_KEY.length > 0;
+  const testeVenice = TESTE_LLM_API_KEY.length > 0 && (ehTeste || PAGOS_NA_VENICE);
   if (ehTeste && (audio || imagens.length)) {
     await release();
     return json(403, { error: "somente_texto" }, origin);
@@ -384,10 +392,11 @@ Deno.serve(async (req) => {
       form.append("prompt", audioLanguage === "pt"
         ? "Português do Brasil. O nome da empresa é Trustio, escrito T-R-U-S-T-I-O. Preserve nomes próprios, números, datas e valores exatamente como foram falados."
         : "English. Preserve proper names, numbers, dates, and amounts exactly as spoken.");
-      const r = await fetch(`${LLM_BASE_URL}/audio/transcriptions`, {
+      if (testeVenice) form.append("model", VENICE_STT_MODEL);
+      const r = await fetch(`${BASE_URL}/audio/transcriptions`, {
         method: "POST",
         // A fila do servidor da Trustio atende pagantes antes de quem está no teste.
-        headers: { "Authorization": `Bearer ${LLM_API_KEY}`, "X-Trustio-Plano": reservation.subscriber ? "pago" : "teste" },
+        headers: { "Authorization": `Bearer ${API_KEY}`, "X-Trustio-Plano": reservation.subscriber ? "pago" : "teste" },
         body: form,
         signal: AbortSignal.timeout(120_000),
       });
@@ -510,7 +519,13 @@ Deno.serve(async (req) => {
       stream_options: { include_usage: true },
       ...(opcoes.maxTokens ? { max_tokens: opcoes.maxTokens } : ehTeste ? { max_tokens: TESTE_MAX_TOKENS } : LLM_MAX_TOKENS ? { max_tokens: LLM_MAX_TOKENS } : {}),
       // Venice: sem o prompt de sistema próprio dela, vale só o da Trustio.
-      ...(testeVenice ? { venice_parameters: { include_venice_system_prompt: false } } : {}),
+      // Venice: sem o prompt de sistema próprio dela, vale só o da Trustio. Teste: sem raciocínio
+      // (cabe no teto curto) e sem busca; pagantes: busca na web da Venice quando a pergunta pede.
+      ...(testeVenice ? { venice_parameters: {
+        include_venice_system_prompt: false,
+        ...(ehTeste ? { disable_thinking: true, enable_web_search: "off" }
+                    : { enable_web_search: VENICE_BUSCA === "off" ? "off" : VENICE_BUSCA === "on" ? "on" : "auto" }),
+      } } : {}),
       ...(LLAMA_TIMINGS ? { timings_per_token: true } : {}),
       ...(contextoDoServidor ? { trustio_plano: plano } : {}),
       // Conversa por voz: o servidor da Trustio responde sem raciocínio, para a fala começar na hora.

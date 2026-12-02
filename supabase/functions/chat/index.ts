@@ -518,7 +518,6 @@ Deno.serve(async (req) => {
       ...(comBusca ? { tools: [FERRAMENTA_BUSCA] } : {}),
       stream_options: { include_usage: true },
       ...(opcoes.maxTokens ? { max_tokens: opcoes.maxTokens } : ehTeste ? { max_tokens: TESTE_MAX_TOKENS } : LLM_MAX_TOKENS ? { max_tokens: LLM_MAX_TOKENS } : {}),
-      // Venice: sem o prompt de sistema próprio dela, vale só o da Trustio.
       // Venice: sem o prompt de sistema próprio dela, vale só o da Trustio. Teste: sem raciocínio
       // (cabe no teto curto) e sem busca; pagantes: busca na web da Venice quando a pergunta pede.
       ...(testeVenice ? { venice_parameters: {
@@ -526,7 +525,8 @@ Deno.serve(async (req) => {
         ...(ehTeste ? { disable_thinking: true, enable_web_search: "off" }
                     : { enable_web_search: VENICE_BUSCA === "off" ? "off" : VENICE_BUSCA === "on" ? "on" : "auto" }),
       } } : {}),
-      ...(LLAMA_TIMINGS ? { timings_per_token: true } : {}),
+      // Campo do llama.cpp: a Venice recusa chaves desconhecidas (400), então só vai ao servidor da Trustio.
+      ...(LLAMA_TIMINGS && !testeVenice ? { timings_per_token: true } : {}),
       ...(contextoDoServidor ? { trustio_plano: plano } : {}),
       // Conversa por voz: o servidor da Trustio responde sem raciocínio, para a fala começar na hora.
       ...(contextoDoServidor && fala === "conversa" ? { trustio_voz: true } : {}),

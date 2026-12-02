@@ -342,7 +342,7 @@
 
   function renderQuota() {
     var q = $("[data-quota]");
-    if (semCota() || !state.trialDias) { q.hidden = true; paywall.hidden = true; return; }
+    if (semCota() || (!state.trialDias && !state.trialPerguntas)) { q.hidden = true; paywall.hidden = true; return; }
     q.hidden = false;
     $("[data-quota-bar]").style.width = Math.round(parteUsadaDoTeste() * 100) + "%";
     $("[data-quota-text]").textContent = textoDoTeste();
@@ -372,7 +372,7 @@
   function renderOnboardQuota() {
     var limitEl = $("[data-ob-limit]"), bar = $("[data-ob-bar]"), txt = $("[data-ob-quota]");
     if (!limitEl) return;
-    if (semCota() || !state.trialDias) {
+    if (semCota() || (!state.trialDias && !state.trialPerguntas)) {
       var titulo = $("[data-ob-titulo]");
       if (titulo) titulo.textContent = T("Uso justo", "Fair use");
       bar.style.width = "100%";
@@ -444,8 +444,8 @@
       : T("Este é o seu chat privado.", "This is your private chat.");
     var semRelogio = semCota() || !state.trialDias, naoComecou = !semRelogio && fimDoTeste() === null;
     $("[data-guia-teste]").textContent = semCota() ? T("Plano ativo: uso justo, sem contar perguntas.", "Plan active: fair use, no question count.")
-      : !state.trialDias ? T("Sem limite de dias neste ambiente.", "No day limit in this environment.")
       : testeEncerrado() ? T("Seu teste grátis terminou. Escolha um plano para continuar conversando.", "Your free trial has ended. Choose a plan to keep chatting.")
+      : !state.trialDias && !state.trialPerguntas ? T("Sem limite de dias neste ambiente.", "No day limit in this environment.")
       : state.trialPerguntas ? (EN ? "Your free trial: " + state.trialPerguntas + " questions, text only, with short answers. Then choose a plan to keep chatting."
                                    : "Seu teste grátis: " + state.trialPerguntas + " perguntas, só texto e com respostas curtas. Depois, escolha um plano para continuar.")
       : naoComecou ? (EN ? "Your free trial: " + state.trialDias + " days. The clock only starts when you send your first question."

@@ -37,6 +37,7 @@ export default defineConfig({
         crmNegocios: resolve(import.meta.dirname, "crm/negocios.html"),
         admin: resolve(import.meta.dirname, "admin/index.html"),
         notFound: resolve(import.meta.dirname, "404.html"),
+        provaCandidatos: resolve(import.meta.dirname, "test-to-candidates/index.html"),
         enEmpresas: resolve(import.meta.dirname, "en/empresas.html"),
         enAgentio: resolve(import.meta.dirname, "en/agentio.html"),
         enHome: resolve(import.meta.dirname, "en/index.html"),

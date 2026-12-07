@@ -157,7 +157,12 @@
 
 /* ---------- Tema claro (opt-in via [data-theme="light"], persistido em localStorage) ---------- */
 :root[data-theme="light"] {
-  color-scheme: light;
+  /* "light dark", não só "light": o site tem os dois temas. Com "light" sozinho, o
+     Safari 27.3 (Modo Escuro Adaptativo, iPhone/Mac em modo escuro) trata a página
+     como só-clara e a recolore: o fundo escurece e o texto navy fica invisível.
+     Com "light dark" o Safari não mexe em nada. Os controles nativos continuam
+     claros pela regra logo abaixo. */
+  color-scheme: light dark;
   --blue-signal: #1d5fd6;
   --blue-deep: #dbe6fb;
   --navy: #0a1d3d;
@@ -225,6 +230,9 @@
   color: var(--ice);
   color-scheme: dark;
 }
+
+/* Tema claro: campos e controles nativos continuam claros mesmo com o aparelho em modo escuro. */
+[data-theme="light"] :is(input, select, textarea, button, iframe) { color-scheme: light; }
 
 [data-theme="light"] ::selection { background: rgba(37, 99, 235, 0.22); color: #05070b; }
 [data-theme="light"] .button-light { background: var(--navy); box-shadow: 0 18px 50px rgba(10, 29, 61, 0.22); color: #ffffff; }

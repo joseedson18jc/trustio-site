@@ -52,7 +52,8 @@
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  color-scheme: light;
+  /* "light dark": evita a recoloração do Modo Escuro Adaptativo do Safari 27.3 (ver styles.css). */
+  color-scheme: light dark;
   --blue-signal: #1d5fd6; --blue-deep: #dbe6fb;
   --abyss: #f4f6fa; --surface: #ffffff; --surface-raised: #eef2f8; --surface-deep: #e3ecfb;
   --ice: #0a1d3d; --muted: #55637a; --muted-strong: #33405a; --label-color: #4f5c72;

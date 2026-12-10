@@ -149,7 +149,7 @@ section.s.alt{background:var(--surface)}
 .tcard p{font-size:.97rem}
 .cnpj{margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .cnpj code{font:500 .92rem var(--mono);background:#05070b;border:1px solid var(--line);padding:3px 9px;border-radius:8px;color:var(--t1)}
-.cnpj button{font:500 .9rem var(--body);color:var(--signal);background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cnpj button{font:500 .9rem var(--body);color:var(--signal);background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 10px}
 .honest{margin-top:20px;padding:18px 22px;border-radius:16px;border:1px dashed var(--line-b);background:rgba(37,99,235,.07);color:var(--t1)}
 .manifesto{margin-top:34px;display:flex;gap:22px;align-items:flex-start;color:var(--t2)}
 .manifesto q{font:400 1.2rem/1.45 var(--display);color:var(--t1);quotes:"“" "”";max-width:70ch}
@@ -368,7 +368,8 @@ footer .wrap{display:block}
 
 .pstack{border:1px solid var(--line);border-radius:22px;background:var(--raised);padding:18px;display:flex;flex-direction:column;gap:10px}
 
-.pstack .ph2{display:flex;justify-content:space-between;align-items:baseline;font:600 .95rem var(--body);color:var(--t2);padding:0 4px 4px}
+.pstack .ph2{display:flex;justify-content:space-between;align-items:center;font:600 .95rem var(--body);color:var(--t2);padding:0 4px 4px;gap:12px}
+.pstack .ph2 a.link{display:inline-flex;align-items:center;min-height:44px;padding:0 8px}
 
 .prow{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;background:#0b0f18}
 
@@ -609,10 +610,10 @@ footer .wrap{display:block}
 @media (max-width:1080px){.mnav{display:block}}
 
 /* Bandeira de idioma (o i18n.mjs troca o bloco <!--i18n:lang-->). Compacta para não estourar o cabeçalho. */
-.lang-switch{position:relative;display:inline-flex;align-items:center;gap:6px;flex:none;text-decoration:none;color:var(--t2);font:600 .82rem var(--body);min-height:40px}
+.lang-switch{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;text-decoration:none;color:var(--t2);font:600 .82rem var(--body);min-height:44px;min-width:44px;padding:0 8px}
 .lang-switch svg{width:20px;height:14px;flex:none}
 .lang-switch .lang-switch-troca{width:14px;height:14px}
-@media (max-width:860px){.lang-switch span,.lang-switch .lang-switch-troca{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}}
+@media (max-width:860px){.lang-switch{padding:0}.lang-switch span,.lang-switch .lang-switch-troca{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}}
 
 /* A v4 é só escura. Se a pessoa guardou o tema claro, a página continua escura e legível. */
 html{color-scheme:dark}

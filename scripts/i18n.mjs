@@ -32,6 +32,7 @@ export const PAGINAS = [
   "index.html", "empresas.html", "modelos.html", "voice.html", "agentio.html", "planos.html", "espera.html",
   "manifesto.html", "fundador.html", "privacidade.html", "seats.html",
   "cadastro.html", "entrar.html", "obrigado.html", "404.html",
+  "ia-sem-censura.html", "afiliados.html",
   "juridico/index.html", "app/index.html", "console/index.html",
 ];
 const ESPELHADAS = new Set(PAGINAS);
@@ -168,7 +169,10 @@ function comMarcadores(html, marca, conteudo, onde) {
 
 function marcarIdioma(html, pagina, idioma) {
   html = comMarcadores(html, "alt", alternativos(pagina), "</head>");
-  const ancora = ANCORA_BANDEIRA[pagina] || '<button class="theme-toggle"';
+  const ancora = ANCORA_BANDEIRA[pagina]
+    || (html.includes('<button class="theme-toggle"') ? '<button class="theme-toggle"' : null)
+    || (html.includes('<a class="signin"') ? '<a class="signin"' : null);
+  if (!ancora) throw new Error(`âncora da bandeira não encontrada: ${pagina}`);
   return comMarcadores(html, "lang", bandeira(pagina, idioma), ancora);
 }
 

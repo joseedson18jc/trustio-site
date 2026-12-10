@@ -9,7 +9,16 @@
   const MONTHLY_CAP = 25000;
   const ANNUAL_CAP = 300000;
   const API_URL = "https://api.trustio.com.br/afiliados";
-  const ERRORS = {
+  const EN = /^en\b/i.test(document.documentElement.lang);
+  const T = (pt, en) => (EN ? en : pt);
+  const ERRORS = EN ? {
+    cpf_invalido: "Invalid CPF. Check the numbers.",
+    cpf_em_uso: "This CPF is already registered with another email. Write to contato@trustio.com.br.",
+    email_invalido: "Invalid email.",
+    email_nao_enviado: "Sign-up saved, but the confirmation email did not go out. Try again in a moment.",
+    whatsapp_invalido: "Invalid WhatsApp. Use +55, area code and number, e.g. +55 (11) 98765-4321.",
+    padrao: "We could not finish this now. Try again in a moment or write to contato@trustio.com.br.",
+  } : {
     cpf_invalido: "CPF inválido. Confira os números.",
     cpf_em_uso: "Este CPF já está cadastrado com outro e-mail. Fale com contato@trustio.com.br.",
     email_invalido: "E-mail inválido.",
@@ -49,9 +58,9 @@
       out.b2b.textContent = String(diagnostics);
       out.month.textContent = brl(Math.min(sum, MONTHLY_CAP));
       out.detail.textContent =
-        plural(annual, "venda anual", "vendas anuais") + " (" + brl(annual * COMMISSION_ANNUAL) + ") + " +
-        plural(monthly, "mensal", "mensais") + " (" + brl(monthly * COMMISSION_MONTHLY) + ") + " +
-        plural(diagnostics, "diagnóstico", "diagnósticos") + " (" + brl(diagnostics * COMMISSION_B2B) + ").";
+        plural(annual, T("venda anual", "annual sale"), T("vendas anuais", "annual sales")) + " (" + brl(annual * COMMISSION_ANNUAL) + ") + " +
+        plural(monthly, T("mensal", "monthly"), T("mensais", "monthly")) + " (" + brl(monthly * COMMISSION_MONTHLY) + ") + " +
+        plural(diagnostics, T("diagnóstico", "diagnostic"), T("diagnósticos", "diagnostics")) + " (" + brl(diagnostics * COMMISSION_B2B) + ").";
       out.year.textContent = brl(Math.min(sum * MONTHS_PER_YEAR, ANNUAL_CAP));
     }
 
@@ -116,13 +125,13 @@
       const whatsapp = field("f-wa");
 
       const errors = [
-        [name, "m-nome", name.value.trim() ? "" : "Informe seu nome."],
-        [email, "m-email", EMAIL_PATTERN.test(email.value.trim()) ? "" : "E-mail inválido."],
-        [whatsapp, "m-wa", normalizeWhatsapp(whatsapp.value) ? "" : "WhatsApp com DDD, ex.: +55 (11) 98765-4321."],
-        [channel, "m-canal", channel.value ? "" : "Selecione um canal."],
-        [cpf, "m-cpf", cpfValido(cpf.value) ? "" : "CPF inválido."],
-        [pixType, "m-pix-tipo", pixType.value ? "" : "Selecione o tipo da chave."],
-        [pix, "m-pix", pix.value.trim() ? "" : "Informe a chave Pix."],
+        [name, "m-nome", name.value.trim() ? "" : T("Informe seu nome.", "Enter your name.")],
+        [email, "m-email", EMAIL_PATTERN.test(email.value.trim()) ? "" : T("E-mail inválido.", "Invalid email.")],
+        [whatsapp, "m-wa", normalizeWhatsapp(whatsapp.value) ? "" : T("WhatsApp com DDD, ex.: +55 (11) 98765-4321.", "WhatsApp with area code, e.g. +55 (11) 98765-4321.")],
+        [channel, "m-canal", channel.value ? "" : T("Selecione um canal.", "Select a channel.")],
+        [cpf, "m-cpf", cpfValido(cpf.value) ? "" : T("CPF inválido.", "Invalid CPF.")],
+        [pixType, "m-pix-tipo", pixType.value ? "" : T("Selecione o tipo da chave.", "Select the key type.")],
+        [pix, "m-pix", pix.value.trim() ? "" : T("Informe a chave Pix.", "Enter the Pix key.")],
       ];
       errors.forEach(([el, id, message]) => setFieldError(el, id, message));
 

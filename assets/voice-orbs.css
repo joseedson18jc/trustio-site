@@ -26,7 +26,7 @@
 .voice-pick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .voice-pick button{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border:1px solid var(--line,rgba(160,179,211,.16));border-radius:999px;background:rgba(var(--bg-rgb), .8);color:var(--muted-strong);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:border-color .18s,background .18s,color .18s}
 .voice-pick button i{width:8px;height:8px;border-radius:50%;background:var(--line);box-shadow:0 0 0 3px rgba(94,167,255,0);transition:background .18s,box-shadow .18s;font-style:normal}
-.voice-pick button small{font-family:var(--mono,ui-monospace);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.voice-pick button small{font-size:13px;letter-spacing:0;text-transform:none;color:var(--muted);font-weight:500}
 .voice-pick button:hover{border-color:var(--line-bright);color:var(--text-strong)}
 .voice-pick button[aria-checked="true"]{border-color:rgba(94,167,255,.5);background:rgba(37,99,235,.16);color:var(--text-strong)}
 .voice-pick button[aria-checked="true"] i{background:var(--blue-signal);box-shadow:0 0 0 3px rgba(94,167,255,.18),0 0 12px var(--blue-signal)}
@@ -52,7 +52,7 @@
 .stage-orb.playing .orb-glyph{transform:scale(.94)}
 
 .stage-info{width:min(460px,100%);display:grid;justify-items:center;gap:12px;text-align:center}
-.orb-state{display:inline-flex;align-items:center;gap:9px;margin:0;font-family:var(--mono,ui-monospace);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.orb-state{display:inline-flex;align-items:center;gap:9px;margin:0;font-size:13px;letter-spacing:0;text-transform:none;color:var(--muted)}
 .orb-state i{width:7px;height:7px;border-radius:50%;background:#3b4658;transition:background .2s,box-shadow .2s;font-style:normal}
 .orb-state.live i{background:#3ddc97;box-shadow:0 0 0 3px rgba(61,220,151,.16),0 0 10px #3ddc97;animation:vo-statePulse 1.2s ease-in-out infinite}
 .orb-state.done i{background:var(--blue-signal);box-shadow:0 0 8px var(--blue-signal)}
@@ -120,7 +120,7 @@
 .voice .orb{--size:112px}
 .voice b{font-family:var(--display);font-size:18px;letter-spacing:-.01em;font-weight:600;color:var(--ice)}
 .voice small{font-size:12.5px;color:var(--muted);line-height:1.4}
-.voice .play{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:1px solid transparent;border-radius:999px;background:none;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue-signal);cursor:pointer}
+.voice .play{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:1px solid transparent;border-radius:999px;background:none;font-size:13px;letter-spacing:0;text-transform:none;color:var(--blue-signal);cursor:pointer}
 .voice .play:hover{border-color:var(--line-bright)}
 .voice .play:focus-visible{outline:2px solid var(--blue-signal);outline-offset:2px}
 .voice.speaking .play{color:var(--ok)}

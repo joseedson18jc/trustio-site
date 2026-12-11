@@ -170,6 +170,7 @@ body.chat-v2 .composer-row { flex-wrap: wrap; align-items: center; gap: 4px; }
 body.chat-v2 .composer textarea { order: -1; flex: 1 0 100%; min-height: 52px; padding: 8px 10px 4px; font-size: 16px; }
 body.chat-v2 .attach, body.chat-v2 .mic, body.chat-v2 .conversa-voz { width: 38px; height: 38px; border-color: transparent; color: var(--muted-strong); }
 body.chat-v2 .attach:hover:not(:disabled), body.chat-v2 .mic:hover, body.chat-v2 .conversa-voz:hover { background: var(--v2-hover); border-color: transparent; }
+body.chat-v2 .img-modo[aria-pressed="true"], body.chat-v2 .img-modo[aria-pressed="true"]:hover:not(:disabled) { color: #fff; background: var(--cta-gradient); }
 body.chat-v2 .send { width: 38px; height: 38px; margin-left: auto; border-radius: 12px; background: var(--v2-solid); box-shadow: none; }
 body.chat-v2 .send:hover { filter: none; background: #1d4fd0; }
 body.chat-v2 .send svg { width: 18px; height: 18px; }

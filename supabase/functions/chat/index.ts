@@ -19,6 +19,10 @@ import {
   semNarracaoDeBusca,
 } from "./busca.ts";
 import { SKILLS, blocoDaSkill, skillDoPedido } from "./skills.ts";
+import {
+  BUCKET_IMAGENS, MODELO_PUBLICO_GLM, MODELO_PUBLICO_IMAGEM, assinaturaPermiteImagem, citacoesDoParceiro, gerarImagem,
+  identidade, imagemProibida, modeloDoParceiro, modelosDoParceiro, respostaDaImagem, semBlocoDeImagem,
+} from "./parceiro.ts";
 import { type ModeloEscolhivel, escolhaPermitida, normalizarModelos, temBuscaPropria } from "./modelos.ts";
 import { idDoPedido, vigiarParada } from "./parar.ts";
 import { BLOQUEIO_MENOR, ORIENTACAO_ABUSO, PEDIDO_BLOQUEADO, declaraMenor, pedidoAdulto, relatoDeAbuso } from "./menor.ts";
@@ -41,6 +45,13 @@ const PAGOS_NA_VENICE = (Deno.env.get("PAGOS_NA_VENICE") ?? "1").trim() !== "0";
 // Transcrição de áudio na Venice e busca na web dela para pagantes ("auto": só quando a pergunta pede; "off" desliga).
 const VENICE_STT_MODEL = (Deno.env.get("VENICE_STT_MODEL") ?? "openai/whisper-large-v3").trim();
 const VENICE_BUSCA = (Deno.env.get("VENICE_BUSCA") ?? "auto").trim();
+// Troca de modelo no chat (parceiro.ts): o GLM 5.3 abliterado, só para assinantes. GLM_MODELO=off tira a opção.
+const GLM_MODELO_ENV = (Deno.env.get("GLM_MODELO") ?? "abliteration-abliterated-model-large-v2").trim();
+const GLM_MODELO = GLM_MODELO_ENV === "off" ? "" : GLM_MODELO_ENV;
+// Geração de imagens (parceiro.ts): só assinatura do chat mensal, semestral ou anual. IMAGEM_MODELO=off desliga.
+const IMAGEM_MODELO_ENV = (Deno.env.get("IMAGEM_MODELO") ?? "z-image-turbo").trim();
+const IMAGEM_MODELO = IMAGEM_MODELO_ENV === "off" ? "" : IMAGEM_MODELO_ENV;
+const IMAGEM_LIMITE_DIARIO = Math.max(1, Number(Deno.env.get("IMAGEM_LIMITE_DIARIO") ?? "30") || 30);
 const TESTE_CONCISO = "Teste grátis: responda de forma completa, mas concisa (no máximo uns 400 palavras), em texto.";
 
 // Nome do modelo que vai na chamada, nesta ordem: app_settings.llm_model; o que o próprio
@@ -214,6 +225,18 @@ async function liberacao(admin: any, userId: string): Promise<Liberacao> {
   return data as Liberacao;
 }
 
+// Imagens: assinatura recorrente do chat em dia (parceiro.ts) ou equipe (admins).
+async function podeGerarImagem(admin: any, userId: string): Promise<boolean> {
+  const { data: ehAdmin } = await admin.from("admins").select("user_id").eq("user_id", userId).maybeSingle();
+  if (ehAdmin) return true;
+  const { data: lead } = await admin.from("crm_leads").select("id").eq("user_id", userId).maybeSingle();
+  if (!lead?.id) return false;
+  const { data: direitos, error } = await admin.from("direitos_pagos")
+    .select("produtos,dias,inicio,fim,encerrado_motivo").eq("lead_id", lead.id);
+  if (error) { console.error("imagem_direitos", error); return false; }
+  return assinaturaPermiteImagem(direitos ?? [], new Date());
+}
+
 type Reservation = {
   ok: boolean; error?: string; lead_id?: string; used?: number; limit?: number;
   subscriber?: boolean; remaining?: number | null; retry_after?: number;
@@ -254,7 +277,10 @@ Deno.serve(async (req) => {
       modelo_configurado: configurado,
       // Modelos que a pessoa pode escolher (lista do admin). Vazia: só o padrão.
       // Todo mundo na Venice: um modelo só, sem o seletor dos modelos da Trustio.
-      modelos: configurado && !todosNaVenice ? await modelosEscolhiveis(admin) : [],
+      // Todo mundo no parceiro: o padrão da Trustio e o GLM 5.3 (assinantes), com ids públicos.
+      modelos: configurado ? (todosNaVenice ? modelosDoParceiro(!!GLM_MODELO) : await modelosEscolhiveis(admin)) : [],
+      // Geração de imagens: ligada (há modelo e chave) e liberada para esta conta (assinatura mensal ou maior).
+      imagens: { ligado: !!IMAGEM_MODELO && TESTE_LLM_API_KEY.length > 0, liberado: !!IMAGEM_MODELO && TESTE_LLM_API_KEY.length > 0 && await podeGerarImagem(admin, user.id) },
       // O modelo efetivo (banco, /models do servidor ou LLM_MODEL), o mesmo que a conversa usa.
       // Sem consultar o servidor: a verificação não pode esperar um GET /models lento.
       modelo: ehAdmin && configurado ? (todosNaVenice ? TESTE_LLM_MODEL : (await modeloDoBanco(admin)) ?? modeloDescoberto?.id ?? LLM_MODEL) : null,
@@ -266,7 +292,7 @@ Deno.serve(async (req) => {
 
   const requestSize = Number(req.headers.get("content-length") ?? 0);
   if (requestSize > MAX_CHAT_REQUEST) return json(413, { error: "mensagem_longa" }, origin);
-  let body: { conversation_id?: string; message?: string; imagens?: unknown; modelo?: unknown; fala?: unknown; skill?: unknown; pedido_id?: unknown; parar?: unknown };
+  let body: { conversation_id?: string; message?: string; imagens?: unknown; modelo?: unknown; fala?: unknown; skill?: unknown; pedido_id?: unknown; parar?: unknown; modo?: unknown; idioma?: unknown };
   let audio: File | null = null;
   let audioLanguage: "pt" | "en" = "pt";
   const contentType = req.headers.get("content-type") ?? "";
@@ -292,6 +318,8 @@ Deno.serve(async (req) => {
         pedido_id: String(form.get("pedido_id") ?? ""),
         // Skill ativa (Skills para baixar): só o id; ausente = mantém a da conversa.
         ...(form.has("skill") ? { skill: String(form.get("skill") ?? "") } : {}),
+        modo: String(form.get("modo") ?? ""),
+        idioma: String(form.get("idioma") ?? ""),
       };
     } else {
       body = await req.json();
@@ -352,6 +380,21 @@ Deno.serve(async (req) => {
       antecipado_em: acesso.antecipado_em ?? null,
       pre_assinante: acesso.pre_assinante ?? false,
     }, origin);
+  }
+
+  // Geração de imagem: confere tudo antes da cota, então um pedido recusado não consome pergunta.
+  const modoImagem = body.modo === "imagem";
+  if (modoImagem) {
+    if (!IMAGEM_MODELO || !TESTE_LLM_API_KEY) return json(503, { error: "geracao_indisponivel" }, origin);
+    if (audio || imagens.length) return json(400, { error: "geracao_so_texto" }, origin);
+    if (!(await podeGerarImagem(admin, user.id))) return json(403, { error: "geracao_so_mensal" }, origin);
+    if (imagemProibida(message)) return json(422, { error: "geracao_recusada" }, origin);
+    // Teto diário por conta (custo): imagens geradas desde a meia-noite de Brasília.
+    const brasilia = new Date(Date.now() - 3 * 3600_000);
+    const meiaNoite = new Date(Date.UTC(brasilia.getUTCFullYear(), brasilia.getUTCMonth(), brasilia.getUTCDate(), 3));
+    const { count } = await admin.from("messages").select("id", { count: "exact", head: true })
+      .eq("user_id", user.id).eq("model", MODELO_PUBLICO_IMAGEM).gte("created_at", meiaNoite.toISOString());
+    if ((count ?? 0) >= IMAGEM_LIMITE_DIARIO) return json(429, { error: "geracao_limite_diario", limite: IMAGEM_LIMITE_DIARIO }, origin);
   }
 
   // Reserva a cota ANTES de chamar o modelo, numa única instrução no banco
@@ -454,6 +497,41 @@ Deno.serve(async (req) => {
     conversationId = conv.id;
   }
 
+  // Geração de imagem (já conferida antes da cota): gera no parceiro, guarda no bucket privado e devolve no
+  // mesmo formato de eventos da conversa, para o chat mostrar como uma resposta.
+  if (modoImagem) {
+    const r = await gerarImagem(message, { base: TESTE_LLM_BASE_URL, chave: TESTE_LLM_API_KEY, modelo: IMAGEM_MODELO });
+    if (!r.ok) {
+      console.error("imagem_falhou", r.motivo, r.status ?? "");
+      await release();
+      return json(r.motivo === "recusada" ? 422 : 502, { error: r.motivo === "recusada" ? "geracao_recusada" : "geracao_indisponivel" }, origin);
+    }
+    const caminho = `${user.id}/${conversationId}/${crypto.randomUUID()}.webp`;
+    const { error: erroUpload } = await admin.storage.from(BUCKET_IMAGENS).upload(caminho, r.bytes, { contentType: "image/webp", upsert: false });
+    if (erroUpload) {
+      console.error("imagem_upload", erroUpload);
+      await release();
+      return json(502, { error: "geracao_indisponivel" }, origin);
+    }
+    const conteudo = respostaDaImagem(caminho, body.idioma === "en");
+    await admin.from("messages").insert({ conversation_id: conversationId, user_id: user.id, role: "user", content: message });
+    await admin.from("messages").insert({ conversation_id: conversationId, user_id: user.id, role: "assistant", content: conteudo, model: MODELO_PUBLICO_IMAGEM });
+    await admin.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
+    // Como no fim de uma resposta normal: solta a pergunta em andamento (só pesa no teste grátis).
+    const { error: erroFim } = await admin.rpc("fim_chat_message", { p_lead_id: leadId });
+    if (erroFim) console.error("fim_error", erroFim);
+    console.log("imagem_gerada");
+    const eventos = [
+      { conversation_id: conversationId, limite: null, modelo: MODELO_PUBLICO_IMAGEM, skill: skillAtiva },
+      { delta: conteudo, n: 1 },
+      { done: true, conversation_id: conversationId, fim: "stop", n: 1, nr: 0, contexto: null, janela: null,
+        remaining: reservation.remaining ?? null, limit: null, trial_ends_at: reservation.trial_ends_at ?? null },
+    ];
+    return new Response(eventos.map((e) => `data: ${JSON.stringify(e)}\n\n`).join(""), {
+      headers: { ...cors(origin), "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
+
   const { data: history } = await admin.from("messages").select("role,content")
     .eq("conversation_id", conversationId).order("created_at", { ascending: false }).limit(HISTORY - 1);
   const { data: promptRow } = await admin.from("app_settings").select("value").eq("key", "system_prompt").maybeSingle();
@@ -466,9 +544,15 @@ Deno.serve(async (req) => {
   const pedido = typeof body.modelo === "string" ? body.modelo.slice(0, 200) || null : pref?.modelo ?? null;
   // 25 s, como a descoberta do modelo logo abaixo: a primeira consulta depois de muito tempo pode
   // acordar o servidor, e um tempo curto aqui faria a escolha cair para o padrão sem motivo.
-  const escolhido = !testeVenice && pedido ? escolhaPermitida(await modelosEscolhiveis(admin, 25_000), pedido, !!reservation.subscriber) : null;
-  const modeloConfigurado = testeVenice ? TESTE_LLM_MODEL : escolhido ?? await modeloDoBanco(admin);
-  let modelo = testeVenice ? TESTE_LLM_MODEL : await modeloDaChamada(modeloConfigurado);
+  // No parceiro: o padrão ou o GLM 5.3 (só assinantes; com foto, o padrão). Fora dele: a lista do servidor da Trustio.
+  const escolhido = pedido
+    ? escolhaPermitida(testeVenice ? modelosDoParceiro(!!GLM_MODELO) : await modelosEscolhiveis(admin, 25_000), pedido, !!reservation.subscriber)
+    : null;
+  const doParceiro = testeVenice ? modeloDoParceiro(escolhido, { padrao: TESTE_LLM_MODEL, glm: GLM_MODELO }, imagens.length > 0) : null;
+  const modeloConfigurado = doParceiro ? doParceiro.tecnico : escolhido ?? await modeloDoBanco(admin);
+  let modelo = doParceiro ? doParceiro.tecnico : await modeloDaChamada(modeloConfigurado);
+  // O que o navegador e o banco veem: id público no parceiro (nunca o técnico), o próprio id no servidor da Trustio.
+  const modeloPublico = () => doParceiro ? doParceiro.publico : modelo;
   console.log("llm_modelo", modelo);
   // Janela do plano: o servidor da Trustio anuncia uma para o teste e outra para assinantes, e
   // recebe o plano em cada pedido (ele mesmo barra o que passar da janela do teste). Servidor que
@@ -509,7 +593,7 @@ Deno.serve(async (req) => {
   const pedidoAdultoBloqueado = contaMenor && pedidoAdulto(message) && !relatoDeAbuso(message);
   // Venice (busca.ts): busca da própria Venice para pagantes e, com link na mensagem, leitura das páginas.
   const veniceParametros = testeVenice
-    ? parametrosDaVenice({ teste: ehTeste, busca: VENICE_BUSCA, texto: pedidoAdultoBloqueado ? "" : message })
+    ? parametrosDaVenice({ teste: ehTeste, busca: VENICE_BUSCA, texto: pedidoAdultoBloqueado ? "" : message, voz: fala === "conversa" })
     : null;
   const lendoLinks = veniceParametros?.enable_web_scraping === true;
   if (lendoLinks) console.log("venice_lendo_links");
@@ -519,6 +603,7 @@ Deno.serve(async (req) => {
       typeof promptRow?.value === "string" ? promptRow.value : "Você é a Trustio, uma assistente de IA privada. Responda em português do Brasil.",
       pref,
     ),
+    identidade(testeVenice, doParceiro?.publico === MODELO_PUBLICO_GLM),
     "Priorize a precisão factual. Não invente dados, fontes ou detalhes; não apresente inferências como fatos; indique incerteza quando houver e evite afirmações absolutas sem fundamento.",
     ...(skillAtiva ? [blocoDaSkill(skillAtiva)] : []),
     // Teste na Venice: sem internet, e o modelo diz que busca e leitura de links são para assinantes.
@@ -531,7 +616,7 @@ Deno.serve(async (req) => {
 
   const anteriores = [
     { role: "system", content: systemPrompt },
-    ...(history ?? []).reverse().map((m) => ({ role: m.role, content: m.role === "assistant" ? semNarracaoDeBusca(m.content) : m.content })),
+    ...(history ?? []).reverse().map((m) => ({ role: m.role, content: m.role === "assistant" ? semNarracaoDeBusca(semBlocoDeImagem(m.content)) : m.content })),
   ];
   type OpcoesDaChamada = { semRaciocinio?: boolean; maxTokens?: number };
   // Botão parar: um só sinal corta qualquer chamada ao modelo deste envio, em andamento ou futura.
@@ -680,7 +765,7 @@ Deno.serve(async (req) => {
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
       saida = controller;
-      send({ conversation_id: convId, limite: ehTeste ? TESTE_MAX_TOKENS : LLM_MAX_TOKENS, modelo, skill: skillAtiva,
+      send({ conversation_id: convId, limite: ehTeste ? TESTE_MAX_TOKENS : LLM_MAX_TOKENS, modelo: modeloPublico(), skill: skillAtiva,
         ...(transcricaoAudio ? { mensagem_usuario: message } : {}) });
     },
     // Navegador foi embora: só para de enviar; a leitura do modelo segue.
@@ -763,6 +848,10 @@ Deno.serve(async (req) => {
           if (payload === "[DONE]") continue;
           try {
             const pedaco = JSON.parse(payload) ?? {};
+            // Busca do parceiro: as páginas usadas viram a linha "Fontes:" no fim (como na busca antiga).
+            if (testeVenice) for (const r of citacoesDoParceiro(pedaco)) {
+              if (!resultadosUsados.some((x) => x.url === r.url)) resultadosUsados.push(r);
+            }
             const escolha = pedaco.choices?.[0] ?? {};
             const d = escolha.delta ?? {};
             if (escolha.finish_reason) fim = escolha.finish_reason;
@@ -957,7 +1046,7 @@ Deno.serve(async (req) => {
     }
 
     if (full) {
-      await admin.from("messages").insert({ conversation_id: convId, user_id: user.id, role: "assistant", content: full.slice(inicioDoFinal).trim() || full, model: modelo });
+      await admin.from("messages").insert({ conversation_id: convId, user_id: user.id, role: "assistant", content: full.slice(inicioDoFinal).trim() || full, model: modeloPublico() });
       // Última pergunta do teste respondida: encerra o teste agora, e o site já mostra os planos.
       const fimDoTeste = ehTeste && reservation.remaining === 0
         ? await admin.rpc("encerrar_teste_por_cota", { p_lead_id: leadId })

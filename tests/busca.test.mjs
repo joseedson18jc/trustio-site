@@ -321,6 +321,12 @@ await t("venice, teste grátis: sem raciocínio e sem internet, mesmo com link",
     { include_venice_system_prompt: false, disable_thinking: true, enable_web_search: "off" });
 });
 
+await t("parceiro, conversa por voz de assinante: sem raciocínio, para a fala começar na hora", () => {
+  assert.deepEqual(parametrosDaVenice({ teste: false, busca: "auto", texto: "oi", voz: true }),
+    { include_venice_system_prompt: false, enable_web_search: "auto", disable_thinking: true });
+  assert.equal(parametrosDaVenice({ teste: false, busca: "auto", texto: "oi" }).disable_thinking, undefined);
+});
+
 await t("link: só http(s) conta; data: de foto e texto sem esquema não", () => {
   assert.equal(temLink("veja http://site.com.br/a?b=1"), true);
   assert.equal(temLink("VEJA HTTPS://SITE.COM"), true);

@@ -70,6 +70,15 @@
 .msg-body pre { margin: 8px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-raised); overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.55; }
 .msg-body code { font-family: var(--mono); font-size: 0.92em; background: rgba(var(--on-surface-rgb), 0.07); border-radius: 5px; padding: 1px 5px; }
 .msg-body pre code { background: none; padding: 0; }
+/* Imagem gerada no chat: quadrada, até 512 px, com o link para baixar logo abaixo. */
+.msg-imagem { margin: 10px 0 4px; max-width: min(512px, 100%); }
+.msg-imagem img { display: block; width: 100%; aspect-ratio: 1 / 1; height: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-raised); object-fit: cover; }
+.msg-imagem.is-carregando img { animation: msg-imagem-pulso 1.4s ease-in-out infinite; }
+.msg-imagem.is-erro img { display: none; }
+.msg-imagem figcaption { margin-top: 6px; font-size: 13px; color: var(--muted-strong); }
+.msg-imagem-baixar { color: var(--accent-text); }
+@keyframes msg-imagem-pulso { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .msg-imagem.is-carregando img { animation: none; } }
 .msg-body ul, .msg-body ol { margin: 4px 0 10px; padding-left: 22px; }
 .msg-body li { margin: 3px 0; }
 .msg-body h3 { font-size: 16px; margin: 12px 0 6px; font-family: var(--body); font-weight: 600; letter-spacing: -0.01em; }
@@ -414,6 +423,11 @@ button.me:hover .me-gear { stroke: var(--ice); }
 .attach:hover:not(:disabled) { color: var(--ice); border-color: var(--chat-line-strong); background: rgba(var(--on-surface-rgb), 0.05); }
 .attach:disabled { opacity: 0.35; cursor: not-allowed; }
 .attach svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* Modo imagem (chave ao lado do anexo): ligada, a caixa ganha a cor de destaque; sem assinatura mensal, cadeado. */
+.img-modo[aria-pressed="true"] { color: #fff; border-color: transparent; background: var(--cta-gradient); }
+.img-modo[aria-pressed="true"]:hover:not(:disabled) { color: #fff; filter: brightness(1.08); background: var(--cta-gradient); }
+.img-modo.is-locked { opacity: 0.6; }
+.composer-box.is-imagem { border-color: rgba(94, 167, 255, 0.55); }
 .send { border: 0; background: var(--cta-gradient); color: #fff; box-shadow: 0 8px 20px -8px rgba(37, 99, 235, 0.9); }
 .send svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .send:hover { filter: brightness(1.08); }

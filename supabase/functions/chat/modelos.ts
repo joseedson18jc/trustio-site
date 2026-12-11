@@ -10,7 +10,7 @@ export type ModeloEscolhivel = {
 
 // Só para assinantes, decidido aqui e não só pela marca do servidor: se o servidor deixar de
 // marcar, o modelo continua fechado para quem está no teste.
-export const MODELOS_SO_ASSINANTES = new Set(["trustio-thunderbolt"]);
+export const MODELOS_SO_ASSINANTES = new Set(["trustio-thunderbolt", "trustio-glm"]);
 
 // Modelos que pesquisam na web por conta própria (o agente do Thunderbolt tem as ferramentas dele e
 // ignora as da função): sem a rodada de triagem, que cortaria a resposta no teto de tokens da triagem.

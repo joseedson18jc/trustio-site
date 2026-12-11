@@ -20,12 +20,12 @@
   <link rel="stylesheet" href="../assets/styles.css?v=e9a3e0b2">
   <link rel="stylesheet" href="../assets/chat-templates.css?v=1a8ebd15">
   <link rel="stylesheet" href="../assets/chat-skills.css?v=267330af">
-  <link rel="stylesheet" href="../assets/chat.css?v=062c5aa6">
+  <link rel="stylesheet" href="../assets/chat.css?v=561217ec">
   <link rel="stylesheet" href="../assets/whatsapp-suporte.css?v=ea65548b">
   <script defer src="../assets/whatsapp-suporte.js?v=19399fa4"></script>
   <link rel="stylesheet" href="../assets/chat-atalhos.css?v=43b21838">
   <link rel="stylesheet" href="../assets/voz-tempo-real.css?v=46c43d96">
-  <link rel="stylesheet" href="../assets/chat-v2.css?v=b6f3f680">
+  <link rel="stylesheet" href="../assets/chat-v2.css?v=ee23d388">
   <script defer src="../assets/vendor/supabase.js?v=84ee9bf4"></script>
   <script defer src="../assets/auth-config.js?v=c3461a69"></script>
   <script defer src="../assets/atribuicao.js?v=eb741257"></script>
@@ -40,7 +40,7 @@
   <script defer src="../assets/orb.js?v=2a1bad38"></script>
   <script defer src="../assets/voz-tempo-real.js?v=a0732178"></script>
   <script defer src="../assets/velocidade.js?v=7509be9a"></script>
-  <script defer src="../assets/chat.js?v=8fe951c0"></script>
+  <script defer src="../assets/chat.js?v=8f428549"></script>
   <script defer src="../assets/chat-atalhos.js?v=4e33a7da"></script>
   <!--i18n:alt--><link rel="alternate" hreflang="pt-BR" href="https://trustio.com.br/app/">
   <link rel="alternate" hreflang="en" href="https://trustio.com.br/en/app/">
@@ -185,7 +185,7 @@
               <span class="widget-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 5.5h12M4 10h12M4 14.5h7"/></svg></span>
               <b data-ob-titulo><span data-ob-limit>4</span> perguntas grátis</b>
               <p>Uma vez por conta, sem cartão. Cada pergunta enviada conta como uma. Ao terminar, o chat trava até você escolher um plano. O teste não gera cobrança.</p>
-              <p>No teste: só texto (sem fotos nem áudio) e respostas curtas. As respostas são geradas por um provedor parceiro de IA, a Venice AI, fora do Brasil. Nos planos pagos, sem limite de perguntas, com fotos, áudio e busca na web.</p>
+              <p>No teste: só texto (sem fotos nem áudio) e respostas curtas. As respostas são geradas por um provedor parceiro de IA, fora do Brasil. Nos planos pagos, sem limite de perguntas, com fotos, áudio e busca na web.</p>
               <div class="widget-meter" aria-hidden="true"><span data-ob-bar></span></div>
               <small data-ob-quota>Você ainda não usou nenhum.</small>
             </article>
@@ -236,6 +236,9 @@
         <div class="composer-row">
           <button class="attach" type="button" data-attach aria-label="Anexar foto, PDF, Word ou áudio (até 3)" title="Anexar foto, PDF, Word ou áudio (até 3)">
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 9.5l-6.4 6.4a4 4 0 0 1-5.7-5.7l6.7-6.7a2.7 2.7 0 0 1 3.8 3.8l-6.7 6.7a1.3 1.3 0 0 1-1.9-1.9l6.1-6.1"/></svg>
+          </button>
+          <button class="attach img-modo" type="button" data-img-modo aria-pressed="false" aria-label="Gerar imagem" title="Gerar imagem" hidden>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><circle cx="7.5" cy="8.5" r="1.5"/><path d="M3.5 14.5l4-4 3 3 2-2 4 4"/></svg>
           </button>
           <label class="vh" for="prompt">Sua mensagem</label>
           <textarea id="prompt" name="prompt" rows="1" placeholder="Escreva sua mensagem…" autocomplete="off"></textarea>

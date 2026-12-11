@@ -87,7 +87,7 @@ export type ParametrosVenice = {
   enable_web_scraping?: true;
 };
 
-export function parametrosDaVenice(o: { teste: boolean; busca: string; texto: string }): ParametrosVenice {
+export function parametrosDaVenice(o: { teste: boolean; busca: string; texto: string; voz?: boolean }): ParametrosVenice {
   // Sem o prompt de sistema próprio da Venice: vale só o da Trustio.
   // Teste: sem raciocínio (cabe no teto curto) e sem internet.
   if (o.teste) return { include_venice_system_prompt: false, disable_thinking: true, enable_web_search: "off" };
@@ -95,6 +95,8 @@ export function parametrosDaVenice(o: { teste: boolean; busca: string; texto: st
   return {
     include_venice_system_prompt: false,
     enable_web_search: busca,
+    // Conversa por voz: sem raciocínio, para a fala começar na hora (como fazia o servidor da Trustio).
+    ...(o.voz ? { disable_thinking: true as const } : {}),
     ...(busca !== "off" && temLink(o.texto) ? { enable_web_scraping: true as const } : {}),
   };
 }

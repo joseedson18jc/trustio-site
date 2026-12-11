@@ -12,11 +12,15 @@ export const MODELO_PUBLICO_IMAGEM = "trustio-imagem";
 
 export type OpcaoDeModelo = {
   id: string; rotulo: string; descricao?: string; descricao_en?: string; icone?: string; padrao?: boolean; assinante?: boolean;
+  // Exclusivo de um pacote (o GLM: pacote Cybersecurity Max). liberado=false: o chat mostra o cadeado e o pacote.
+  pacote?: string; liberado?: boolean;
 };
+export const PACOTE_GLM = "cybersecurity-max";
 
-// Lista que o chat mostra (dois cartões acima da caixa de mensagem). O GLM só para assinantes: no teste
-// aparece com cadeado e link para os planos, e a função recusa a escolha mesmo se o navegador insistir.
-export function modelosDoParceiro(glmLigado: boolean): OpcaoDeModelo[] {
+// Lista que o chat mostra (dois cartões acima da caixa de mensagem). O GLM é exclusivo do pacote Cybersecurity Max
+// (custa ~9x o padrão): sem o pacote, aparece com cadeado e link para ele, e a função recusa a escolha mesmo se o
+// navegador insistir (volta ao padrão e avisa).
+export function modelosDoParceiro(glmLigado: boolean, glmLiberado = false): OpcaoDeModelo[] {
   const lista: OpcaoDeModelo[] = [{
     id: MODELO_PUBLICO_PADRAO, rotulo: "Trustio", padrao: true,
     descricao: "O padrão: rápido, para o dia a dia.",
@@ -24,9 +28,10 @@ export function modelosDoParceiro(glmLigado: boolean): OpcaoDeModelo[] {
   }];
   if (glmLigado) {
     lista.push({
-      id: MODELO_PUBLICO_GLM, rotulo: "GLM 5.3 Abliterated", icone: "escudo", assinante: true,
-      descricao: "Premium: segurança da informação, código e análise técnica profunda.",
-      descricao_en: "Premium: information security, code and deep technical analysis.",
+      id: MODELO_PUBLICO_GLM, rotulo: "GLM 5.3 Cybersecurity Max", icone: "escudo", assinante: true,
+      pacote: PACOTE_GLM, liberado: glmLiberado,
+      descricao: "Uncensored: segurança da informação, código e análise técnica profunda.",
+      descricao_en: "Uncensored: information security, code and deep technical analysis.",
     });
   }
   return lista;
@@ -88,20 +93,31 @@ export function citacoesDoParceiro(pedaco: unknown, max = 6): Resultado[] {
   return saida;
 }
 
-// ---------------------------------------------------------------- imagens
-// Só assinatura recorrente do chat (mensal, semestral ou anual), em dia; o teste grátis e o passe de 7 dias não.
+// ---------------------------------------------------------------- direitos pagos (direitos_pagos)
 export type Direito = { produtos?: unknown; dias?: unknown; inicio?: unknown; fim?: unknown; encerrado_motivo?: unknown };
-export function assinaturaPermiteImagem(direitos: Direito[], agora: Date): boolean {
-  return (direitos ?? []).some((d) => {
-    const produtos = Array.isArray(d.produtos) ? d.produtos : [];
-    if (!produtos.includes("chat") || d.dias !== null && d.dias !== undefined) return false;
-    if (d.encerrado_motivo === "reembolso") return false;
-    const inicio = typeof d.inicio === "string" ? Date.parse(d.inicio) : NaN;
-    if (!Number.isFinite(inicio) || inicio > agora.getTime()) return false;
-    const fim = typeof d.fim === "string" ? Date.parse(d.fim) : null;
-    return fim === null || fim > agora.getTime();
-  });
+// Compra em vigor: já começou, não terminou (cancelada vale até o fim do período) e não foi reembolsada.
+function emVigor(d: Direito, agora: Date): boolean {
+  if (d.encerrado_motivo === "reembolso") return false;
+  const inicio = typeof d.inicio === "string" ? Date.parse(d.inicio) : NaN;
+  if (!Number.isFinite(inicio) || inicio > agora.getTime()) return false;
+  const fim = typeof d.fim === "string" ? Date.parse(d.fim) : null;
+  return fim === null || fim > agora.getTime();
 }
+function inclui(d: Direito, produto: string): boolean {
+  return Array.isArray(d.produtos) && d.produtos.includes(produto);
+}
+const recorrente = (d: Direito) => d.dias === null || d.dias === undefined;
+
+// Imagens: só assinatura recorrente do chat (mensal, semestral ou anual), em dia; o teste grátis e os passes não.
+export function assinaturaPermiteImagem(direitos: Direito[], agora: Date): boolean {
+  return (direitos ?? []).some((d) => inclui(d, "chat") && recorrente(d) && emVigor(d, agora));
+}
+// GLM 5.3 Cybersecurity Max: qualquer compra do pacote em vigor (passe de 7 dias, mensal ou anual).
+export function pacotePermiteGlm(direitos: Direito[], agora: Date): boolean {
+  return (direitos ?? []).some((d) => inclui(d, "glm") && emVigor(d, agora));
+}
+
+// ---------------------------------------------------------------- imagens
 
 // Sem imagem sexual, de nudez ou erótica, para ninguém (o app já avisa que o modelo não cria fotos pornográficas).
 const IMAGEM_PROIBIDA = new RegExp([

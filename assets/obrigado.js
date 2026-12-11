@@ -42,6 +42,17 @@ Object.assign(plans, {
   "combo-semestral": ativa("Combo Chat + Agentio semestral", "6-month Chat + Agentio Combo", "renova a cada 6 meses", "renews every 6 months", true),
   "combo-anual": ativa("Combo Chat + Agentio anual", "Annual Chat + Agentio Combo", "preço travado por 12 meses", "price locked for 12 months", true)
 });
+// Pacote Cybersecurity Max: chat + GLM 5.3, liberados juntos.
+const cyber = (nome, en, periodo, periodoEn) => [
+  T(nome + " confirmado.", en + " confirmed."),
+  T("Recebemos seu pagamento (" + periodo + "). O chat e o GLM 5.3 Cybersecurity Max são liberados automaticamente após a confirmação do pagamento, para a conta com o e-mail do checkout. No chat, escolha o GLM no seletor acima da caixa de mensagem.",
+    "We've received your payment (" + periodoEn + "). The chat and GLM 5.3 Cybersecurity Max are granted automatically once payment is confirmed, at the email you used at checkout. In the chat, pick GLM in the selector above the message box.")
+];
+Object.assign(plans, {
+  "cyber-passe": cyber("Cybersecurity Max · 7 dias", "Cybersecurity Max · 7 days", "7 dias, contados a partir da ativação", "7 days, counted from activation"),
+  "cyber-mensal": cyber("Cybersecurity Max mensal", "Monthly Cybersecurity Max", "renova todo mês", "renews monthly"),
+  "cyber-anual": cyber("Cybersecurity Max anual", "Annual Cybersecurity Max", "preço travado por 12 meses", "price locked for 12 months")
+});
 const payLinks = { agentio: ["https://buy.stripe.com/bJe5kD2rU5Xhbin48D5wI0c", T("Assinar Agentio por R$ 129/mês", "Subscribe to Agentio for R$ 129/month")], combo: ["https://buy.stripe.com/7sY14ngiK2L5fyD9sX5wI0g", T("Assinar o Combo por R$ 179/mês", "Subscribe to the Combo for R$ 179/month")], mensal: ["https://buy.stripe.com/28EcN5aYq4Td9afgVp5wI08", T("Pagar R$ 79/mês com acesso automático", "Pay R$ 79/month with automatic access")], semanal: ["https://buy.stripe.com/8x228rgiKetN2LRfRl5wI09", T("Pagar R$ 24,90 com acesso automático", "Pay R$ 24.90 with automatic access")], anual: ["https://buy.stripe.com/cNifZhd6yfxR9afgVp5wI0a", T("Pagar R$ 790/ano com acesso automático", "Pay R$ 790/year with automatic access")] };
 const qs = new URLSearchParams(location.search);
 function listaMode(eyebrow) {

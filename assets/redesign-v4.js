@@ -41,6 +41,8 @@ if(!document.getElementById('months'))return;
 function tabs(attr,prefix){document.querySelectorAll('[data-'+attr+']').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-'+attr+']').forEach(x=>{x.setAttribute('aria-selected',x===b);document.getElementById(prefix+x.dataset[attr]).hidden=x!==b})})}
 tabs('aud','aud-');tabs('prod','prod-');
 if(location.hash==='#empresas'){document.querySelector('[data-aud=empresas]').click()}
+/* #cyber: abre o pacote Cybersecurity Max (link do cadeado do GLM no chat) */
+if(location.hash==='#cyber'){var cy=document.querySelector('[data-prod=cyber]');if(cy){cy.click();var pe=document.getElementById('pessoal');if(pe)pe.scrollIntoView()}}
 const ans={};const R=R4_EN?{
  pontual:['Pass · 7 days','R$ 24.90 · ≈ R$ 3.56 per day','Seven days of full access, paid once. No auto-renewal, no card on file.'],
  diario:['Monthly plan · Private uncensored chat','R$ 79/month (≈ R$ 2.63/day) · no IOF','The lowest cost per day for constant use in professional work, with fair use and real savings versus dollar subscriptions.'],

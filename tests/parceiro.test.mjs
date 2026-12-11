@@ -2,8 +2,8 @@
 // fontes da busca, regras de imagem e o pedido de imagem (sem marca d'água, sem EXIF, filtro sempre ligado).
 import assert from "node:assert/strict";
 import {
-  MODELO_PUBLICO_GLM, MODELO_PUBLICO_PADRAO, assinaturaPermiteImagem, caminhoValido, citacoesDoParceiro, corpoDaImagem,
-  gerarImagem, identidade, imagemProibida, modeloDoParceiro, modelosDoParceiro, respostaDaImagem, semBlocoDeImagem,
+  MODELO_PUBLICO_GLM, MODELO_PUBLICO_PADRAO, PACOTE_GLM, assinaturaPermiteImagem, caminhoValido, citacoesDoParceiro, corpoDaImagem,
+  gerarImagem, identidade, imagemProibida, modeloDoParceiro, modelosDoParceiro, pacotePermiteGlm, respostaDaImagem, semBlocoDeImagem,
 } from "../supabase/functions/chat/parceiro.ts";
 import { escolhaPermitida } from "../supabase/functions/chat/modelos.ts";
 
@@ -11,12 +11,27 @@ let n = 0;
 const t = async (name, fn) => { await fn(); n++; console.log("ok -", name); };
 const ids = { padrao: "tecnico-padrao", glm: "tecnico-glm" };
 
-await t("lista: padrão primeiro; GLM só para assinantes e só se ligado", () => {
+await t("lista: padrão primeiro; GLM do pacote Cybersecurity Max, trancado sem o pacote, e só se ligado", () => {
   const lista = modelosDoParceiro(true);
   assert.deepEqual(lista.map((m) => m.id), [MODELO_PUBLICO_PADRAO, MODELO_PUBLICO_GLM]);
   assert.equal(lista[0].padrao, true);
-  assert.equal(lista[1].assinante, true);
+  assert.deepEqual({ a: lista[1].assinante, p: lista[1].pacote, l: lista[1].liberado, r: lista[1].rotulo },
+    { a: true, p: PACOTE_GLM, l: false, r: "GLM 5.3 Cybersecurity Max" });
+  assert.equal(modelosDoParceiro(true, true)[1].liberado, true);
+  assert.equal(lista[0].liberado, undefined, "o padrão não tem cadeado");
   assert.deepEqual(modelosDoParceiro(false).map((m) => m.id), [MODELO_PUBLICO_PADRAO]);
+});
+
+await t("GLM: qualquer compra do pacote em vigor (passe, mensal ou anual); chat comum ou vencido não", () => {
+  const agora = new Date("2026-12-10T12:00:00Z");
+  const max = { produtos: ["chat", "glm"], dias: null, inicio: "2026-12-01T00:00:00Z", fim: null };
+  assert.equal(pacotePermiteGlm([max], agora), true, "mensal ou anual");
+  assert.equal(pacotePermiteGlm([{ ...max, dias: 7, fim: "2026-12-12T00:00:00Z" }], agora), true, "passe de 7 dias em vigor");
+  assert.equal(pacotePermiteGlm([{ ...max, dias: 7, fim: "2026-12-08T00:00:00Z" }], agora), false, "passe vencido");
+  assert.equal(pacotePermiteGlm([{ ...max, produtos: ["chat"] }], agora), false, "só o chat mensal");
+  assert.equal(pacotePermiteGlm([{ ...max, produtos: ["chat", "agentio"] }], agora), false, "combo");
+  assert.equal(pacotePermiteGlm([{ ...max, encerrado_motivo: "reembolso" }], agora), false, "reembolsado");
+  assert.equal(pacotePermiteGlm([], agora), false);
 });
 
 await t("escolha: teste grátis não usa o GLM nem forçando o id; assinante usa", () => {
@@ -66,6 +81,8 @@ await t("imagem: só assinatura recorrente do chat em dia (mensal, semestral, an
   assert.equal(assinaturaPermiteImagem([{ ...mensal, fim: "2026-12-20T00:00:00Z", encerrado_motivo: "cancelado" }], agora), true, "cancelada, até o fim do período");
   assert.equal(assinaturaPermiteImagem([{ ...mensal, encerrado_motivo: "reembolso" }], agora), false, "reembolsada");
   assert.equal(assinaturaPermiteImagem([{ ...mensal, inicio: null }], agora), false, "aguardando a conta");
+  assert.equal(assinaturaPermiteImagem([{ ...mensal, produtos: ["chat", "glm"] }], agora), true, "Cybersecurity Max mensal");
+  assert.equal(assinaturaPermiteImagem([{ ...mensal, produtos: ["chat", "glm"], dias: 7 }], agora), false, "passe Cybersecurity Max");
   assert.equal(assinaturaPermiteImagem([], agora), false);
 });
 

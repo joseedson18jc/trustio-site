@@ -107,7 +107,30 @@ jobs:
       - name: Aplicar migrações (banco)
         env:
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-        run: supabase db push
+        run: |
+          # Migração aplicada direto no banco (painel, MCP, CLI do Mac) e ainda não commitada faz o `db push`
+          # recusar tudo ("Remote migration versions not found in local migrations directory") e trava o
+          # deploy das funções, como de 10 a 11/12/2026. Cada versão que só existe no banco ganha aqui, só no
+          # runner, um arquivo com a mesma versão: o push a trata como aplicada (ela já está no banco) e
+          # aplica só as novas. O aviso lista essas versões, para o arquivo de verdade entrar no repositório.
+          remotas=$(PGPASSWORD="$SUPABASE_DB_PASSWORD" psql "host=aws-0-sa-east-1.pooler.supabase.com port=5432 dbname=postgres user=postgres.${PROJECT_REF} sslmode=require" \
+            -At -F ' ' -c "select version, coalesce(name, '') from supabase_migrations.schema_migrations order by version") || remotas=""
+          so_no_banco=""
+          while read -r versao nome; do
+            case "$versao" in ''|*[!0-9]*) continue ;; esac
+            if ls supabase/migrations/"${versao}"_*.sql >/dev/null 2>&1; then continue; fi
+            nome=$(printf '%s' "${nome:-remota}" | tr -c 'A-Za-z0-9_' '_')
+            printf -- '-- Aplicada direto no banco; o arquivo original não está no repositório.\nselect 1;\n' > "supabase/migrations/${versao}_${nome}.sql"
+            so_no_banco="$so_no_banco ${versao}_${nome}"
+          done <<< "$remotas"
+          [ -z "$so_no_banco" ] || echo "::warning::Migrações que só existem no banco (commite os arquivos):$so_no_banco"
+          # --include-all: aplica também migração nova com data anterior à última do banco.
+          if ! supabase db push --include-all > /tmp/push.log 2>&1; then
+            cat /tmp/push.log
+            echo "::error::db push falhou: $(tail -n 8 /tmp/push.log | tr '\n' ' ' | cut -c1-900)"
+            exit 1
+          fi
+          cat /tmp/push.log
 
       - name: Aplicar configuração de Auth, e-mails e SMTP
         env:

@@ -20,8 +20,8 @@ import {
 } from "./busca.ts";
 import { SKILLS, blocoDaSkill, skillDoPedido } from "./skills.ts";
 import {
-  BUCKET_IMAGENS, MODELO_PUBLICO_GLM, MODELO_PUBLICO_IMAGEM, assinaturaPermiteImagem, citacoesDoParceiro, gerarImagem,
-  identidade, imagemProibida, modeloDoParceiro, modelosDoParceiro, respostaDaImagem, semBlocoDeImagem,
+  BUCKET_IMAGENS, type Direito, MODELO_PUBLICO_GLM, MODELO_PUBLICO_IMAGEM, assinaturaPermiteImagem, citacoesDoParceiro, gerarImagem,
+  identidade, imagemProibida, modeloDoParceiro, modelosDoParceiro, pacotePermiteGlm, respostaDaImagem, semBlocoDeImagem,
 } from "./parceiro.ts";
 import { type ModeloEscolhivel, escolhaPermitida, normalizarModelos, temBuscaPropria } from "./modelos.ts";
 import { idDoPedido, vigiarParada } from "./parar.ts";
@@ -48,6 +48,8 @@ const VENICE_BUSCA = (Deno.env.get("VENICE_BUSCA") ?? "auto").trim();
 // Troca de modelo no chat (parceiro.ts): o GLM 5.3 abliterado, só para assinantes. GLM_MODELO=off tira a opção.
 const GLM_MODELO_ENV = (Deno.env.get("GLM_MODELO") ?? "abliteration-abliterated-model-large-v2").trim();
 const GLM_MODELO = GLM_MODELO_ENV === "off" ? "" : GLM_MODELO_ENV;
+// Uso justo do pacote Cybersecurity Max: mensagens por dia no GLM; depois, o dia segue no modelo padrão.
+const GLM_LIMITE_DIARIO = Math.max(1, Number(Deno.env.get("GLM_LIMITE_DIARIO") ?? "50") || 50);
 // Geração de imagens (parceiro.ts): só assinatura do chat mensal, semestral ou anual. IMAGEM_MODELO=off desliga.
 const IMAGEM_MODELO_ENV = (Deno.env.get("IMAGEM_MODELO") ?? "z-image-turbo").trim();
 const IMAGEM_MODELO = IMAGEM_MODELO_ENV === "off" ? "" : IMAGEM_MODELO_ENV;
@@ -225,16 +227,28 @@ async function liberacao(admin: any, userId: string): Promise<Liberacao> {
   return data as Liberacao;
 }
 
-// Imagens: assinatura recorrente do chat em dia (parceiro.ts) ou equipe (admins).
-async function podeGerarImagem(admin: any, userId: string): Promise<boolean> {
+// Compras da conta (direitos_pagos) e se é da equipe: decidem imagens e o GLM (parceiro.ts).
+type Conta = { equipe: boolean; direitos: Direito[] };
+async function contaPaga(admin: any, userId: string): Promise<Conta> {
   const { data: ehAdmin } = await admin.from("admins").select("user_id").eq("user_id", userId).maybeSingle();
-  if (ehAdmin) return true;
+  if (ehAdmin) return { equipe: true, direitos: [] };
   const { data: lead } = await admin.from("crm_leads").select("id").eq("user_id", userId).maybeSingle();
-  if (!lead?.id) return false;
+  if (!lead?.id) return { equipe: false, direitos: [] };
   const { data: direitos, error } = await admin.from("direitos_pagos")
     .select("produtos,dias,inicio,fim,encerrado_motivo").eq("lead_id", lead.id);
-  if (error) { console.error("imagem_direitos", error); return false; }
-  return assinaturaPermiteImagem(direitos ?? [], new Date());
+  if (error) console.error("conta_direitos", error);
+  return { equipe: false, direitos: (direitos ?? []) as Direito[] };
+}
+const podeGerarImagem = (c: Conta) => c.equipe || assinaturaPermiteImagem(c.direitos, new Date());
+const podeUsarGlm = (c: Conta) => c.equipe || pacotePermiteGlm(c.direitos, new Date());
+// Respostas de um modelo público (imagem, GLM) desde a meia-noite de Brasília: tetos diários de uso.
+async function usosHoje(admin: any, userId: string, modeloPublico: string): Promise<number> {
+  const brasilia = new Date(Date.now() - 3 * 3600_000);
+  const meiaNoite = new Date(Date.UTC(brasilia.getUTCFullYear(), brasilia.getUTCMonth(), brasilia.getUTCDate(), 3));
+  const { count, error } = await admin.from("messages").select("id", { count: "exact", head: true })
+    .eq("user_id", userId).eq("model", modeloPublico).gte("created_at", meiaNoite.toISOString());
+  if (error) console.error("usos_hoje", modeloPublico, error);
+  return count ?? 0;
 }
 
 type Reservation = {
@@ -266,6 +280,7 @@ Deno.serve(async (req) => {
     const todosNaVenice = TESTE_LLM_API_KEY.length > 0 && PAGOS_NA_VENICE;
     const configurado = LLM_API_KEY.length > 0 || todosNaVenice;
     const acesso = await liberacao(admin, user.id);
+    const conta = await contaPaga(admin, user.id);
     return json(200, {
       ok: true,
       // Só está aberto quando a data já chegou para esta conta E existe modelo para responder.
@@ -277,10 +292,10 @@ Deno.serve(async (req) => {
       modelo_configurado: configurado,
       // Modelos que a pessoa pode escolher (lista do admin). Vazia: só o padrão.
       // Todo mundo na Venice: um modelo só, sem o seletor dos modelos da Trustio.
-      // Todo mundo no parceiro: o padrão da Trustio e o GLM 5.3 (assinantes), com ids públicos.
-      modelos: configurado ? (todosNaVenice ? modelosDoParceiro(!!GLM_MODELO) : await modelosEscolhiveis(admin)) : [],
+      // Todo mundo no parceiro: o padrão da Trustio e o GLM 5.3 (pacote Cybersecurity Max), com ids públicos.
+      modelos: configurado ? (todosNaVenice ? modelosDoParceiro(!!GLM_MODELO, podeUsarGlm(conta)) : await modelosEscolhiveis(admin)) : [],
       // Geração de imagens: ligada (há modelo e chave) e liberada para esta conta (assinatura mensal ou maior).
-      imagens: { ligado: !!IMAGEM_MODELO && TESTE_LLM_API_KEY.length > 0, liberado: !!IMAGEM_MODELO && TESTE_LLM_API_KEY.length > 0 && await podeGerarImagem(admin, user.id) },
+      imagens: { ligado: !!IMAGEM_MODELO && TESTE_LLM_API_KEY.length > 0, liberado: !!IMAGEM_MODELO && TESTE_LLM_API_KEY.length > 0 && podeGerarImagem(conta) },
       // O modelo efetivo (banco, /models do servidor ou LLM_MODEL), o mesmo que a conversa usa.
       // Sem consultar o servidor: a verificação não pode esperar um GET /models lento.
       modelo: ehAdmin && configurado ? (todosNaVenice ? TESTE_LLM_MODEL : (await modeloDoBanco(admin)) ?? modeloDescoberto?.id ?? LLM_MODEL) : null,
@@ -387,14 +402,12 @@ Deno.serve(async (req) => {
   if (modoImagem) {
     if (!IMAGEM_MODELO || !TESTE_LLM_API_KEY) return json(503, { error: "geracao_indisponivel" }, origin);
     if (audio || imagens.length) return json(400, { error: "geracao_so_texto" }, origin);
-    if (!(await podeGerarImagem(admin, user.id))) return json(403, { error: "geracao_so_mensal" }, origin);
+    if (!podeGerarImagem(await contaPaga(admin, user.id))) return json(403, { error: "geracao_so_mensal" }, origin);
     if (imagemProibida(message)) return json(422, { error: "geracao_recusada" }, origin);
     // Teto diário por conta (custo): imagens geradas desde a meia-noite de Brasília.
-    const brasilia = new Date(Date.now() - 3 * 3600_000);
-    const meiaNoite = new Date(Date.UTC(brasilia.getUTCFullYear(), brasilia.getUTCMonth(), brasilia.getUTCDate(), 3));
-    const { count } = await admin.from("messages").select("id", { count: "exact", head: true })
-      .eq("user_id", user.id).eq("model", MODELO_PUBLICO_IMAGEM).gte("created_at", meiaNoite.toISOString());
-    if ((count ?? 0) >= IMAGEM_LIMITE_DIARIO) return json(429, { error: "geracao_limite_diario", limite: IMAGEM_LIMITE_DIARIO }, origin);
+    if (await usosHoje(admin, user.id, MODELO_PUBLICO_IMAGEM) >= IMAGEM_LIMITE_DIARIO) {
+      return json(429, { error: "geracao_limite_diario", limite: IMAGEM_LIMITE_DIARIO }, origin);
+    }
   }
 
   // Reserva a cota ANTES de chamar o modelo, numa única instrução no banco
@@ -548,7 +561,16 @@ Deno.serve(async (req) => {
   const escolhido = pedido
     ? escolhaPermitida(testeVenice ? modelosDoParceiro(!!GLM_MODELO) : await modelosEscolhiveis(admin, 25_000), pedido, !!reservation.subscriber)
     : null;
-  const doParceiro = testeVenice ? modeloDoParceiro(escolhido, { padrao: TESTE_LLM_MODEL, glm: GLM_MODELO }, imagens.length > 0) : null;
+  // GLM: só com o pacote Cybersecurity Max em vigor (ou equipe) e dentro do teto do dia. Fora disso, a mensagem
+  // segue no padrão e o chat avisa por quê.
+  let avisoGlm: "glm_exclusivo" | "glm_limite_diario" | null = null;
+  if (testeVenice && escolhido === MODELO_PUBLICO_GLM) {
+    if (!podeUsarGlm(await contaPaga(admin, user.id))) avisoGlm = "glm_exclusivo";
+    else if (await usosHoje(admin, user.id, MODELO_PUBLICO_GLM) >= GLM_LIMITE_DIARIO) avisoGlm = "glm_limite_diario";
+  }
+  const doParceiro = testeVenice
+    ? modeloDoParceiro(avisoGlm ? null : escolhido, { padrao: TESTE_LLM_MODEL, glm: GLM_MODELO }, imagens.length > 0)
+    : null;
   const modeloConfigurado = doParceiro ? doParceiro.tecnico : escolhido ?? await modeloDoBanco(admin);
   let modelo = doParceiro ? doParceiro.tecnico : await modeloDaChamada(modeloConfigurado);
   // O que o navegador e o banco veem: id público no parceiro (nunca o técnico), o próprio id no servidor da Trustio.
@@ -766,6 +788,7 @@ Deno.serve(async (req) => {
     start(controller) {
       saida = controller;
       send({ conversation_id: convId, limite: ehTeste ? TESTE_MAX_TOKENS : LLM_MAX_TOKENS, modelo: modeloPublico(), skill: skillAtiva,
+        ...(avisoGlm ? { aviso: avisoGlm, ...(avisoGlm === "glm_limite_diario" ? { aviso_limite: GLM_LIMITE_DIARIO } : {}) } : {}),
         ...(transcricaoAudio ? { mensagem_usuario: message } : {}) });
     },
     // Navegador foi embora: só para de enviar; a leitura do modelo segue.

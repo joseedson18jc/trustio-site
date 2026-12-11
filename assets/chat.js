@@ -795,7 +795,7 @@
   function rotuloDoModelo(id) {
     var m = state.modelos.filter(function (x) { return x.id === id; })[0];
     return m ? m.rotulo : ({ "trustio-flash": "Trustio Flash", "trustio-heavy": "Trustio Heavy Thinking", "trustio-thunderbolt": "Trustio X-Thunderbolt",
-      "trustio-glm": "GLM 5.3 Abliterated", "trustio-imagem": T("Trustio · Imagem", "Trustio · Image") })[id] || "";
+      "trustio-glm": "GLM 5.3 Cybersecurity Max", "trustio-imagem": T("Trustio · Imagem", "Trustio · Image") })[id] || "";
   }
   function marcarModelo(el, modelo) {
     var ic = iconeDoModelo(modelo), av = el.querySelector(".msg-av"), quem = el.querySelector(".msg-quem");
@@ -1027,6 +1027,15 @@
             if (d.conversation_id && !state.conversationId) {
               state.conversationId = d.conversation_id; lembrarConversa(d.conversation_id);
               registrarConversaNova(d.conversation_id, text);
+            }
+            // GLM pedido, mas a mensagem foi no modelo padrão: sem o pacote ou com o teto do dia atingido.
+            if (d.aviso === "glm_exclusivo") {
+              showNotice(esc(T("O GLM 5.3 Cybersecurity Max é exclusivo do pacote Cybersecurity Max; esta resposta veio do modelo padrão. ",
+                "GLM 5.3 Cybersecurity Max is exclusive to the Cybersecurity Max package; this answer came from the default model. ")) +
+                "<a href=\"" + esc(LINK_PACOTE_GLM) + "\">" + T("Ver o pacote", "See the package") + "</a>");
+            } else if (d.aviso === "glm_limite_diario") {
+              showNotice(esc(T("Você usou as " + (d.aviso_limite || "") + " mensagens de hoje no GLM 5.3 Cybersecurity Max; esta resposta veio do modelo padrão. Amanhã libera de novo.",
+                "You've used today's " + (d.aviso_limite || "") + " GLM 5.3 Cybersecurity Max messages; this answer came from the default model. It resets tomorrow.")));
             }
             // A função confirma a skill que valeu nesta mensagem (null = nenhuma).
             if ("skill" in d) definirSkill(d.skill || "");
@@ -1533,7 +1542,9 @@
   // preferências (vale em todas as conversas e aparelhos).
   // Modelo só para assinantes (ex.: Trustio X-Thunderbolt) visto por quem está no teste: aparece com
   // cadeado e leva aos planos. A função do chat recusa do mesmo jeito; aqui é só a vitrine.
-  function bloqueado(m) { return !!(m && m.assinante) && !semCota(); }
+  // Trancado: só para assinantes (no teste) ou exclusivo de um pacote que a conta não tem (GLM: Cybersecurity Max).
+  function bloqueado(m) { return (!!(m && m.assinante) && !semCota()) || !!(m && m.pacote && m.liberado === false); }
+  var LINK_PACOTE_GLM = "../planos.html#cyber";
   function modeloAtual() {
     if (state.modelos.some(function (m) { return m.id === state.pref.modelo && !bloqueado(m); })) return state.pref.modelo;
     // Sem escolha salva: o padrão marcado na lista; sem ele, nenhum (a função usa o padrão do servidor).
@@ -1568,8 +1579,8 @@
       lab.className = "modelo-card" + (m.id === atual ? " is-on" : "") + (trancado ? " is-locked" : "");
       var inp = document.createElement("input");
       if (trancado) {
-        lab.href = "../planos.html";
-        lab.setAttribute("aria-label", m.rotulo + T(" (exclusivo para assinantes)", " (subscribers only)"));
+        lab.href = m.pacote ? LINK_PACOTE_GLM : "../planos.html";
+        lab.setAttribute("aria-label", m.rotulo + (m.pacote ? T(" (exclusivo do pacote Cybersecurity Max)", " (Cybersecurity Max package only)") : T(" (exclusivo para assinantes)", " (subscribers only)")));
       } else {
         inp.type = "radio"; inp.name = "modelo-rapido"; inp.value = m.id; inp.checked = m.id === atual;
         inp.setAttribute("aria-label", m.rotulo);
@@ -1583,11 +1594,11 @@
       var txt = document.createElement("span"); txt.className = "modelo-txt";
       var nome = document.createElement("b"); nome.className = "modelo-nome"; nome.textContent = m.rotulo.replace(/^Trustio\s+/, "");
       var desc = document.createElement("small"); desc.id = "modelo-desc-" + i; desc.textContent = resumoModelo(m, ic);
-      if (trancado) desc.textContent = T("Exclusivo para assinantes. Veja os planos.", "Subscribers only. See the plans.");
+      if (trancado) desc.textContent = m.pacote ? T("Exclusivo do pacote Cybersecurity Max. Veja o pacote.", "Cybersecurity Max package only. See the package.") : T("Exclusivo para assinantes. Veja os planos.", "Subscribers only. See the plans.");
       else inp.setAttribute("aria-describedby", desc.id);
       txt.appendChild(nome); txt.appendChild(desc); lab.appendChild(txt);
       if (trancado) {
-        var selo = document.createElement("span"); selo.className = "modelo-selo"; selo.textContent = T("Assinantes", "Subscribers");
+        var selo = document.createElement("span"); selo.className = "modelo-selo"; selo.textContent = m.pacote ? "Max" : T("Assinantes", "Subscribers");
         lab.appendChild(selo);
       }
       var radio = document.createElement("span"); radio.className = "modelo-radio"; radio.setAttribute("aria-hidden", "true");
@@ -1824,7 +1835,7 @@
     state.modelos.forEach(function (m) {
       var d = descricaoModelo(m);
       var o = document.createElement("option"); o.value = m.id; o.textContent = m.rotulo + (d ? " · " + d : "");
-      if (bloqueado(m)) { o.disabled = true; o.textContent = m.rotulo + T(" · só assinantes", " · subscribers only"); }
+      if (bloqueado(m)) { o.disabled = true; o.textContent = m.rotulo + (m.pacote ? T(" · pacote Cybersecurity Max", " · Cybersecurity Max package") : T(" · só assinantes", " · subscribers only")); }
       sel.appendChild(o);
     });
     sel.value = temPadrao ? modeloAtual() : state.modelos.some(function (m) { return m.id === state.pref.modelo && !bloqueado(m); }) ? state.pref.modelo : "";

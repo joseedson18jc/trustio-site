@@ -104,13 +104,14 @@ export function tokenDoProtocolo(cabecalho) {
 // Origin: https://trustio.com.br. Serve para a exceção "sem Origin" ser explícita.
 export const CLIENTE_NATIVO = "trustio-ios";
 
-function protocolos(cabecalho) {
-  return String(cabecalho || "").split(",").map((p) => p.trim().toLowerCase()).filter(Boolean);
+function listaDeProtocolos(cabecalho) {
+  return String(cabecalho || "").split(",").map((p) => p.trim()).filter(Boolean);
 }
 
 export function clienteNativo(req) {
   if (String(req.headers.get("x-trustio-client") || "").trim().toLowerCase() === CLIENTE_NATIVO) return true;
-  return protocolos(req.headers.get("sec-websocket-protocol")).includes(CLIENTE_NATIVO);
+  // O marcador ignora maiúsculas. A resposta do handshake, não: o protocolo tem de ser o texto oferecido.
+  return listaDeProtocolos(req.headers.get("sec-websocket-protocol")).some((p) => p.toLowerCase() === CLIENTE_NATIVO);
 }
 
 // Origin presente: só a lista (o navegador sempre manda e não falsifica). Ausente: só o app nativo.
@@ -120,12 +121,13 @@ export function origemPermitida(origin, req, origens) {
   return clienteNativo(req);
 }
 
-// O servidor escolhe um protocolo que o cliente ofereceu. O navegador oferece "trustio" e recebe "trustio".
+// Ecoa só um protocolo que o cliente ofereceu, com o mesmo texto. Sem isso, vazio:
+// responder "trustio" quando ele não foi oferecido faz o cliente recusar o handshake (RFC 6455).
 export function protocoloEscolhido(cabecalho) {
-  const oferecidos = new Set(protocolos(cabecalho));
-  if (oferecidos.has("trustio")) return "trustio";
-  if (oferecidos.has(CLIENTE_NATIVO)) return CLIENTE_NATIVO;
-  return "trustio";
+  const oferecidos = listaDeProtocolos(cabecalho);
+  if (oferecidos.includes("trustio")) return "trustio";
+  if (oferecidos.includes(CLIENTE_NATIVO)) return CLIENTE_NATIVO;
+  return "";
 }
 
 export function sessaoTrustio(taxa, env) {
@@ -506,8 +508,9 @@ export async function vozTempoReal(req, env, ctx, origin, { json, ORIGENS }) {
     return terminou;
   })());
 
+  const protocolo = protocoloEscolhido(req.headers.get("sec-websocket-protocol"));
   return new Response(null, {
     status: 101, webSocket: cliente,
-    headers: { "Sec-WebSocket-Protocol": protocoloEscolhido(req.headers.get("sec-websocket-protocol")) },
+    headers: protocolo ? { "Sec-WebSocket-Protocol": protocolo } : {},
   });
 }

@@ -31,8 +31,9 @@ ok(tokenDoProtocolo("trustio") === "", "sem jwt., token vazio");
 ok(tokenDoProtocolo(null) === "", "sem cabeçalho, token vazio");
 ok(protocoloEscolhido("trustio, jwt.a.b.c") === "trustio", "navegador: a resposta do protocolo continua trustio");
 ok(protocoloEscolhido("trustio, trustio-ios, jwt.a.b.c") === "trustio", "com trustio e trustio-ios oferecidos, trustio ganha");
-ok(protocoloEscolhido("trustio-ios, jwt.a.b.c") === "trustio-ios", "app que não ofereceu trustio recebe o marcador que ofereceu");
-ok(protocoloEscolhido("jwt.a.b.c") === "trustio", "sem marcador, a resposta segue trustio");
+ok(protocoloEscolhido("trustio-ios, jwt.a.b.c") === "trustio-ios", "app que ofereceu trustio-ios recebe esse texto");
+ok(protocoloEscolhido("jwt.a.b.c") === "", "só jwt.: não responde um protocolo que não foi oferecido");
+ok(protocoloEscolhido("Trustio-IOS, jwt.a.b.c") === "", "maiúsculas diferentes não são o protocolo oferecido");
 
 // ---- sessão forçada pelo relé
 const s = sessaoTrustio(48000, { VOZ_TEMPO_REAL_VOZ: "eve" });
@@ -492,6 +493,43 @@ ok(filtrarDaXai(JSON.stringify({ type: "response.output_audio_transcript.delta",
   ok(r.status === 429 && limites === 4, "127.0.0.1 de desenvolvimento continua permitido");
   r = await vozTempoReal(new Request("https://api.trustio.com.br/voz/tempo-real"), envCheio, {}, null, deps);
   ok(r.status === 401 && limites === 4, "GET sem Origin não é 403: a conta é o Bearer, e não entra no limite");
+}
+
+// ---- handshake: o 101 só ecoa um protocolo oferecido por extenso (o Node não aceita status 101)
+{
+  const Original = globalThis.Response;
+  globalThis.WebSocketPair = function () {
+    const par = [socketFalso(), socketFalso()];
+    par[0].accept = () => {};
+    par[1].accept = () => {};
+    return { 0: par[0], 1: par[1] };
+  };
+  globalThis.Response = class extends Original {
+    constructor(body, init = {}) {
+      const status = init.status ?? 200;
+      super(body, { ...init, status: status === 101 ? 200 : status });
+      Object.defineProperty(this, "status", { value: status });
+      this.webSocket = init.webSocket;
+    }
+  };
+  const deps = { json: (status, corpo) => new Original(JSON.stringify(corpo), { status }), ORIGENS: /trustio/ };
+  const ctx = { waitUntil(p) { p.catch(() => {}); } };
+  const abrir = (headers, origin) => vozTempoReal(new Request("https://api.trustio.com.br/voz/tempo-real", {
+    headers: { upgrade: "websocket", ...headers },
+  }), {}, ctx, origin, deps);
+  try {
+    let r = await abrir({ "sec-websocket-protocol": "trustio, jwt.aaa.bbb.ccc" }, "https://trustio.com.br");
+    ok(r.status === 101 && r.headers.get("sec-websocket-protocol") === "trustio", "navegador: 101 ecoa trustio");
+    r = await abrir({ "x-trustio-client": "trustio-ios", "sec-websocket-protocol": "jwt.aaa.bbb.ccc" }, null);
+    ok(r.status === 101 && r.headers.get("sec-websocket-protocol") === null, "só o cabeçalho e jwt.: 101 sem ecoar trustio");
+    r = await abrir({ "sec-websocket-protocol": "trustio-ios, jwt.aaa.bbb.ccc" }, null);
+    ok(r.status === 101 && r.headers.get("sec-websocket-protocol") === "trustio-ios", "subprotocolo trustio-ios é ecoado como foi oferecido");
+    r = await abrir({ "x-trustio-client": "trustio-ios", "sec-websocket-protocol": "Trustio-IOS, jwt.aaa.bbb.ccc" }, null);
+    ok(r.status === 101 && r.headers.get("sec-websocket-protocol") === null, "Trustio-IOS passa o marcador, mas não é ecoado com outra caixa");
+  } finally {
+    globalThis.Response = Original;
+    delete globalThis.WebSocketPair;
+  }
 }
 
 // ---- devolução: falha de rede tenta de novo; prazo estourado não (o banco pode já ter devolvido)

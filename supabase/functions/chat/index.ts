@@ -308,7 +308,7 @@ Deno.serve(async (req) => {
   if (req.method === "GET") {
     const { data: ehAdmin } = await admin.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
     const todosNaVenice = TESTE_LLM_API_KEY.length > 0 && PAGOS_NA_VENICE;
-    const configurado = LLM_API_KEY.length > 0 || todosNaVenice;
+    const configurado = LLM_API_KEY.length > 0 || todosNaVenice || !!ROTA_KIMI;
     const acesso = await liberacao(admin, user.id);
     const conta = await contaPaga(admin, user.id);
     const saldo = ROTA_KIMI ? await saldoKimi(admin, user.id) : null;
@@ -424,7 +424,14 @@ Deno.serve(async (req) => {
   if (!message) return json(400, { error: "mensagem_vazia" }, origin);
 
   // Sem chave do modelo nada é consumido nem gravado. O Kimi com provedor próprio vale sozinho.
-  const pedirKimi = typeof body.modelo === "string" && body.modelo.trim() === MODELO_PUBLICO_KIMI;
+  // "" no corpo é a escolha explícita do padrão. Sem o campo, vale a preferência salva: senão
+  // quem deixou o Kimi salvo gastaria a cota normal e ainda assim cairia no Kimi.
+  let modeloPedido = typeof body.modelo === "string" ? body.modelo.trim().slice(0, 200) : null;
+  if (modeloPedido === null && ROTA_KIMI && imagens.length === 0 && body.modo !== "imagem") {
+    const { data: prefCedo } = await admin.from("preferencias_usuario").select("modelo").eq("user_id", user.id).maybeSingle();
+    modeloPedido = typeof prefCedo?.modelo === "string" ? prefCedo.modelo.trim() : "";
+  }
+  const pedirKimi = modeloPedido === MODELO_PUBLICO_KIMI;
   if (!LLM_API_KEY && !TESTE_LLM_API_KEY && !(pedirKimi && ROTA_KIMI)) return json(503, { error: "modelo_nao_configurado" }, origin);
 
   // As datas anunciadas no site valem aqui, não só no texto: ter a chave configurada
@@ -625,9 +632,9 @@ Deno.serve(async (req) => {
   // 25 s, como a descoberta do modelo logo abaixo: a primeira consulta depois de muito tempo pode
   // acordar o servidor, e um tempo curto aqui faria a escolha cair para o padrão sem motivo.
   // No parceiro: Trustio+18 Super Flash, o GLM 5.3 e, ligado, o Kimi. Foto no Kimi volta ao padrão.
-  const listaDaEscolha = (testeVenice || ROTA_KIMI)
+  const listaDaEscolha = testeVenice
     ? modelosDoParceiro(!!GLM_MODELO, true, ROTA_KIMI ? { ligado: true } : null)
-    : await modelosEscolhiveis(admin, 25_000);
+    : [...await modelosEscolhiveis(admin, 25_000), ...(ROTA_KIMI ? [cartaoDoKimi({ ligado: true })] : [])];
   const escolhido = usarKimi
     ? MODELO_PUBLICO_KIMI
     : pedido ? escolhaPermitida(listaDaEscolha, pedido, !!reservation.subscriber) : null;
@@ -639,9 +646,11 @@ Deno.serve(async (req) => {
     else if (await usosHoje(admin, user.id, MODELO_PUBLICO_GLM) >= GLM_LIMITE_DIARIO) avisoGlm = "glm_limite_diario";
   }
   const avisoKimi = pedirKimi && !!ROTA_KIMI && imagens.length > 0 ? "kimi_so_texto" as const : null;
+  // Sem a reserva do Kimi, o id não vai ao provedor: a preferência salva não fura a cota.
+  const escolhaRoteada = escolhido === MODELO_PUBLICO_KIMI && !usarKimi ? null : escolhido;
   const doParceiro = (testeVenice || usarKimi)
-    ? modeloDoParceiro(usarKimi ? MODELO_PUBLICO_KIMI : (avisoGlm ? null : escolhido), {
-        padrao: testeVenice ? TESTE_LLM_MODEL : LLM_MODEL, glm: GLM_MODELO, kimi: ROTA_KIMI?.modelo ?? "",
+    ? modeloDoParceiro(usarKimi ? MODELO_PUBLICO_KIMI : (avisoGlm ? null : escolhaRoteada), {
+        padrao: testeVenice ? TESTE_LLM_MODEL : LLM_MODEL, glm: GLM_MODELO, kimi: usarKimi ? (ROTA_KIMI?.modelo ?? "") : "",
       }, usarKimi ? false : imagens.length > 0)
     : null;
   if (doParceiro?.publico === MODELO_PUBLICO_KIMI && ROTA_KIMI) {

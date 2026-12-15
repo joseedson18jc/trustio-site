@@ -806,6 +806,8 @@ ok(r.status === 400 && /Incomplete link/.test(await r.text()), "en: link incompl
      && ck.p_quantidade === 50 && ck.p_price_id === "price_kimi" && ck.p_payment_link === "plink_kimi",
      "webhook: pacote do Kimi credita 50 pelo link configurado", JSON.stringify(ck));
   ok(rpcs[0]?.nome === "creditar_pacote_kimi", "webhook: o crédito do Kimi acontece antes da liberação do plano");
+  ok(!rpcs.some((x) => x.nome === "registrar_trial_activated"),
+     "webhook: o pacote de US$ 10 não vira assinatura do chat");
 
   respostas.sessao = { ...respostas.sessao, currency: "brl", payment_link: "plink_outro",
     line_items: { data: [{ price: { id: "price_outro" } }] } };

@@ -900,7 +900,7 @@
       renderAnexos();
       if (opcoes.aoFalhar) opcoes.aoFalhar();
     }
-    var pending = appendMessage("assistant", "", modoImagem ? "trustio-imagem" : state.modelos.length >= 2 ? (opcoes.modelo || modeloAtual()) : null);
+    var pending = appendMessage("assistant", "", modoImagem ? "trustio-imagem" : modeloParaEnviar(opcoes.modelo));
     pending.classList.add("msg-pending");
     var body = pending.querySelector(".msg-body");
     var full = "", avisado = false, dicaFila = null;
@@ -990,7 +990,8 @@
         payload.append("message", text);
         if (state.conversationId) payload.append("conversation_id", state.conversationId);
         if (imagens.length) payload.append("imagens", JSON.stringify(imagens));
-        if (state.modelos.length >= 2) payload.append("modelo", opcoes.modelo || modeloAtual() || "");
+        var modeloEnvio = modeloParaEnviar(opcoes.modelo);
+        if (modeloEnvio !== null) payload.append("modelo", modeloEnvio);
         if (opcoes.fala) payload.append("fala", opcoes.fala);
         payload.append("pedido_id", pedidoId);
         if (skillAtual() !== null) payload.append("skill", skillAtual());
@@ -1001,7 +1002,7 @@
         payload = JSON.stringify(Object.assign({ conversation_id: state.conversationId, message: text, pedido_id: pedidoId },
           modoImagem ? { modo: "imagem", idioma: EN ? "en" : "pt" } : {},
           imagens.length ? { imagens: imagens } : {},
-          state.modelos.length >= 2 ? { modelo: modeloAtual() || "" } : {},
+          (function () { var m = modeloParaEnviar(); return m !== null ? { modelo: m } : {}; })(),
           skillAtual() !== null ? { skill: skillAtual() } : {}));
       }
       // Teste grátis esperando a vez na fila: avisa que assinantes têm prioridade.
@@ -1566,6 +1567,13 @@
   // Trancado: só para assinantes (no teste) ou exclusivo de um pacote que a conta não tem (GLM: Cybersecurity Max).
   function bloqueado(m) { return (!!(m && m.assinante) && !semCota()) || !!(m && m.pacote && m.liberado === false); }
   var LINK_PACOTE_GLM = "../planos.html#cyber";
+  // Com um modelo só (Kimi exclusivo, sem o parceiro do dia a dia), o id tem de ir no envio.
+  // Com dois ou mais, "" é a volta explícita ao padrão.
+  function modeloParaEnviar(explicito) {
+    if (state.modelos.length >= 2) return explicito || modeloAtual() || "";
+    if (state.modelos.length === 1 && state.modelos[0].id) return state.modelos[0].id;
+    return null;
+  }
   function modeloAtual() {
     if (state.modelos.some(function (m) { return m.id === state.pref.modelo && !bloqueado(m); })) return state.pref.modelo;
     // Sem escolha salva: o padrão marcado na lista; sem ele, nenhum (a função usa o padrão do servidor).

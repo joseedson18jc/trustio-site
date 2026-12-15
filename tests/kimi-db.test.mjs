@@ -112,12 +112,48 @@ test("compra antes da conta entra no saldo quando a pessoa pergunta; reembolso n
   assert.equal(sit.restantes, 100, "50 do dia mais 50 do pacote");
 
   await db.query("update kimi_cotas set saldo_pacote = 10 where user_id = $1", [user]);
+  await db.query("update kimi_compras set restante = 10 where payment_intent = 'pi_p'");
   const est = (await db.query("select estornar_pacote_kimi($1) r", ["pi_p"])).rows[0].r;
   assert.equal(est.estornado, true);
+  assert.equal(est.quantidade, 10, "só sai o que desta compra ainda não foi usado");
   assert.equal(est.saldo_pacote, 0);
   const outra = (await db.query("select estornar_pacote_kimi($1) r", ["pi_p"])).rows[0].r;
-  assert.equal(outra.ignorado, "nao_e_pacote_kimi");
+  assert.equal(outra.ignorado, "repetido");
   assert.equal((await db.query("select kimi_situacao($1) r", [user])).rows[0].r.saldo_pacote, 0);
+});
+
+test("reembolso antes da compra não credita; reembolso de um pacote não leva o outro", async () => {
+  const db = await setup();
+  const antes = (await db.query("select estornar_pacote_kimi('pi_cedo') r")).rows[0].r;
+  assert.equal(antes.antecipado, true);
+  const user = uid(5);
+  await db.query("insert into auth.users values ($1, $2)", [user, "cedo@exemplo.com"]);
+  await db.query("insert into crm_leads (user_id, email, status) values ($1, $2, 'assinante')", [user, "cedo@exemplo.com"]);
+  const credito = (await db.query(
+    "select creditar_pacote_kimi($1,$2,$3,$4,$5,$6,50) r",
+    ["cedo@exemplo.com", "evt_cedo", "cs_cedo", "plink_kimi", "price_kimi", "pi_cedo"],
+  )).rows[0].r;
+  assert.equal(credito.motivo, "reembolsado_antes");
+  assert.equal((await db.query("select coalesce(sum(saldo_pacote),0)::int n from kimi_cotas where user_id = $1", [user])).rows[0].n, 0);
+
+  const a = (await db.query(
+    "select creditar_pacote_kimi($1,'evt_a','cs_a','plink_kimi','price_kimi','pi_a',50) r",
+    ["cedo@exemplo.com"],
+  )).rows[0].r;
+  const b = (await db.query(
+    "select creditar_pacote_kimi($1,'evt_b','cs_b','plink_kimi','price_kimi','pi_b',50) r",
+    ["cedo@exemplo.com"],
+  )).rows[0].r;
+  assert.equal(a.saldo_pacote, 50);
+  assert.equal(b.saldo_pacote, 100);
+  await db.query("update kimi_compras set restante = 0 where payment_intent = 'pi_a'");
+  await db.query("update kimi_cotas set saldo_pacote = 50 where user_id = $1", [user]);
+  const soA = (await db.query("select estornar_pacote_kimi('pi_a') r")).rows[0].r;
+  assert.equal(soA.quantidade, 0, "pacote já gasto não tira saldo");
+  assert.equal((await db.query("select saldo_pacote from kimi_cotas where user_id = $1", [user])).rows[0].saldo_pacote, 50);
+  const soB = (await db.query("select estornar_pacote_kimi('pi_b') r")).rows[0].r;
+  assert.equal(soB.quantidade, 50);
+  assert.equal(soB.saldo_pacote, 0);
 });
 
 test("teste esgotado e acesso revogado não gastam o Kimi; a pessoa só lê a própria linha", async () => {

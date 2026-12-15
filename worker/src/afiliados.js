@@ -347,17 +347,19 @@ export async function webhookStripe(req, env, { rpc, json, escapar }) {
   }
 
   // Funil + liberação de acesso: registrar_trial_activated grava o evento do funil e aciona
-  // ativar_acesso_stripe(p_email_comprador, p_valor_centavos) no banco (passe de 7 dias para
-  // 2490/3990/5490 ou status = 'assinante' para planos recorrentes).
-  try {
-    await rpc(env, "registrar_trial_activated", {
-      p_sessao: sessao.id,
-      p_email_comprador: comprador,
-      p_price_id: preco,
-      p_valor_centavos: Number(sessao.amount_total ?? sessao.amount_subtotal ?? 0),
-    });
-  } catch (err) {
-    console.error("trial_activated_falhou", err.message);
+  // ativar_assinatura_stripe. Qualquer valor que não é passe de 7 dias vira status assinante.
+  // O pacote do Kimi (US$ 10) não é plano: não pode liberar o chat.
+  if (!argsKimi) {
+    try {
+      await rpc(env, "registrar_trial_activated", {
+        p_sessao: sessao.id,
+        p_email_comprador: comprador,
+        p_price_id: preco,
+        p_valor_centavos: Number(sessao.amount_total ?? sessao.amount_subtotal ?? 0),
+      });
+    } catch (err) {
+      console.error("trial_activated_falhou", err.message);
+    }
   }
 
   if (registro?.registrada && registro.valor_comissao > 0) {

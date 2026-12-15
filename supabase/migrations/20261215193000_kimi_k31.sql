@@ -19,6 +19,8 @@ create table if not exists public.kimi_compras (
   email text not null,
   user_id uuid references auth.users (id) on delete set null,
   quantidade integer not null check (quantidade > 0 and quantidade <= 500),
+  -- O que desta compra ainda não foi usado. O reembolso só tira este resto, não o de outra compra.
+  restante integer not null check (restante >= 0 and restante <= quantidade),
   payment_link text,
   price_id text,
   payment_intent text,
@@ -32,6 +34,15 @@ create unique index if not exists kimi_compras_pagamento on public.kimi_compras 
   where payment_intent is not null;
 create index if not exists kimi_compras_pendentes on public.kimi_compras (lower(email))
   where user_id is null and estornado_em is null;
+create index if not exists kimi_compras_saldo on public.kimi_compras (user_id, created_at)
+  where estornado_em is null and restante > 0;
+
+-- Reembolso que chegou antes do checkout. O crédito da mesma cobrança não soma saldo.
+create table if not exists public.kimi_reembolsos_antecipados (
+  payment_intent text primary key,
+  created_at timestamptz not null default now()
+);
+alter table public.kimi_reembolsos_antecipados enable row level security;
 
 alter table public.kimi_cotas enable row level security;
 alter table public.kimi_compras enable row level security;
@@ -121,6 +132,7 @@ declare
   v_livre boolean;
   c public.kimi_cotas;
   v_fonte text;
+  v_compra text;
   v_usados integer;
   v_diarios integer;
 begin
@@ -187,6 +199,22 @@ begin
     c.usados_hoje := c.usados_hoje + 1;
     v_fonte := 'diario';
   elsif c.saldo_pacote > 0 then
+    -- A mais antiga ainda com resto, para o reembolso de outra compra não levar estas perguntas.
+    select stripe_session_id into v_compra from public.kimi_compras
+     where user_id = p_user_id and estornado_em is null and restante > 0
+     order by created_at, stripe_session_id
+     for update
+     limit 1;
+    if v_compra is null then
+      update public.kimi_cotas
+         set dia = c.dia, usados_hoje = c.usados_hoje, saldo_pacote = 0, updated_at = now()
+       where user_id = p_user_id;
+      return jsonb_build_object(
+        'ok', false, 'error', 'kimi_limit',
+        'restantes', 0, 'restantes_diarios', 0, 'saldo_pacote', 0,
+        'limite_diario', v_limite, 'usados_hoje', c.usados_hoje);
+    end if;
+    update public.kimi_compras set restante = restante - 1 where stripe_session_id = v_compra;
     c.saldo_pacote := c.saldo_pacote - 1;
     v_fonte := 'pacote';
   else
@@ -227,10 +255,20 @@ create or replace function public.devolver_kimi(p_user_id uuid, p_fonte text)
 returns void language plpgsql security definer set search_path = public as $$
 declare
   v_dia date := (now() at time zone 'America/Sao_Paulo')::date;
+  v_compra text;
 begin
   if p_fonte = 'pacote' then
-    update public.kimi_cotas set saldo_pacote = saldo_pacote + 1, updated_at = now()
-     where user_id = p_user_id;
+    -- Devolve à compra mais recente que ainda não está cheia (a última a ser gasta).
+    select stripe_session_id into v_compra from public.kimi_compras
+     where user_id = p_user_id and estornado_em is null and restante < quantidade
+     order by created_at desc, stripe_session_id desc
+     for update
+     limit 1;
+    if v_compra is not null then
+      update public.kimi_compras set restante = restante + 1 where stripe_session_id = v_compra;
+      update public.kimi_cotas set saldo_pacote = saldo_pacote + 1, updated_at = now()
+       where user_id = p_user_id;
+    end if;
   elsif p_fonte = 'diario' then
     update public.kimi_cotas
        set usados_hoje = greatest(0, usados_hoje - 1), updated_at = now()
@@ -255,9 +293,11 @@ declare
   v_email text := lower(nullif(trim(coalesce(p_email, '')), ''));
   v_sessao text := nullif(trim(coalesce(p_sessao, '')), '');
   v_evento text := nullif(trim(coalesce(p_evento, '')), '');
+  v_pi text := nullif(trim(coalesce(p_payment_intent, '')), '');
   v_qtd integer := coalesce(p_quantidade, 50);
   v_user uuid;
   v_saldo integer;
+  v_ja_estornado boolean := false;
 begin
   if v_sessao is null then return jsonb_build_object('ok', false, 'motivo', 'sem_sessao'); end if;
   if v_email is null or v_email !~ '^[^@[:space:]]+@[^@[:space:]]+$' then
@@ -268,9 +308,16 @@ begin
   end if;
 
   perform pg_advisory_xact_lock(hashtext('trustio.kimi.' || v_sessao));
+  if v_pi is not null then
+    perform pg_advisory_xact_lock(hashtext('trustio.kimi.pi.' || v_pi));
+  end if;
   if exists (select 1 from public.kimi_compras where stripe_session_id = v_sessao)
      or (v_evento is not null and exists (select 1 from public.kimi_compras where stripe_event_id = v_evento)) then
     return jsonb_build_object('ok', true, 'creditado', false, 'motivo', 'repetido');
+  end if;
+  if v_pi is not null and exists (select 1 from public.kimi_reembolsos_antecipados where payment_intent = v_pi) then
+    v_ja_estornado := true;
+    delete from public.kimi_reembolsos_antecipados where payment_intent = v_pi;
   end if;
 
   select id into v_user from auth.users where lower(email) = v_email;
@@ -280,13 +327,17 @@ begin
      limit 1;
   end if;
 
-  insert into public.kimi_compras (stripe_session_id, stripe_event_id, email, user_id, quantidade,
-                                   payment_link, price_id, payment_intent)
-  values (v_sessao, v_evento, v_email, v_user, v_qtd,
+  insert into public.kimi_compras (stripe_session_id, stripe_event_id, email, user_id, quantidade, restante,
+                                   payment_link, price_id, payment_intent, estornado_em)
+  values (v_sessao, v_evento, v_email, v_user, v_qtd, case when v_ja_estornado then 0 else v_qtd end,
           nullif(trim(coalesce(p_payment_link, '')), ''),
           nullif(trim(coalesce(p_price_id, '')), ''),
-          nullif(trim(coalesce(p_payment_intent, '')), ''));
+          v_pi,
+          case when v_ja_estornado then now() else null end);
 
+  if v_ja_estornado then
+    return jsonb_build_object('ok', true, 'creditado', false, 'motivo', 'reembolsado_antes', 'quantidade', 0);
+  end if;
   if v_user is null then
     return jsonb_build_object('ok', true, 'creditado', false, 'pendente', true, 'quantidade', v_qtd);
   end if;
@@ -311,20 +362,32 @@ returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   v_pi text := nullif(trim(coalesce(p_payment_intent, '')), '');
   compra public.kimi_compras;
+  v_tirar integer := 0;
   v_saldo integer;
 begin
   if v_pi is null then return jsonb_build_object('ok', true, 'ignorado', 'sem_pagamento'); end if;
-  select * into compra from public.kimi_compras where payment_intent = v_pi and estornado_em is null;
-  if not found then return jsonb_build_object('ok', true, 'ignorado', 'nao_e_pacote_kimi'); end if;
-  update public.kimi_compras set estornado_em = now() where stripe_session_id = compra.stripe_session_id;
-  if compra.user_id is not null then
+  perform pg_advisory_xact_lock(hashtext('trustio.kimi.pi.' || v_pi));
+  select * into compra from public.kimi_compras where payment_intent = v_pi for update;
+  if not found then
+    insert into public.kimi_reembolsos_antecipados (payment_intent) values (v_pi)
+    on conflict (payment_intent) do nothing;
+    return jsonb_build_object('ok', true, 'antecipado', true);
+  end if;
+  if compra.estornado_em is not null then
+    return jsonb_build_object('ok', true, 'ignorado', 'repetido');
+  end if;
+  v_tirar := compra.restante;
+  update public.kimi_compras
+     set estornado_em = now(), restante = 0
+   where stripe_session_id = compra.stripe_session_id and estornado_em is null;
+  if compra.user_id is not null and v_tirar > 0 then
     update public.kimi_cotas
-       set saldo_pacote = greatest(0, saldo_pacote - compra.quantidade), updated_at = now()
+       set saldo_pacote = greatest(0, saldo_pacote - v_tirar), updated_at = now()
      where user_id = compra.user_id
     returning saldo_pacote into v_saldo;
   end if;
   return jsonb_build_object('ok', true, 'estornado', true, 'saldo_pacote', coalesce(v_saldo, 0),
-                            'quantidade', compra.quantidade);
+                            'quantidade', v_tirar);
 end $$;
 
 revoke all on function public.estornar_pacote_kimi(text) from public, anon, authenticated;

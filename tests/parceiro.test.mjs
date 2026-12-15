@@ -5,21 +5,37 @@ import {
   MODELO_PUBLICO_GLM, MODELO_PUBLICO_PADRAO, PACOTE_GLM, assinaturaPermiteImagem, caminhoValido, citacoesDoParceiro, corpoDaImagem,
   gerarImagem, identidade, imagemProibida, modeloDoParceiro, modelosDoParceiro, pacotePermiteGlm, respostaDaImagem, semBlocoDeImagem,
 } from "../supabase/functions/chat/parceiro.ts";
+import { MODELO_PUBLICO_KIMI, ROTULO_KIMI, ROTULO_PADRAO } from "../supabase/functions/chat/kimi.ts";
 import { escolhaPermitida } from "../supabase/functions/chat/modelos.ts";
 
 let n = 0;
 const t = async (name, fn) => { await fn(); n++; console.log("ok -", name); };
-const ids = { padrao: "tecnico-padrao", glm: "tecnico-glm" };
+const ids = { padrao: "tecnico-padrao", glm: "tecnico-glm", kimi: "tecnico-kimi" };
 
 await t("lista: padrão primeiro; GLM do pacote Cybersecurity Max, trancado sem o pacote, e só se ligado", () => {
   const lista = modelosDoParceiro(true);
   assert.deepEqual(lista.map((m) => m.id), [MODELO_PUBLICO_PADRAO, MODELO_PUBLICO_GLM]);
   assert.equal(lista[0].padrao, true);
+  assert.equal(lista[0].rotulo, ROTULO_PADRAO);
   assert.deepEqual({ a: lista[1].assinante, p: lista[1].pacote, l: lista[1].liberado, r: lista[1].rotulo },
     { a: true, p: PACOTE_GLM, l: false, r: "GLM 5.3 Cybersecurity Max" });
   assert.equal(modelosDoParceiro(true, true)[1].liberado, true);
   assert.equal(lista[0].liberado, undefined, "o padrão não tem cadeado");
   assert.deepEqual(modelosDoParceiro(false).map((m) => m.id), [MODELO_PUBLICO_PADRAO]);
+});
+
+await t("lista: o Kimi entra por último, marcado como o mais poderoso e o mais caro, com o saldo", () => {
+  const lista = modelosDoParceiro(true, false, { ligado: true, restantes: 42, saldoPacote: 10, compraUrl: "https://buy.stripe.com/kimi" });
+  const kimi = lista[2];
+  assert.equal(kimi.id, MODELO_PUBLICO_KIMI);
+  assert.equal(kimi.rotulo, ROTULO_KIMI);
+  assert.equal(kimi.mais_poderoso, true);
+  assert.equal(kimi.mais_caro, true);
+  assert.equal(kimi.assinante, undefined, "a cota do Kimi é da conta, não de um pacote");
+  assert.equal(kimi.restantes, 42);
+  assert.equal(kimi.saldo_pacote, 10);
+  assert.equal(kimi.compra_url, "https://buy.stripe.com/kimi");
+  assert.equal(modelosDoParceiro(true, false, { ligado: false }).some((m) => m.id === MODELO_PUBLICO_KIMI), false);
 });
 
 await t("GLM: qualquer compra do pacote em vigor (passe, mensal ou anual); chat comum ou vencido não", () => {
@@ -46,6 +62,9 @@ await t("modelo técnico: GLM só com texto; com foto ou sem escolha, o padrão;
   assert.deepEqual(modeloDoParceiro(MODELO_PUBLICO_GLM, ids, true), { tecnico: "tecnico-padrao", publico: MODELO_PUBLICO_PADRAO });
   assert.deepEqual(modeloDoParceiro(null, ids, false), { tecnico: "tecnico-padrao", publico: MODELO_PUBLICO_PADRAO });
   assert.deepEqual(modeloDoParceiro(MODELO_PUBLICO_GLM, { padrao: "p", glm: "" }, false), { tecnico: "p", publico: MODELO_PUBLICO_PADRAO });
+  assert.deepEqual(modeloDoParceiro(MODELO_PUBLICO_KIMI, ids, false), { tecnico: "tecnico-kimi", publico: MODELO_PUBLICO_KIMI });
+  assert.deepEqual(modeloDoParceiro(MODELO_PUBLICO_KIMI, ids, true), { tecnico: "tecnico-padrao", publico: MODELO_PUBLICO_PADRAO });
+  assert.deepEqual(modeloDoParceiro(MODELO_PUBLICO_KIMI, { padrao: "p", glm: "g" }, false), { tecnico: "p", publico: MODELO_PUBLICO_PADRAO });
 });
 
 await t("identidade: não revela o fornecedor, não inventa origem; só o modo GLM confirma a base", () => {
@@ -56,6 +75,8 @@ await t("identidade: não revela o fornecedor, não inventa origem; só o modo G
   assert.doesNotMatch(p, /venice/i);
   assert.doesNotMatch(p, /GLM/);
   assert.match(identidade(true, true), /GLM 5\.3/);
+  assert.match(identidade(true, false, true), /Kimi K3\.1/);
+  assert.doesNotMatch(identidade(true, false), /Kimi/);
   assert.doesNotMatch(identidade(false, false), /fora do Brasil/);
 });
 

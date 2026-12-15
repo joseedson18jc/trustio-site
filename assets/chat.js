@@ -10,8 +10,8 @@
   // Pasta assets/ a partir deste arquivo (vale em /app/ e em /en/app/).
   var ASSETS = (function () { try { return new URL(".", document.currentScript.src).href; } catch (e) { return "../assets/"; } })();
   // Marcas dos modelos que o site tem em assets/modelos/ (outro nome que vier do servidor é ignorado).
-  var ICONES = { flash: true, heavy: true, thunderbolt: true, escudo: true };
-  var ICONE_POR_ID = { "trustio-flash": "flash", "trustio-heavy": "heavy", "trustio-thunderbolt": "thunderbolt", "trustio-glm": "escudo" };
+  var ICONES = { flash: true, heavy: true, thunderbolt: true, escudo: true, kimi: true };
+  var ICONE_POR_ID = { "trustio-flash": "flash", "trustio-heavy": "heavy", "trustio-thunderbolt": "thunderbolt", "trustio-glm": "escudo", "trustio-kimi": "kimi", "trustio": "flash" };
   // Celular e tablet (toque como entrada principal).
   var TOQUE = !!(window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches);
   var T = function (pt, en) { return EN ? en : pt; };
@@ -274,7 +274,12 @@
     fetch(CFG.chatEndpoint, { method: "GET", headers: { "Authorization": "Bearer " + token, "apikey": CFG.key } })
       .then(function (res) { return res.ok ? res.json() : null; })
       .then(function (d) {
-        if (d && Array.isArray(d.modelos)) { state.modelos = d.modelos; renderModeloBar(); }
+        if (d && Array.isArray(d.modelos)) {
+          state.modelos = d.modelos;
+          var kimi = d.modelos.filter(function (m) { return m.id === "trustio-kimi"; })[0];
+          state.kimiCompraUrl = (kimi && kimi.compra_url) || "";
+          renderModeloBar();
+        }
         if (d && d.imagens) { state.imagens = d.imagens; renderModoImagem(); }
         if (!d || d.chat_aberto) { fechar(false); return; }
         fechar(true, d);
@@ -794,8 +799,8 @@
   }
   function rotuloDoModelo(id) {
     var m = state.modelos.filter(function (x) { return x.id === id; })[0];
-    return m ? m.rotulo : ({ "trustio-flash": "Trustio Flash", "trustio-heavy": "Trustio Heavy Thinking", "trustio-thunderbolt": "Trustio X-Thunderbolt",
-      "trustio-glm": "GLM 5.3 Cybersecurity Max", "trustio-imagem": T("Trustio · Imagem", "Trustio · Image") })[id] || "";
+    return m ? m.rotulo : ({ "trustio": "Trustio+18 Super Flash", "trustio-flash": "Trustio Flash", "trustio-heavy": "Trustio Heavy Thinking", "trustio-thunderbolt": "Trustio X-Thunderbolt",
+      "trustio-glm": "GLM 5.3 Cybersecurity Max", "trustio-kimi": "Kimi K3.1 Pro Abliterated", "trustio-imagem": T("Trustio · Imagem", "Trustio · Image") })[id] || "";
   }
   function marcarModelo(el, modelo) {
     var ic = iconeDoModelo(modelo), av = el.querySelector(".msg-av"), quem = el.querySelector(".msg-quem");
@@ -895,7 +900,7 @@
       renderAnexos();
       if (opcoes.aoFalhar) opcoes.aoFalhar();
     }
-    var pending = appendMessage("assistant", "", modoImagem ? "trustio-imagem" : state.modelos.length >= 2 ? (opcoes.modelo || modeloAtual()) : null);
+    var pending = appendMessage("assistant", "", modoImagem ? "trustio-imagem" : modeloParaEnviar(opcoes.modelo));
     pending.classList.add("msg-pending");
     var body = pending.querySelector(".msg-body");
     var full = "", avisado = false, dicaFila = null;
@@ -985,7 +990,8 @@
         payload.append("message", text);
         if (state.conversationId) payload.append("conversation_id", state.conversationId);
         if (imagens.length) payload.append("imagens", JSON.stringify(imagens));
-        if (state.modelos.length >= 2) payload.append("modelo", opcoes.modelo || modeloAtual() || "");
+        var modeloEnvio = modeloParaEnviar(opcoes.modelo);
+        if (modeloEnvio !== null) payload.append("modelo", modeloEnvio);
         if (opcoes.fala) payload.append("fala", opcoes.fala);
         payload.append("pedido_id", pedidoId);
         if (skillAtual() !== null) payload.append("skill", skillAtual());
@@ -996,7 +1002,7 @@
         payload = JSON.stringify(Object.assign({ conversation_id: state.conversationId, message: text, pedido_id: pedidoId },
           modoImagem ? { modo: "imagem", idioma: EN ? "en" : "pt" } : {},
           imagens.length ? { imagens: imagens } : {},
-          state.modelos.length >= 2 ? { modelo: modeloAtual() || "" } : {},
+          (function () { var m = modeloParaEnviar(); return m !== null ? { modelo: m } : {}; })(),
           skillAtual() !== null ? { skill: skillAtual() } : {}));
       }
       // Teste grátis esperando a vez na fila: avisa que assinantes têm prioridade.
@@ -1036,7 +1042,11 @@
             } else if (d.aviso === "glm_limite_diario") {
               showNotice(esc(T("Você usou as " + (d.aviso_limite || "") + " mensagens de hoje no GLM 5.3 Cybersecurity Max; esta resposta veio do modelo padrão. Amanhã libera de novo.",
                 "You've used today's " + (d.aviso_limite || "") + " GLM 5.3 Cybersecurity Max messages; this answer came from the default model. It resets tomorrow.")));
+            } else if (d.aviso === "kimi_so_texto") {
+              showNotice(T("O Kimi K3.1 Pro Abliterated lê só texto; esta resposta veio do Trustio+18 Super Flash.",
+                "Kimi K3.1 Pro Abliterated reads text only; this answer came from Trustio+18 Super Flash."));
             }
+            if (d.cota === "kimi" && typeof d.kimi_restantes === "number") atualizarRestantesKimi(d.kimi_restantes);
             // A função confirma a skill que valeu nesta mensagem (null = nenhuma).
             if ("skill" in d) definirSkill(d.skill || "");
             if (typeof d.mensagem_usuario === "string") {
@@ -1181,6 +1191,17 @@
       else if (code === "geracao_recusada") { pending.remove(); showNotice(T("Não posso gerar essa imagem: imagens com nudez ou conteúdo sexual não são criadas. Reescreva a descrição e tente de novo.", "I can't generate that image: images with nudity or sexual content aren't created. Rewrite the description and try again.")); }
       else if (code === "geracao_limite_diario") { pending.remove(); showNotice(esc(T("Você chegou ao limite de " + ((err.data && err.data.limite) || "") + " imagens por dia. Amanhã libera de novo.", "You've reached the limit of " + ((err.data && err.data.limite) || "") + " images per day. It resets tomorrow."))); }
       else if (code === "geracao_so_texto") { pending.remove(); showNotice(T("Para gerar uma imagem, escreva a descrição sem anexos.", "To generate an image, write the description without attachments.")); }
+      else if (code === "kimi_limit") {
+        pending.remove();
+        var dados = (err && err.data) || {};
+        if (typeof dados.restantes === "number") atualizarRestantesKimi(dados.restantes, dados.saldo_pacote);
+        var urlKimi = dados.compra_url || state.kimiCompraUrl;
+        showNotice(esc(T(
+          "Você usou as 50 perguntas de hoje do Kimi K3.1 Pro Abliterated e não há perguntas extras nesta conta. O limite diário volta à meia-noite, no horário de Brasília.",
+          "You've used today's 50 Kimi K3.1 Pro Abliterated questions and have no extra questions left. The daily limit resets at midnight, Brasília time."
+        )) + (urlKimi ? " <a href=\"" + esc(urlKimi) + "\">" + esc(T("Comprar 50 por US$ 10", "Buy 50 for US$ 10")) + "</a>" : ""));
+      }
+      else if (code === "kimi_indisponivel") { pending.remove(); showNotice(T("O Kimi K3.1 Pro Abliterated não está disponível agora.", "Kimi K3.1 Pro Abliterated isn't available right now.")); }
       else if (code === "geracao_indisponivel") { pending.remove(); showNotice(T("A geração de imagens não respondeu agora. Tente novamente em instantes.", "Image generation didn't respond just now. Try again in a moment.")); }
       else { pending.remove(); showNotice(esc(T("Não foi possível enviar", "We couldn't send that") + (code && code !== "Failed to fetch" && code !== "Load failed" ? " (" + code + ")" : "") + T(". Tente de novo em instantes.", ". Try again in a moment."))); console.error(err); }
     }).then(function () {
@@ -1201,7 +1222,8 @@
 
   function afterDone(d) {
     if (state.lead && !d.devolvida) {
-      state.lead.mensagens_usadas = (state.lead.mensagens_usadas || 0) + 1;
+      if (d.cota !== "kimi") state.lead.mensagens_usadas = (state.lead.mensagens_usadas || 0) + 1;
+      if (d.cota === "kimi" && typeof d.kimi_restantes === "number") atualizarRestantesKimi(d.kimi_restantes);
       if (d.trial_ends_at) state.lead.teste_fim = d.trial_ends_at;
       if (!semCota() && state.lead.status !== "assinante") state.lead.status = "ativo";
     }
@@ -1545,6 +1567,13 @@
   // Trancado: só para assinantes (no teste) ou exclusivo de um pacote que a conta não tem (GLM: Cybersecurity Max).
   function bloqueado(m) { return (!!(m && m.assinante) && !semCota()) || !!(m && m.pacote && m.liberado === false); }
   var LINK_PACOTE_GLM = "../planos.html#cyber";
+  // Com um modelo só (Kimi exclusivo, sem o parceiro do dia a dia), o id tem de ir no envio.
+  // Com dois ou mais, "" é a volta explícita ao padrão.
+  function modeloParaEnviar(explicito) {
+    if (state.modelos.length >= 2) return explicito || modeloAtual() || "";
+    if (state.modelos.length === 1 && state.modelos[0].id) return state.modelos[0].id;
+    return null;
+  }
   function modeloAtual() {
     if (state.modelos.some(function (m) { return m.id === state.pref.modelo && !bloqueado(m); })) return state.pref.modelo;
     // Sem escolha salva: o padrão marcado na lista; sem ele, nenhum (a função usa o padrão do servidor).
@@ -1556,8 +1585,18 @@
   var RESUMOS = {
     flash: ["Respostas rápidas para o dia a dia.", "Fast answers for everyday tasks."],
     heavy: ["Pensa antes de responder. Ideal para tarefas complexas.", "Thinks before answering. Best for complex tasks."],
-    thunderbolt: ["Ultra rápido e sem censura. Exclusivo para assinantes.", "Ultra fast and uncensored. Subscribers only."]
+    thunderbolt: ["Ultra rápido e sem censura. Exclusivo para assinantes.", "Ultra fast and uncensored. Subscribers only."],
+    escudo: ["Segurança, código e análise técnica. Pacote Cybersecurity Max.", "Security, code and technical analysis. Cybersecurity Max package."],
+    kimi: ["O mais poderoso e o mais caro. 50 perguntas por dia.", "The most powerful and the most expensive. 50 questions a day."]
   };
+  function atualizarRestantesKimi(restantes, saldo) {
+    state.modelos.forEach(function (m) {
+      if (m.id !== "trustio-kimi") return;
+      m.restantes = restantes;
+      if (typeof saldo === "number") m.saldo_pacote = saldo;
+    });
+    renderModeloBar();
+  }
   function resumoModelo(m, ic) {
     if (ic && RESUMOS[ic]) return T(RESUMOS[ic][0], RESUMOS[ic][1]);
     return descricaoModelo(m) || (m.id ? "" : T("O modelo padrão do servidor.", "The server's default model."));
@@ -1600,6 +1639,18 @@
       if (trancado) {
         var selo = document.createElement("span"); selo.className = "modelo-selo"; selo.textContent = m.pacote ? "Max" : T("Assinantes", "Subscribers");
         lab.appendChild(selo);
+      } else if (m.mais_poderoso || m.mais_caro) {
+        var topo = document.createElement("span");
+        topo.className = "modelo-selo modelo-selo-topo";
+        topo.textContent = T("O mais poderoso", "Most powerful");
+        lab.appendChild(topo);
+      }
+      if (!trancado && typeof m.restantes === "number") {
+        var resto = document.createElement("span");
+        resto.className = "modelo-restantes";
+        resto.textContent = String(m.restantes);
+        resto.title = T(m.restantes + " perguntas restantes no Kimi, entre o dia e os pacotes", m.restantes + " Kimi questions left, daily allowance plus packs");
+        lab.appendChild(resto);
       }
       var radio = document.createElement("span"); radio.className = "modelo-radio"; radio.setAttribute("aria-hidden", "true");
       lab.appendChild(radio);
@@ -1834,7 +1885,9 @@
     }
     state.modelos.forEach(function (m) {
       var d = descricaoModelo(m);
-      var o = document.createElement("option"); o.value = m.id; o.textContent = m.rotulo + (d ? " · " + d : "");
+      var o = document.createElement("option"); o.value = m.id;
+      var extra = (m.mais_poderoso ? T(" · o mais poderoso", " · most powerful") : "") + (typeof m.restantes === "number" ? T(" · " + m.restantes + " restantes", " · " + m.restantes + " left") : "");
+      o.textContent = m.rotulo + extra + (d ? " · " + d : "");
       if (bloqueado(m)) { o.disabled = true; o.textContent = m.rotulo + (m.pacote ? T(" · pacote Cybersecurity Max", " · Cybersecurity Max package") : T(" · só assinantes", " · subscribers only")); }
       sel.appendChild(o);
     });

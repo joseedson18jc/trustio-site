@@ -41,6 +41,8 @@ namespace_id = "1001"
 #   wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 #   wrangler secret put RESEND_API_KEY
 #   wrangler secret put VOZ_XAI_API_KEY      voz ao vivo (src/voz-tempo-real.js); sem ela o botão fica escondido
+#   KIMI_PAYMENT_LINK   id plink_… do Payment Link do pacote Kimi (50 perguntas, US$ 10). Pode ser variável.
+#   KIMI_PRICE_ID       id price_… do mesmo preço. Um dos dois basta; os dois podem vir juntos, separados por vírgula.
 
 # Logs do worker no painel (Observability → Logs): sem eles não dá para ver por que uma
 # chamada ao Supabase falhou. Declarado aqui para um deploy pelo Git não desligá-los.

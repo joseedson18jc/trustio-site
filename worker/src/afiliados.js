@@ -16,6 +16,7 @@
 
 import { assinaturaValida, criarCupomAfiliado, lerSessao, promoDaSessao } from "./stripe.js";
 import { ativarCompra, atualizarAssinatura, reembolsar } from "./liberacao.js";
+import { argsDoPacoteKimi, funcaoAusente, pacoteKimiConfigurado } from "./kimi.js";
 import { brl, enviarWhatsapp, MENSAGENS, normalizarWhatsapp, whatsappConfigurado } from "./whatsapp.js";
 
 const CANAIS = new Set([
@@ -269,7 +270,20 @@ export async function webhookStripe(req, env, { rpc, json, escapar }) {
   if (["customer.subscription.updated", "customer.subscription.deleted", "charge.refunded"].includes(evento.type)) {
     try {
       const r = evento.type === "charge.refunded" ? await reembolsar(env, rpc, evento) : await atualizarAssinatura(env, rpc, evento);
-      return json(200, { ok: true, ...r });
+      // Pacote do Kimi: só com link ou price id configurados. Sem isso, o reembolso dos
+      // planos não chama o banco novo (a migração pode ainda não existir).
+      let kimi = null;
+      const charge = evento.data?.object || {};
+      const pi = charge.payment_intent;
+      const piId = pi && typeof pi === "object" ? pi.id : pi;
+      if (evento.type === "charge.refunded" && charge.refunded === true && piId && pacoteKimiConfigurado(env)) {
+        try { kimi = await rpc(env, "estornar_pacote_kimi", { p_payment_intent: piId }); }
+        catch (err) {
+          if (!funcaoAusente(err.message)) throw err;
+          console.error("kimi_estorno_sem_funcao", err.message);
+        }
+      }
+      return json(200, { ok: true, ...r, ...(kimi?.estornado ? { kimi_estornado: true } : {}) });
     } catch (err) {
       console.error("liberacao_falhou", evento.type, err.message);
       return json(500, { ok: false, error: "tente_de_novo" });
@@ -292,6 +306,19 @@ export async function webhookStripe(req, env, { rpc, json, escapar }) {
   } catch (err) {
     console.error("sessao_falhou", err.message);
     return json(500, { ok: false, error: "tente_de_novo" });
+  }
+
+  // Pacote do Kimi (50 perguntas, US$ 10): só quando o link ou o price id batem com a config.
+  // Antes da liberação do plano. Se o banco falhar, a Stripe reenvia e o crédito é idempotente.
+  const argsKimi = argsDoPacoteKimi(sessao, env, evento.id);
+  let creditoKimi = null;
+  if (argsKimi) {
+    try {
+      creditoKimi = await rpc(env, "creditar_pacote_kimi", argsKimi);
+    } catch (err) {
+      console.error("kimi_credito_falhou", sessao.id, err.message);
+      return json(500, { ok: false, error: "tente_de_novo" });
+    }
   }
 
   // Primeiro libera o plano pessoal (Chat, Agentio, Combo), depois a comissão: se a comissão
@@ -320,17 +347,19 @@ export async function webhookStripe(req, env, { rpc, json, escapar }) {
   }
 
   // Funil + liberação de acesso: registrar_trial_activated grava o evento do funil e aciona
-  // ativar_acesso_stripe(p_email_comprador, p_valor_centavos) no banco (passe de 7 dias para
-  // 2490/3990/5490 ou status = 'assinante' para planos recorrentes).
-  try {
-    await rpc(env, "registrar_trial_activated", {
-      p_sessao: sessao.id,
-      p_email_comprador: comprador,
-      p_price_id: preco,
-      p_valor_centavos: Number(sessao.amount_total ?? sessao.amount_subtotal ?? 0),
-    });
-  } catch (err) {
-    console.error("trial_activated_falhou", err.message);
+  // ativar_assinatura_stripe. Qualquer valor que não é passe de 7 dias vira status assinante.
+  // O pacote do Kimi (US$ 10) não é plano: não pode liberar o chat.
+  if (!argsKimi) {
+    try {
+      await rpc(env, "registrar_trial_activated", {
+        p_sessao: sessao.id,
+        p_email_comprador: comprador,
+        p_price_id: preco,
+        p_valor_centavos: Number(sessao.amount_total ?? sessao.amount_subtotal ?? 0),
+      });
+    } catch (err) {
+      console.error("trial_activated_falhou", err.message);
+    }
   }
 
   if (registro?.registrada && registro.valor_comissao > 0) {
@@ -340,7 +369,8 @@ export async function webhookStripe(req, env, { rpc, json, escapar }) {
     await enviarWhatsapp(env, a.whatsapp, MENSAGENS.comissao(a.nome, registro.valor_comissao, registro.valor_venda));
   }
   return json(200, { ok: true, registrada: Boolean(registro?.registrada), motivo: registro?.motivo || null,
-    liberado: Boolean(liberacao?.ativado), pendente: Boolean(liberacao?.pendente) });
+    liberado: Boolean(liberacao?.ativado), pendente: Boolean(liberacao?.pendente),
+    kimi_creditado: Boolean(creditoKimi?.creditado), kimi_pendente: Boolean(creditoKimi?.pendente) });
 }
 
 export async function ativarAssinaturaNoBanco(env, email, centavos) {

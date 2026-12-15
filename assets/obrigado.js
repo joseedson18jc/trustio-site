@@ -51,7 +51,12 @@ const cyber = (nome, en, periodo, periodoEn) => [
 Object.assign(plans, {
   "cyber-passe": cyber("Cybersecurity Max · 7 dias", "Cybersecurity Max · 7 days", "7 dias, contados a partir da ativação", "7 days, counted from activation"),
   "cyber-mensal": cyber("Cybersecurity Max mensal", "Monthly Cybersecurity Max", "renova todo mês", "renews monthly"),
-  "cyber-anual": cyber("Cybersecurity Max anual", "Annual Cybersecurity Max", "preço travado por 12 meses", "price locked for 12 months")
+  "cyber-anual": cyber("Cybersecurity Max anual", "Annual Cybersecurity Max", "preço travado por 12 meses", "price locked for 12 months"),
+  "kimi-50": [
+    T("50 perguntas do Kimi confirmadas.", "50 Kimi questions confirmed."),
+    T("Recebemos o pagamento de US$ 10. As 50 perguntas do Kimi K3.1 Pro Abliterated entram na conta com o e-mail do checkout e não expiram no fim do dia: são usadas depois das 50 diárias.",
+      "We've received the US$ 10 payment. The 50 Kimi K3.1 Pro Abliterated questions are added to the account with the checkout email and do not expire at the end of the day: they're used after the daily 50.")
+  ]
 });
 const payLinks = { agentio: ["https://buy.stripe.com/bJe5kD2rU5Xhbin48D5wI0c", T("Assinar Agentio por R$ 129/mês", "Subscribe to Agentio for R$ 129/month")], combo: ["https://buy.stripe.com/7sY14ngiK2L5fyD9sX5wI0g", T("Assinar o Combo por R$ 179/mês", "Subscribe to the Combo for R$ 179/month")], mensal: ["https://buy.stripe.com/28EcN5aYq4Td9afgVp5wI08", T("Pagar R$ 79/mês com acesso automático", "Pay R$ 79/month with automatic access")], semanal: ["https://buy.stripe.com/8x228rgiKetN2LRfRl5wI09", T("Pagar R$ 24,90 com acesso automático", "Pay R$ 24.90 with automatic access")], anual: ["https://buy.stripe.com/cNifZhd6yfxR9afgVp5wI0a", T("Pagar R$ 790/ano com acesso automático", "Pay R$ 790/year with automatic access")] };
 const qs = new URLSearchParams(location.search);

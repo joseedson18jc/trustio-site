@@ -24,7 +24,7 @@
     "test:auth": "node tests/auth-config.test.mjs",
     "test:chat-render": "node tests/chat-render.test.mjs",
     "test:skills": "node tests/skills-chat.test.mjs",
-    "test:modelos": "node tests/modelos-chat.test.mjs",
+    "test:modelos": "node tests/modelos-chat.test.mjs && node tests/parceiro.test.mjs && node tests/kimi.test.mjs && node --test tests/kimi-db.test.mjs",
     "test:parar": "node --test tests/parar-chat.test.mjs",
     "test:app": "node tests/e2e/app-shell.mjs",
     "test:lembrete": "node --test tests/lembrete-oferta.test.mjs",

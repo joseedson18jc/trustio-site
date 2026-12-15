@@ -184,7 +184,7 @@ body.chat-v2 .modelo-cab { order: 2; margin: 0; }
 body.chat-v2 .modelo-rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 body.chat-v2 .modelo-comparar { font-size: 12.5px; color: var(--muted); }
 body.chat-v2 .modelo-comparar:hover { color: var(--v2-accent); }
-body.chat-v2 .modelo-opcoes { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
+body.chat-v2 .modelo-opcoes { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 18px; max-width: 100%; }
 body.chat-v2 .modelo-card { flex-wrap: nowrap; gap: 8px; padding: 4px 14px 4px 4px; border: 0; border-radius: 999px; background: transparent; box-shadow: none; }
 body.chat-v2 .modelo-card:hover { background: var(--v2-hover); }
 body.chat-v2 .modelo-card.is-on { background: var(--v2-active); box-shadow: none; }
@@ -197,6 +197,7 @@ body.chat-v2 .modelo-card.is-on .modelo-nome { color: var(--text-strong); }
 body.chat-v2 .modelo-txt small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 body.chat-v2 .modelo-radio { display: none; }
 body.chat-v2 .modelo-selo { padding: 1px 7px; font-size: 10.5px; }
+body.chat-v2 .modelo-restantes { font-size: 11px; }
 
 body.chat-v2 .composer-aviso { margin-top: 12px; font-size: 11.5px; }
 body.chat-v2 .notice, body.chat-v2 .paywall { max-width: var(--v2-col); }

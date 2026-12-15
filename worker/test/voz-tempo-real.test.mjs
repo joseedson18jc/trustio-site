@@ -1,6 +1,6 @@
 // Relé da voz em tempo real (worker/src/voz-tempo-real.js), com sockets e fetch simulados: nada sai para a rede.
 import {
-  PRAZO_PRONTA_MS, XAI_REALTIME, abrirXai, devolucoes, devolverBlocos, limitado, vozTempoReal, filtrarDaXai, filtrarDoCliente, pedir, prepararSessao, rele, reservar, sessaoTrustio, situacao, taxaPedida, tokenDoProtocolo,
+  PRAZO_PRONTA_MS, XAI_REALTIME, abrirXai, clienteNativo, devolucoes, devolverBlocos, limitado, origemPermitida, protocoloEscolhido, vozTempoReal, filtrarDaXai, filtrarDoCliente, pedir, prepararSessao, rele, reservar, sessaoTrustio, situacao, taxaPedida, tokenDoProtocolo,
 } from "../src/voz-tempo-real.js";
 
 let falhas = 0;
@@ -29,6 +29,10 @@ ok(taxaPedida(new URL("https://api.trustio.com.br/voz/tempo-real")) === 24000, "
 ok(tokenDoProtocolo("trustio, jwt.aaa.bbb.ccc") === "aaa.bbb.ccc", "token vem do subprotocolo jwt.");
 ok(tokenDoProtocolo("trustio") === "", "sem jwt., token vazio");
 ok(tokenDoProtocolo(null) === "", "sem cabeçalho, token vazio");
+ok(protocoloEscolhido("trustio, jwt.a.b.c") === "trustio", "navegador: a resposta do protocolo continua trustio");
+ok(protocoloEscolhido("trustio, trustio-ios, jwt.a.b.c") === "trustio", "com trustio e trustio-ios oferecidos, trustio ganha");
+ok(protocoloEscolhido("trustio-ios, jwt.a.b.c") === "trustio-ios", "app que não ofereceu trustio recebe o marcador que ofereceu");
+ok(protocoloEscolhido("jwt.a.b.c") === "trustio", "sem marcador, a resposta segue trustio");
 
 // ---- sessão forçada pelo relé
 const s = sessaoTrustio(48000, { VOZ_TEMPO_REAL_VOZ: "eve" });
@@ -449,6 +453,45 @@ ok(filtrarDaXai(JSON.stringify({ type: "response.output_audio_transcript.delta",
   ok(r1.status === 401, "GET de situação não entra no limite (IP compartilhado não esconde o botão): segue para a conferência da conta");
   const r2 = await vozTempoReal(req("9.9.9.9", true), env, {}, "https://trustio.com.br", { json, ORIGENS: /trustio/ });
   ok(r2.status === 429, "WebSocket acima do limite: 429, sem abrir nada");
+}
+
+// ---- origem: navegador continua na lista; sem Origin só entra o app iOS, e o JWT vem depois
+{
+  const ORIGENS = /^https:\/\/(?:[a-z0-9-]+\.)?trustio\.com\.br$|^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/;
+  const pedido = (headers) => new Request("https://api.trustio.com.br/voz/tempo-real", { headers });
+  ok(clienteNativo(pedido({ "x-trustio-client": "Trustio-IOS" })), "cabeçalho do app, sem distinguir maiúsculas");
+  ok(clienteNativo(pedido({ "sec-websocket-protocol": "trustio, trustio-ios, jwt.a.b.c" })), "subprotocolo trustio-ios");
+  ok(!clienteNativo(pedido({ "sec-websocket-protocol": "trustio, jwt.a.b.c" })), "trustio e jwt. sozinhos não são o app");
+  ok(!clienteNativo(pedido({ "x-trustio-client": "trustio-ios-falso" })), "marcador parecido não vale");
+  ok(origemPermitida("https://trustio.com.br", pedido({}), ORIGENS), "origem do site passa sem marcador");
+  ok(origemPermitida("http://localhost:8787", pedido({}), ORIGENS), "localhost passa sem marcador");
+  ok(!origemPermitida("https://evil.example", pedido({ "sec-websocket-protocol": "trustio-ios" }), ORIGENS), "Origin de outro site não entra nem com o marcador");
+  ok(!origemPermitida("null", pedido({ "sec-websocket-protocol": "trustio-ios" }), ORIGENS), "Origin null não vira app nativo");
+  ok(!origemPermitida(null, pedido({ "sec-websocket-protocol": "trustio, jwt.a.b.c" }), ORIGENS), "sem Origin e sem marcador: recusado");
+  ok(origemPermitida("", pedido({ "x-trustio-client": "trustio-ios" }), ORIGENS), "Origin vazio com o cabeçalho do app: permitido");
+
+  let limites = 0;
+  const envCheio = { VOZ_LIMITADOR: { limit: async () => { limites++; return { success: false }; } } };
+  const deps = { json: (status, corpo) => new Response(JSON.stringify(corpo), { status }), ORIGENS };
+  const ws = (headers) => new Request("https://api.trustio.com.br/voz/tempo-real?taxa=48000", {
+    headers: { upgrade: "websocket", "cf-connecting-ip": "8.8.8.8", ...headers },
+  });
+  let r = await vozTempoReal(ws({}), envCheio, {}, null, deps);
+  ok(r.status === 403 && await r.text() === "origem" && limites === 0, "WebSocket sem Origin e sem marcador: 403, sem gastar o limite");
+  r = await vozTempoReal(ws({ "sec-websocket-protocol": "trustio, jwt.aaa.bbb.ccc" }), envCheio, {}, null, deps);
+  ok(r.status === 403 && limites === 0, "sem Origin, só trustio e jwt.: continua 403");
+  r = await vozTempoReal(ws({ "sec-websocket-protocol": "trustio, trustio-ios, jwt.aaa.bbb.ccc" }), envCheio, {}, null, deps);
+  ok(r.status === 429 && limites === 1, "sem Origin com trustio-ios: passa da origem e cai no limite por IP");
+  r = await vozTempoReal(ws({ "x-trustio-client": "trustio-ios", "sec-websocket-protocol": "trustio, jwt.aaa.bbb.ccc" }), envCheio, {}, "", deps);
+  ok(r.status === 429 && limites === 2, "sem Origin com X-Trustio-Client: trustio-ios também passa");
+  r = await vozTempoReal(ws({ "sec-websocket-protocol": "trustio-ios, jwt.aaa.bbb.ccc" }), envCheio, {}, "https://evil.example", deps);
+  ok(r.status === 403 && limites === 2, "Origin de outro site continua 403 mesmo com trustio-ios");
+  r = await vozTempoReal(ws({}), envCheio, {}, "https://www.trustio.com.br", deps);
+  ok(r.status === 429 && limites === 3, "navegador em subdomínio da Trustio, sem marcador: passa");
+  r = await vozTempoReal(ws({}), envCheio, {}, "http://127.0.0.1:8787", deps);
+  ok(r.status === 429 && limites === 4, "127.0.0.1 de desenvolvimento continua permitido");
+  r = await vozTempoReal(new Request("https://api.trustio.com.br/voz/tempo-real"), envCheio, {}, null, deps);
+  ok(r.status === 401 && limites === 4, "GET sem Origin não é 403: a conta é o Bearer, e não entra no limite");
 }
 
 // ---- devolução: falha de rede tenta de novo; prazo estourado não (o banco pode já ter devolvido)

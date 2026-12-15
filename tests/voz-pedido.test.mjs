@@ -55,6 +55,15 @@ test("pedido certo: áudio com os cabeçalhos de cota e CORS", async () => {
   assert.equal(m.chamadas.find((c) => c.nome === "reservar_voz").args.p_caracteres, "Olá, tudo bem?".length);
 });
 
+test("sem Origin: o app nativo não é recusado; a sessão continua o Bearer", async () => {
+  const m = montar();
+  const r = await m.atender({ method: "GET", headers: new Headers({ authorization: "Bearer tok" }), text: async () => "" });
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get("Access-Control-Allow-Origin"), "https://trustio.com.br");
+  const semToken = await montar().atender({ method: "POST", headers: new Headers(), text: async () => "{}" });
+  assert.equal(semToken.status, 401);
+});
+
 test("sem token ou com token inválido: 401, sem tocar no banco", async () => {
   let m = montar();
   assert.equal((await m.atender(pedido({ token: "" }))).status, 401);

@@ -166,6 +166,18 @@ ok(r.status === 404, "rota desconhecida devolve 404");
 r = await worker.fetch(req("OPTIONS", "/signup"), env);
 ok(r.status === 204 && r.headers.get("access-control-allow-origin") === "https://trustio.com.br", "preflight ok");
 
+// 8b · relé de voz: Origin fora da lista continua 403; sem Origin o GET não é barrado por CORS
+r = await worker.fetch(new Request("https://api.trustio.com.br/voz/tempo-real", {
+  headers: { upgrade: "websocket", "sec-websocket-protocol": "trustio, jwt.a.b.c" },
+}), env);
+ok(r.status === 403 && await r.text() === "origem", "relé sem Origin e sem trustio-ios: 403");
+r = await worker.fetch(new Request("https://api.trustio.com.br/voz/tempo-real", {
+  headers: { upgrade: "websocket", origin: "https://evil.example", "sec-websocket-protocol": "trustio-ios, jwt.a.b.c" },
+}), env);
+ok(r.status === 403 && await r.text() === "origem", "relé com Origin de outro site: 403 mesmo com trustio-ios");
+r = await worker.fetch(new Request("https://api.trustio.com.br/voz/tempo-real"), env);
+ok(r.status === 401, "GET /voz/tempo-real sem Origin não é 403");
+
 // 9 · e-mail com formato inválido é recusado antes de gravar
 rpcs = []; enviados = [];
 r = await worker.fetch(req("POST", "/signup", JSON.stringify({ email: "sem-arroba.com.br" })), env);

@@ -9,6 +9,8 @@ const MAX_CORPO = 64 * 1024;          // bytes do pedido: o texto útil é corta
 const MAX_DEMO_POR_RESPOSTA = 500;   // a demonstração cobre ~3 respostas de verdade, não uma resposta longa
 
 const ALLOWED_ORIGINS = /^https:\/\/(?:[a-z0-9-]+\.)?trustio\.com\.br$|^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/;
+// CORS só o navegador aplica. Origin ausente não recusa o pedido: o app nativo (URLSession)
+// não envia Origin e autentica com o Bearer, como este handler já exige.
 function cors(origin: string | null) {
   const allow = origin && ALLOWED_ORIGINS.test(origin) ? origin : "https://trustio.com.br";
   return {

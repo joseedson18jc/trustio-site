@@ -642,3 +642,155 @@ html[data-theme="light"]{color-scheme:dark}
 .afil-ok-check{color:var(--ok);font:500 2rem var(--mono)}
 .afil-honey{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 @media (max-width:640px){.afil-f-grid{grid-template-columns:1fr}.afil-form-card{padding:24px 16px}}
+
+/* =====================================================================
+   v5 — polimento visual (dez/2026)
+   Volta ao espírito do Trustio 3.0: menos caixas, botões planos, sem
+   gradientes nem brilhos, tipografia maior e mais respiro. Só camada de
+   estilo: nenhuma regra acima foi apagada, estas vêm por último e vencem.
+   ===================================================================== */
+:root{
+  --line:rgba(160,179,211,.13); --line-b:rgba(94,167,255,.34);
+  --raised:#0c1017; --surface:#080b11; --tint:#0c1526;
+  --cta:var(--blue);
+  --wrap:min(1200px,calc(100vw - 48px));
+}
+body{font-size:17px;line-height:1.65}
+::selection{background:rgba(94,167,255,.35);color:#fff}
+
+/* tipografia */
+h1,h2,h3{font-weight:600;letter-spacing:-.03em}
+h1{font-size:clamp(2.5rem,1.2rem + 4.6vw,5.1rem);line-height:1.02;letter-spacing:-.04em}
+h2{font-size:clamp(1.9rem,1.15rem + 2.3vw,3.1rem);line-height:1.08}
+h1 .soft,h2 .soft{font-weight:500;color:var(--signal)}
+h2 .dim{font-weight:500;color:#7f8ea6}
+h3{letter-spacing:-.015em}
+.kicker{font:500 .78rem/1 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--signal);margin-bottom:18px}
+.lead{color:#b8c3d4}
+.shead{margin-bottom:48px}
+.shead p{margin-top:18px;font-size:1.08rem;max-width:60ch}
+
+/* botões planos (sem gradiente nem brilho) */
+.btn{min-height:48px;padding:0 24px;border-radius:12px;font-weight:600;letter-spacing:-.005em}
+.btn-primary{background:var(--blue);box-shadow:none}
+.btn-primary:hover{background:#3b77f2;transform:none;box-shadow:none}
+.btn-ghost{border-color:rgba(160,179,211,.28);background:transparent}
+.btn-ghost:hover{background:rgba(255,255,255,.05);border-color:rgba(160,179,211,.5);transform:none}
+.link{text-decoration-color:rgba(94,167,255,.45);text-decoration-thickness:1px}
+.link:hover{text-decoration-color:#fff}
+
+/* cabeçalho */
+header.top{background:rgba(5,7,11,.72);backdrop-filter:saturate(140%) blur(16px);-webkit-backdrop-filter:saturate(140%) blur(16px);border-bottom-color:rgba(160,179,211,.09)}
+.top .wrap{min-height:68px;gap:26px}
+.top .btn{min-height:40px;border-radius:10px}
+.tabs{background:transparent;border-color:rgba(160,179,211,.16)}
+.tabs a[aria-current]{background:rgba(94,167,255,.14);box-shadow:none}
+nav.links a:hover{box-shadow:none;color:#fff}
+
+/* seções: mais respiro, menos troca de fundo */
+section.s{padding:120px 0}
+section.s.alt{background:var(--surface);border-block:1px solid rgba(160,179,211,.06)}
+#planos{padding:104px 0 96px}
+
+/* cartões: sem gradiente, borda mais leve */
+.card,.pane,.ccard,.fc,.tcard,.steps li,.flow .st,.cap,.hl,.prin div,.iof div,.demo .col,.pstack,.idx a,.opts button,.areas button{border-color:var(--line);border-radius:18px}
+.card{padding:28px 28px 28px;background:var(--raised)}
+.card.feat,.ccard.main,.model,.diag,.qres.on,.prow.start,.afil-form-card{background:var(--tint);border-color:var(--line-b)}
+.pane.new{background:#0b1a18}
+.biz,.pagecta{background:var(--tint);border-color:rgba(94,167,255,.22);border-radius:28px;padding:56px 56px}
+.path,.cmp{background:var(--raised);box-shadow:none}
+.price{font-weight:600;letter-spacing:-.04em;font-size:3rem}
+.card .tag{background:rgba(94,167,255,.12);font-weight:500}
+.card ul{gap:9px;font-size:1rem}
+
+/* cartões de texto viram colunas abertas (menos "caixa dentro de caixa") */
+.tcard,.fc{background:transparent;border:0;border-top:1px solid rgba(160,179,211,.18);border-radius:0;padding:24px 4px 8px 0}
+.tcard h3,.fc h3{font-size:1.18rem;margin:12px 0 8px}
+.tcard p,.fc p{font-size:1rem;color:#aebacb}
+.trust,.g3{gap:40px 36px}
+.g2,.g4{gap:32px 28px}
+.fc .ic{background:transparent;border:1px solid var(--line-b);width:40px;height:40px}
+.honest{border-style:solid;border-color:var(--line);background:transparent;border-radius:16px}
+
+/* faixa de provas: linha discreta */
+.facts{background:transparent;border-color:rgba(160,179,211,.1)}
+.facts div{font-weight:500;color:#d5dce8;padding:26px 28px;font-size:.98rem}
+
+/* FAQ e rodapé */
+summary{font-weight:600;font-size:1.15rem;padding:26px 44px 26px 0}
+details p{color:#aebacb}
+footer{padding:72px 0 48px;background:#04060a}
+footer h4{font:500 .75rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#7f8ea6;margin-bottom:16px}
+footer .cols a{padding:5px 0}
+
+/* ===== Home: hero com a esfera da marca ===== */
+.hero.v5{position:relative;isolation:isolate;overflow:hidden;padding:0;min-height:min(820px,calc(100vh - 68px));display:flex;align-items:center;
+  background:
+    linear-gradient(90deg,var(--abyss) 0%,rgba(5,7,11,.92) 32%,rgba(5,7,11,.35) 62%,rgba(5,7,11,.1) 100%),
+    linear-gradient(0deg,var(--abyss) 0%,rgba(5,7,11,0) 28%),
+    url(hero-esfera.webp) 70% 50%/cover no-repeat,var(--abyss)}
+.hero.v5 .wrap{display:block;padding:96px 0 112px}
+.hero.v5 h1{max-width:12.5ch}
+.hero.v5 h1 .soft{display:block}
+.hero.v5 p.lead{font-size:clamp(1.12rem,1rem + .4vw,1.32rem);max-width:40ch;margin:28px 0 36px;color:#c4cddb}
+.hero.v5 .btn{min-height:54px;padding:0 28px;font-size:1.02rem}
+.hero.v5 .micro{margin-top:24px;color:#93a1b6;font-size:.92rem}
+.hero.v5 .eyebrow{display:inline-flex;align-items:center;gap:10px;font:500 .78rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#bcd9ff;margin-bottom:28px;padding:9px 14px;border:1px solid rgba(94,167,255,.28);border-radius:999px;background:rgba(5,7,11,.4)}
+.hero.v5 .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(61,220,151,.16)}
+
+/* comparação: sai do hero e ganha seção própria, larga */
+.cmpsec{padding:112px 0 24px}
+.cmpsec .cmp{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-areas:"h t" "l t" "f t";column-gap:64px;align-items:start;padding:48px 52px;border-radius:28px;border-color:var(--line)}
+.cmpsec .cmp h2{grid-area:h;font:600 clamp(1.9rem,1.15rem + 2.3vw,3rem)/1.08 var(--display);letter-spacing:-.03em;margin:0 0 18px}
+.cmpsec .cmpline{grid-area:l;font-size:1.15rem;color:#c4cddb;margin:0}
+.cmpsec .cmpfoot{grid-area:f;margin-top:16px;font-size:.95rem}
+.cmpsec .cmpt{grid-area:t;align-self:center}
+.cmpsec .cmpt th[scope=row]{font-size:1.02rem;padding:20px 14px 20px 2px}
+.cmpsec .cell.neu2{font-size:.9rem;color:#93a1b6}
+
+@media (max-width:1080px){
+  .cmpsec .cmp{grid-template-columns:1fr;grid-template-areas:"h" "l" "t" "f";row-gap:8px;padding:36px 32px}
+  .cmpsec .cmpt{margin-top:20px}
+}
+@media (max-width:860px){
+  section.s{padding:80px 0}#planos{padding:72px 0}
+  .biz,.pagecta{padding:32px 24px}
+  /* cabeçalho do celular numa linha só: as abas Para você / Empresas vão para o menu */
+  .top .wrap{flex-wrap:nowrap;padding-block:0;min-height:60px}
+  header.top .tabs{display:none}
+  .mnav-panel .mnav-aud{display:flex;gap:4px;padding:4px;margin-bottom:6px;border:1px solid var(--line);border-radius:12px}
+  .mnav-panel .mnav-aud a{flex:1;text-align:center;padding:9px 10px}
+  .mnav-panel .mnav-aud a[aria-current]{background:rgba(94,167,255,.14)}
+  .mnav-panel .mnav-cta{margin-top:6px;background:var(--blue);color:#fff;text-align:center;font-weight:600}
+  .mnav-panel{right:12px;left:12px;min-width:0}
+  .hero.v5{min-height:0;background:
+    linear-gradient(0deg,var(--abyss) 8%,rgba(5,7,11,.55) 55%,rgba(5,7,11,.25) 100%),
+    url(hero-esfera.webp) 72% 0/auto 520px no-repeat,var(--abyss)}
+  .hero.v5 .wrap{padding:220px 0 64px}
+  .cmpsec{padding:72px 0 8px}
+  .cmpsec .cmp{padding:28px 18px}
+}
+@media (max-width:560px){
+  header.top .btn-primary{display:none}
+  .brand{margin-right:auto}
+  .hero.v5 .btn{width:100%;justify-content:center}
+  .hero.v5 .cta{gap:14px}
+  .price{font-size:2.6rem}
+}
+@media (min-width:561px) and (max-width:860px){.mnav-panel .mnav-cta{display:none}}
+@media (min-width:861px){.mnav-panel .mnav-aud,.mnav-panel .mnav-cta{display:none}}
+/* v5: tabela de comparação empilhada no celular (pergunta em cima, as duas respostas lado a lado) */
+@media (max-width:560px){
+  .cmpsec .cmpt,.cmpsec .cmpt tbody,.cmpsec .cmpt thead{display:block}
+  .cmpsec .cmpt tr{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .cmpsec .cmpt thead td{display:none}
+  .cmpsec .cmpt th[scope=row]{grid-column:1/-1;width:auto;border-bottom:0;padding:18px 2px 8px;font-size:1rem}
+  .cmpsec .cmpt td.other,.cmpsec .cmpt td.me{padding:6px 6px 16px}
+  .cmpsec .cmpt td.me{border-radius:0}
+  .cmpsec .cmpt .ch.me{border-radius:12px 12px 0 0}
+  .cmpsec .cmpt tbody tr:last-child td.me{border-radius:0 0 12px 12px}
+  .cmpsec .cmpt .cell{font-size:.85rem;padding:5px 10px}
+  .cmpsec .cell.neu2{font-size:.85rem}
+}
+.card .btn{white-space:nowrap}
+@media (max-width:560px){.card .btn{font-size:.95rem;padding:0 16px}}

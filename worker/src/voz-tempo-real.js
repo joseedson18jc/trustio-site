@@ -17,6 +17,13 @@
  *   GET /voz/tempo-real                     situação para o botão (Authorization: Bearer <token do Supabase>)
  *   GET /voz/tempo-real?taxa=48000 Upgrade  a conversa; o token vai no subprotocolo "jwt.<token>"
  *
+ * App nativo (15 dez 2026): URLSessionWebSocketTask não envia Origin, e o navegador não consegue
+ * tirá-lo. Se o upgrade traz Origin, a lista de sempre (trustio.com.br / localhost) continua
+ * obrigatória. Sem Origin, só segue quem se identifica com o subprotocolo "trustio-ios" ou o
+ * cabeçalho X-Trustio-Client: trustio-ios — e mesmo assim passa pelo JWT, pela cota e pelo limite
+ * por IP. O marcador não é segredo e não substitui a lista quando Origin vem no pedido. O GET de
+ * situação não olha Origin: CORS é regra de navegador, e a sessão é o Bearer.
+ *
  * Segredo: VOZ_XAI_API_KEY (wrangler secret put). Variáveis opcionais: VOZ_TEMPO_REAL_VOZ (padrão
  * rex), VOZ_TEMPO_REAL_LIMITE_S (segundos por dia, padrão 3600), VOZ_TEMPO_REAL_MAX_S (por
  * conversa, padrão 900).
@@ -90,6 +97,36 @@ export function tokenDoProtocolo(cabecalho) {
     const v = p.trim();
     if (v.startsWith("jwt.")) return v.slice(4);
   }
+  return "";
+}
+
+// Identificador do app iOS. Não autentica: cliente que não é navegador já podia mandar
+// Origin: https://trustio.com.br. Serve para a exceção "sem Origin" ser explícita.
+export const CLIENTE_NATIVO = "trustio-ios";
+
+function listaDeProtocolos(cabecalho) {
+  return String(cabecalho || "").split(",").map((p) => p.trim()).filter(Boolean);
+}
+
+export function clienteNativo(req) {
+  if (String(req.headers.get("x-trustio-client") || "").trim().toLowerCase() === CLIENTE_NATIVO) return true;
+  // O marcador ignora maiúsculas. A resposta do handshake, não: o protocolo tem de ser o texto oferecido.
+  return listaDeProtocolos(req.headers.get("sec-websocket-protocol")).some((p) => p.toLowerCase() === CLIENTE_NATIVO);
+}
+
+// Origin presente: só a lista (o navegador sempre manda e não falsifica). Ausente: só o app nativo.
+// "null" (iframe opaco) conta como presente e não entra na lista.
+export function origemPermitida(origin, req, origens) {
+  if (origin) return origens.test(origin);
+  return clienteNativo(req);
+}
+
+// Ecoa só um protocolo que o cliente ofereceu, com o mesmo texto. Sem isso, vazio:
+// responder "trustio" quando ele não foi oferecido faz o cliente recusar o handshake (RFC 6455).
+export function protocoloEscolhido(cabecalho) {
+  const oferecidos = listaDeProtocolos(cabecalho);
+  if (oferecidos.includes("trustio")) return "trustio";
+  if (oferecidos.includes(CLIENTE_NATIVO)) return CLIENTE_NATIVO;
   return "";
 }
 
@@ -397,6 +434,7 @@ export async function vozTempoReal(req, env, ctx, origin, { json, ORIGENS }) {
   const url = new URL(req.url);
   const conversa = (req.headers.get("upgrade") || "").toLowerCase() === "websocket";
   if (!conversa) {
+    // Sem checagem de Origin: o app nativo não envia e o URLSession ignora CORS. A sessão é o Bearer.
     if (req.method !== "GET") return json(405, { error: "method_not_allowed" }, origin);
     const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     try {
@@ -407,7 +445,7 @@ export async function vozTempoReal(req, env, ctx, origin, { json, ORIGENS }) {
       return json(503, { error: "indisponivel" }, origin);
     }
   }
-  if (!origin || !ORIGENS.test(origin)) return new Response("origem", { status: 403 });
+  if (!origemPermitida(origin, req, ORIGENS)) return new Response("origem", { status: 403 });
   // Só a conversa entra no limite por IP (é ela que custa xAI e cota). O GET de situação fica de fora:
   // muita gente divide o mesmo IP (rede móvel, escritório) e o botão sumiria para quem não fez nada.
   if (await limitado(req, env)) return new Response("muitos_pedidos", { status: 429 });
@@ -470,5 +508,9 @@ export async function vozTempoReal(req, env, ctx, origin, { json, ORIGENS }) {
     return terminou;
   })());
 
-  return new Response(null, { status: 101, webSocket: cliente, headers: { "Sec-WebSocket-Protocol": "trustio" } });
+  const protocolo = protocoloEscolhido(req.headers.get("sec-websocket-protocol"));
+  return new Response(null, {
+    status: 101, webSocket: cliente,
+    headers: protocolo ? { "Sec-WebSocket-Protocol": protocolo } : {},
+  });
 }

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="t d">
+  <title id="t">Kimi K3.1 Pro Abliterated</title>
+  <desc id="d">Lua crescente: o modelo mais poderoso e mais caro do chat</desc>
+  <defs>
+    <linearGradient id="kf" gradientUnits="userSpaceOnUse" x1="16" y1="10" x2="82" y2="88">
+      <stop offset="0" stop-color="#C4B5FD"/><stop offset="1" stop-color="#6D28D9"/>
+    </linearGradient>
+  </defs>
+  <circle cx="48" cy="48" r="36" fill="url(#kf)"/>
+  <path d="M58 22c-14 4-22 16-22 26s8 22 22 26c-16-4-28-16-28-26S42 26 58 22z" fill="#F5F3FF"/>
+  <circle cx="66" cy="30" r="3" fill="#F5F3FF"/>
+</svg>

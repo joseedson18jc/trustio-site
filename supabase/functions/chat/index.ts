@@ -8,6 +8,14 @@
 //   LLM_BASE_URL  opcional     padrão https://api.x.ai/v1
 //   LLM_MODEL     opcional     padrão grok-4
 //
+// Kimi K3.1 Pro Abliterated (kimi.ts). Sem KIMI_MODEL a opção não aparece.
+//   KIMI_MODEL      id técnico enviado ao provedor. "off" ou vazio esconde o modelo.
+//   KIMI_API_KEY    opcional. Com KIMI_BASE_URL, a pergunta sai do parceiro do GLM.
+//   KIMI_BASE_URL   opcional. Base OpenAI-compatível, sem barra no fim.
+//   KIMI_COMPRA_URL opcional. URL pública do Payment Link (https://buy.stripe.com/…),
+//                   devolvida ao app para o botão de comprar 50 perguntas por US$ 10.
+// Os dois primeiros vazios: o Kimi usa TESTE_LLM_API_KEY e TESTE_LLM_BASE_URL, como o GLM.
+//
 // O nome do modelo pode vir também do banco (app_settings.llm_model, só admins leem), que tem
 // prioridade: muda na hora, sem esperar a propagação dos segredos nem o workflow que os regrava.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -22,8 +30,10 @@ import { SKILLS, blocoDaSkill, skillDoPedido } from "./skills.ts";
 import {
   BUCKET_IMAGENS, type Direito, MODELO_PUBLICO_GLM, MODELO_PUBLICO_IMAGEM, assinaturaPermiteImagem, citacoesDoParceiro, gerarImagem,
   identidade, imagemProibida, modeloDoParceiro, modelosDoParceiro, pacotePermiteGlm, respostaDaImagem, semBlocoDeImagem,
+  cartaoDoKimi,
 } from "./parceiro.ts";
 import { type ModeloEscolhivel, escolhaPermitida, normalizarModelos, temBuscaPropria } from "./modelos.ts";
+import { KIMI_LIMITE_DIARIO, MODELO_PUBLICO_KIMI, rotaDoKimi, respostaLimiteKimi } from "./kimi.ts";
 import { idDoPedido, vigiarParada } from "./parar.ts";
 import { BLOQUEIO_MENOR, ORIENTACAO_ABUSO, PEDIDO_BLOQUEADO, declaraMenor, pedidoAdulto, relatoDeAbuso } from "./menor.ts";
 
@@ -50,6 +60,15 @@ const GLM_MODELO_ENV = (Deno.env.get("GLM_MODELO") ?? "abliteration-abliterated-
 const GLM_MODELO = GLM_MODELO_ENV === "off" ? "" : GLM_MODELO_ENV;
 // Uso justo do pacote Cybersecurity Max: mensagens por dia no GLM; depois, o dia segue no modelo padrão.
 const GLM_LIMITE_DIARIO = Math.max(1, Number(Deno.env.get("GLM_LIMITE_DIARIO") ?? "50") || 50);
+// Kimi (kimi.ts): provedor próprio se KIMI_API_KEY e KIMI_BASE_URL existirem; senão o parceiro do GLM.
+const ROTA_KIMI = rotaDoKimi({
+  KIMI_MODEL: Deno.env.get("KIMI_MODEL"),
+  KIMI_API_KEY: Deno.env.get("KIMI_API_KEY"),
+  KIMI_BASE_URL: Deno.env.get("KIMI_BASE_URL"),
+  TESTE_LLM_API_KEY,
+  TESTE_LLM_BASE_URL,
+});
+const KIMI_COMPRA_URL = (Deno.env.get("KIMI_COMPRA_URL") ?? "").trim();
 // Geração de imagens (parceiro.ts): só assinatura do chat mensal, semestral ou anual. IMAGEM_MODELO=off desliga.
 const IMAGEM_MODELO_ENV = (Deno.env.get("IMAGEM_MODELO") ?? "z-image-turbo").trim();
 const IMAGEM_MODELO = IMAGEM_MODELO_ENV === "off" ? "" : IMAGEM_MODELO_ENV;
@@ -258,7 +277,16 @@ type Reservation = {
   subscriber?: boolean; remaining?: number | null; retry_after?: number;
   // Teste grátis por tempo: fim do teste (null para pagos e equipe) e duração em dias.
   trial_ends_at?: string | null; trial_days?: number;
+  fonte?: string; restantes?: number; restantes_diarios?: number; saldo_pacote?: number; limite_diario?: number;
 };
+
+// Saldo do Kimi para a lista de modelos. Falha da leitura não esconde o modelo: o app segue sem o número.
+// deno-lint-ignore no-explicit-any
+async function saldoKimi(admin: any, userId: string) {
+  const { data, error } = await admin.rpc("kimi_situacao", { p_user_id: userId, p_limite: KIMI_LIMITE_DIARIO });
+  if (error) { console.error("kimi_situacao", error); return null; }
+  return data as { restantes?: number; saldo_pacote?: number } | null;
+}
 
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin");
@@ -283,6 +311,17 @@ Deno.serve(async (req) => {
     const configurado = LLM_API_KEY.length > 0 || todosNaVenice;
     const acesso = await liberacao(admin, user.id);
     const conta = await contaPaga(admin, user.id);
+    const saldo = ROTA_KIMI ? await saldoKimi(admin, user.id) : null;
+    const opcoesKimi = ROTA_KIMI ? {
+      ligado: true,
+      restantes: typeof saldo?.restantes === "number" ? saldo.restantes : undefined,
+      saldoPacote: typeof saldo?.saldo_pacote === "number" ? saldo.saldo_pacote : undefined,
+      compraUrl: KIMI_COMPRA_URL || null,
+    } : null;
+    const modelosParceiro = modelosDoParceiro(!!GLM_MODELO, podeUsarGlm(conta), opcoesKimi);
+    const modelos = todosNaVenice
+      ? modelosParceiro
+      : [...await modelosEscolhiveis(admin), ...(opcoesKimi ? [cartaoDoKimi(opcoesKimi)] : [])];
     return json(200, {
       ok: true,
       // Só está aberto quando a data já chegou para esta conta E existe modelo para responder.
@@ -292,10 +331,11 @@ Deno.serve(async (req) => {
       antecipado_em: acesso.antecipado_em ?? null,
       pre_assinante: acesso.pre_assinante ?? false,
       modelo_configurado: configurado,
-      // Modelos que a pessoa pode escolher (lista do admin). Vazia: só o padrão.
-      // Todo mundo na Venice: um modelo só, sem o seletor dos modelos da Trustio.
-      // Todo mundo no parceiro: o padrão da Trustio e o GLM 5.3 (pacote Cybersecurity Max), com ids públicos.
-      modelos: configurado ? (todosNaVenice ? modelosDoParceiro(!!GLM_MODELO, podeUsarGlm(conta)) : await modelosEscolhiveis(admin)) : [],
+      // Modelos que a pessoa pode escolher. No parceiro: Trustio+18 Super Flash, o GLM 5.3
+      // (pacote Cybersecurity Max) e, com KIMI_MODEL, o Kimi K3.1 Pro Abliterated.
+      // kimi_restantes soma o que falta do dia e os pacotes; null se o Kimi não está ligado.
+      modelos: configurado ? modelos : [],
+      kimi_restantes: ROTA_KIMI ? (typeof saldo?.restantes === "number" ? saldo.restantes : null) : null,
       // Geração de imagens: ligada (há modelo e chave) e liberada para esta conta (assinatura mensal ou maior).
       imagens: { ligado: !!IMAGEM_MODELO && TESTE_LLM_API_KEY.length > 0, liberado: !!IMAGEM_MODELO && TESTE_LLM_API_KEY.length > 0 && podeGerarImagem(conta) },
       // O modelo efetivo (banco, /models do servidor ou LLM_MODEL), o mesmo que a conversa usa.
@@ -382,8 +422,9 @@ Deno.serve(async (req) => {
   if (!message && (audio || imagens.length)) message = "Analise o conteúdo do anexo.";
   if (!message) return json(400, { error: "mensagem_vazia" }, origin);
 
-  // Sem chave do modelo nada é consumido nem gravado.
-  if (!LLM_API_KEY && !TESTE_LLM_API_KEY) return json(503, { error: "modelo_nao_configurado" }, origin);
+  // Sem chave do modelo nada é consumido nem gravado. O Kimi com provedor próprio vale sozinho.
+  const pedirKimi = typeof body.modelo === "string" && body.modelo.trim() === MODELO_PUBLICO_KIMI;
+  if (!LLM_API_KEY && !TESTE_LLM_API_KEY && !(pedirKimi && ROTA_KIMI)) return json(503, { error: "modelo_nao_configurado" }, origin);
 
   // As datas anunciadas no site valem aqui, não só no texto: ter a chave configurada
   // para atender o acesso antecipado não pode abrir o chat para todo mundo. Vem antes
@@ -412,15 +453,30 @@ Deno.serve(async (req) => {
     }
   }
 
+  // Kimi em texto: cota própria (reservar_kimi), sem gastar as perguntas do plano.
+  // Foto segue no modelo padrão e na cota normal: o Kimi desta versão é só texto.
+  const usarKimi = pedirKimi && imagens.length === 0 && !modoImagem;
+  if (usarKimi && !ROTA_KIMI) {
+    return json(503, {
+      error: "kimi_indisponivel",
+      message: "O Kimi K3.1 Pro Abliterated não está disponível agora.",
+    }, origin);
+  }
+
   // Reserva a cota ANTES de chamar o modelo, numa única instrução no banco
   // (requisições paralelas não passam pelo mesmo contador). Cria o lead se faltar.
-  const { data: reservationData, error: reservationError } = await admin.rpc("reserve_chat_message", { p_user_id: user.id });
+  const reservaRpc = usarKimi ? "reservar_kimi" : "reserve_chat_message";
+  const reservaArgs = usarKimi ? { p_user_id: user.id, p_limite: KIMI_LIMITE_DIARIO } : { p_user_id: user.id };
+  const { data: reservationData, error: reservationError } = await admin.rpc(reservaRpc, reservaArgs);
   if (reservationError || !reservationData) {
     console.error("reserve_error", reservationError);
     return json(500, { error: "cota_indisponivel" }, origin);
   }
   const reservation = reservationData as Reservation;
   if (!reservation.ok) {
+    if (reservation.error === "kimi_limit") {
+      return json(402, respostaLimiteKimi(reservation, KIMI_COMPRA_URL || null), origin);
+    }
     // Ritmo do teste grátis (uma pergunta por vez, 5 s entre perguntas): 429 com a espera no corpo,
     // porque o navegador não lê Retry-After de outra origem sem Access-Control-Expose-Headers.
     const ritmo = reservation.error === "aguarde_resposta" || reservation.error === "aguarde_intervalo";
@@ -430,7 +486,19 @@ Deno.serve(async (req) => {
       ...(ritmo ? { retry_after: reservation.retry_after ?? 5 } : {}) }, origin);
   }
   const leadId = reservation.lead_id!;
-  const release = () => admin.rpc("release_chat_message", { p_lead_id: leadId });
+  // Pergunta do Kimi que o provedor não chegou a responder: volta para o mesmo saldo.
+  let cotaKimi: string | null = usarKimi ? (reservation.fonte ?? "diario") : null;
+  let jaDevolveu = false;
+  const release = () => {
+    if (jaDevolveu) return Promise.resolve();
+    jaDevolveu = true;
+    if (cotaKimi) {
+      const fonte = cotaKimi;
+      cotaKimi = null;
+      return admin.rpc("devolver_kimi", { p_user_id: user.id, p_fonte: fonte });
+    }
+    return admin.rpc("release_chat_message", { p_lead_id: leadId });
+  };
   // Teste grátis: só texto. Foto ou áudio não consome a pergunta.
   const ehTeste = !reservation.subscriber;
   const testeVenice = TESTE_LLM_API_KEY.length > 0 && (ehTeste || PAGOS_NA_VENICE);
@@ -438,8 +506,9 @@ Deno.serve(async (req) => {
     await release();
     return json(403, { error: "somente_texto" }, origin);
   }
-  const BASE_URL = testeVenice ? TESTE_LLM_BASE_URL : LLM_BASE_URL;
-  const API_KEY = testeVenice ? TESTE_LLM_API_KEY : LLM_API_KEY;
+  let BASE_URL = testeVenice ? TESTE_LLM_BASE_URL : LLM_BASE_URL;
+  let API_KEY = testeVenice ? TESTE_LLM_API_KEY : LLM_API_KEY;
+  let viaVenice = testeVenice;
 
   let transcricaoAudio = "";
   if (audio) {
@@ -559,21 +628,34 @@ Deno.serve(async (req) => {
   const pedido = typeof body.modelo === "string" ? body.modelo.slice(0, 200) || null : pref?.modelo ?? null;
   // 25 s, como a descoberta do modelo logo abaixo: a primeira consulta depois de muito tempo pode
   // acordar o servidor, e um tempo curto aqui faria a escolha cair para o padrão sem motivo.
-  // No parceiro: o padrão ou o GLM 5.3 (só assinantes; com foto, o padrão). Fora dele: a lista do servidor da Trustio.
-  const escolhido = pedido
-    ? escolhaPermitida(testeVenice ? modelosDoParceiro(!!GLM_MODELO) : await modelosEscolhiveis(admin, 25_000), pedido, !!reservation.subscriber)
-    : null;
+  // No parceiro: Trustio+18 Super Flash, o GLM 5.3 e, ligado, o Kimi. Foto no Kimi volta ao padrão.
+  const listaDaEscolha = (testeVenice || ROTA_KIMI)
+    ? modelosDoParceiro(!!GLM_MODELO, true, ROTA_KIMI ? { ligado: true } : null)
+    : await modelosEscolhiveis(admin, 25_000);
+  const escolhido = usarKimi
+    ? MODELO_PUBLICO_KIMI
+    : pedido ? escolhaPermitida(listaDaEscolha, pedido, !!reservation.subscriber) : null;
   // GLM: só com o pacote Cybersecurity Max em vigor (ou equipe) e dentro do teto do dia. Fora disso, a mensagem
-  // segue no padrão e o chat avisa por quê.
+  // segue no padrão e o chat avisa por quê. O Kimi esgotado não chega aqui: a reserva já recusou.
   let avisoGlm: "glm_exclusivo" | "glm_limite_diario" | null = null;
   if (testeVenice && escolhido === MODELO_PUBLICO_GLM) {
     if (!podeUsarGlm(await contaPaga(admin, user.id))) avisoGlm = "glm_exclusivo";
     else if (await usosHoje(admin, user.id, MODELO_PUBLICO_GLM) >= GLM_LIMITE_DIARIO) avisoGlm = "glm_limite_diario";
   }
-  const doParceiro = testeVenice
-    ? modeloDoParceiro(avisoGlm ? null : escolhido, { padrao: TESTE_LLM_MODEL, glm: GLM_MODELO }, imagens.length > 0)
+  const avisoKimi = pedirKimi && imagens.length > 0 ? "kimi_so_texto" as const : null;
+  const doParceiro = (testeVenice || usarKimi)
+    ? modeloDoParceiro(usarKimi ? MODELO_PUBLICO_KIMI : (avisoGlm ? null : escolhido), {
+        padrao: testeVenice ? TESTE_LLM_MODEL : LLM_MODEL, glm: GLM_MODELO, kimi: ROTA_KIMI?.modelo ?? "",
+      }, usarKimi ? false : imagens.length > 0)
     : null;
-  const modeloConfigurado = doParceiro ? doParceiro.tecnico : escolhido ?? await modeloDoBanco(admin);
+  if (doParceiro?.publico === MODELO_PUBLICO_KIMI && ROTA_KIMI) {
+    BASE_URL = ROTA_KIMI.base;
+    API_KEY = ROTA_KIMI.chave;
+    viaVenice = ROTA_KIMI.venice;
+  }
+  // Id público do Kimi não existe no servidor da Trustio: foto (ou Kimi desligado) volta ao padrão de lá.
+  const pedidoGateway = escolhido === MODELO_PUBLICO_KIMI ? null : escolhido;
+  const modeloConfigurado = doParceiro ? doParceiro.tecnico : pedidoGateway ?? await modeloDoBanco(admin);
   let modelo = doParceiro ? doParceiro.tecnico : await modeloDaChamada(modeloConfigurado);
   // O que o navegador e o banco veem: id público no parceiro (nunca o técnico), o próprio id no servidor da Trustio.
   const modeloPublico = () => doParceiro ? doParceiro.publico : modelo;
@@ -582,7 +664,7 @@ Deno.serve(async (req) => {
   // recebe o plano em cada pedido (ele mesmo barra o que passar da janela do teste). Servidor que
   // não anuncia (outro provedor) não recebe o campo, e vale LLM_CONTEXTO.
   const plano = reservation.subscriber ? "pago" : "teste";
-  const contextoDoServidor = testeVenice ? null : (await catalogoDoServidor(25_000))?.contexto ?? null;
+  const contextoDoServidor = (testeVenice || usarKimi) ? null : (await catalogoDoServidor(25_000))?.contexto ?? null;
   const janela = contextoDoServidor ? contextoDoServidor[plano] : LLM_CONTEXTO;
   // Busca na web: com a chave da Exa, só no servidor da Trustio (o formato de ferramentas foi testado
   // nele) e sem fotos. A ferramenta só é oferecida ao modelo se a conta ainda puder buscar hoje.
@@ -616,7 +698,7 @@ Deno.serve(async (req) => {
   // Conta marcada como menor pedindo conteúdo sexual: o pedido não vai ao modelo (menor.ts).
   const pedidoAdultoBloqueado = contaMenor && pedidoAdulto(message) && !relatoDeAbuso(message);
   // Venice (busca.ts): busca da própria Venice para pagantes e, com link na mensagem, leitura das páginas.
-  const veniceParametros = testeVenice
+  const veniceParametros = viaVenice
     ? parametrosDaVenice({ teste: ehTeste, busca: VENICE_BUSCA, texto: pedidoAdultoBloqueado ? "" : message, voz: fala === "conversa" })
     : null;
   const lendoLinks = veniceParametros?.enable_web_scraping === true;
@@ -627,7 +709,7 @@ Deno.serve(async (req) => {
       typeof promptRow?.value === "string" ? promptRow.value : "Você é a Trustio, uma assistente de IA privada. Responda em português do Brasil.",
       pref,
     ),
-    identidade(testeVenice, doParceiro?.publico === MODELO_PUBLICO_GLM),
+    identidade(testeVenice || doParceiro?.publico === MODELO_PUBLICO_KIMI, doParceiro?.publico === MODELO_PUBLICO_GLM, doParceiro?.publico === MODELO_PUBLICO_KIMI),
     "Priorize a precisão factual. Não invente dados, fontes ou detalhes; não apresente inferências como fatos; indique incerteza quando houver e evite afirmações absolutas sem fundamento.",
     ...(skillAtiva ? [blocoDaSkill(skillAtiva)] : []),
     // Teste na Venice: sem internet, e o modelo diz que busca e leitura de links são para assinantes.
@@ -658,7 +740,7 @@ Deno.serve(async (req) => {
       // internet; pagantes com a busca da Venice e, se a mensagem tem link, a leitura das páginas.
       ...(veniceParametros ? { venice_parameters: veniceParametros } : {}),
       // Campo do llama.cpp: a Venice recusa chaves desconhecidas (400), então só vai ao servidor da Trustio.
-      ...(LLAMA_TIMINGS && !testeVenice ? { timings_per_token: true } : {}),
+      ...(LLAMA_TIMINGS && !viaVenice ? { timings_per_token: true } : {}),
       ...(contextoDoServidor ? { trustio_plano: plano } : {}),
       // Conversa por voz: o servidor da Trustio responde sem raciocínio, para a fala começar na hora.
       ...(contextoDoServidor && fala === "conversa" ? { trustio_voz: true } : {}),
@@ -791,6 +873,8 @@ Deno.serve(async (req) => {
       saida = controller;
       send({ conversation_id: convId, limite: ehTeste ? TESTE_MAX_TOKENS : LLM_MAX_TOKENS, modelo: modeloPublico(), skill: skillAtiva,
         ...(avisoGlm ? { aviso: avisoGlm, ...(avisoGlm === "glm_limite_diario" ? { aviso_limite: GLM_LIMITE_DIARIO } : {}) } : {}),
+        ...(avisoKimi ? { aviso: avisoKimi } : {}),
+        ...(usarKimi ? { cota: "kimi", kimi_restantes: reservation.restantes ?? null } : {}),
         ...(transcricaoAudio ? { mensagem_usuario: message } : {}) });
     },
     // Navegador foi embora: só para de enviar; a leitura do modelo segue.
@@ -1099,6 +1183,7 @@ Deno.serve(async (req) => {
         // não é salvo nem reenviado, então não conta.
         contexto: tokensPrompt === null ? null : tokensPrompt + Math.max(0, tokens - tokensRaciocinio),
         janela,
+        ...(usarKimi ? { cota: "kimi", kimi_restantes: reservation.restantes ?? null } : {}),
         remaining: reservation.remaining ?? null,
         limit: reservation.subscriber ? null : reservation.limit,
         trial_ends_at: fimDoTeste ?? reservation.trial_ends_at ?? null,
@@ -1111,6 +1196,7 @@ Deno.serve(async (req) => {
       if (parado) {
         // Parou antes da primeira palavra: a pergunta fica no histórico, sem resposta.
         send({ done: true, parado: true, devolvida, conversation_id: convId, n: tokens, nr: tokensRaciocinio, janela,
+          ...(usarKimi ? { cota: "kimi", ...(devolvida ? {} : { kimi_restantes: reservation.restantes ?? null }) } : {}),
           remaining: reservation.remaining ?? null, limit: reservation.subscriber ? null : reservation.limit,
           trial_ends_at: reservation.trial_ends_at ?? null });
         fechar();

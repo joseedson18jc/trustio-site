@@ -445,7 +445,7 @@ button.me:hover .me-gear { stroke: var(--ice); }
 .modelo-comparar { display: inline-flex; align-items: center; gap: 1px; font-size: 13px; font-weight: 600; color: var(--blue-signal); text-decoration: none; }
 .modelo-comparar svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .modelo-comparar:hover { text-decoration: underline; text-underline-offset: 3px; }
-.modelo-opcoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.modelo-opcoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
 .modelo-card { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--chat-card); cursor: pointer; user-select: none; transition: border-color 0.15s, background 0.15s, box-shadow 0.15s; }
 .modelo-card:hover { border-color: var(--chat-line-strong); }
 .modelo-card input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -463,6 +463,8 @@ button.me:hover .me-gear { stroke: var(--ice); }
 .modelo-card.is-locked .modelo-ico img { opacity: 0.55; }
 .modelo-card.is-locked:focus-visible { outline: 2px solid var(--blue-signal); outline-offset: 2px; }
 .modelo-selo { flex: none; padding: 2px 8px; border: 1px solid var(--chat-line-strong); border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 0.02em; color: var(--muted); }
+.modelo-selo-topo { color: var(--text-strong); border-color: var(--chat-accent); }
+.modelo-restantes { flex: none; font-size: 12px; font-weight: 650; color: var(--muted-strong); }
 
 .chat-shell[data-teclado] .modelo-bar { display: none; }
 /* Gaveta fechada no celular sem sombra (no tema claro ela aparecia como uma faixa cinza na borda). */

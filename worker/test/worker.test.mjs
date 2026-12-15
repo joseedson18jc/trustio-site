@@ -786,6 +786,42 @@ ok(r.status === 400 && /Incomplete link/.test(await r.text()), "en: link incompl
   r = await worker.fetch(req("GET", "/saude"), envS);
   d = await r.json();
   ok(d.afiliados?.stripe && d.afiliados.stripe_webhook && d.afiliados.whatsapp, "/saude mostra Stripe, webhook e WhatsApp configurados");
+
+  // Pacote do Kimi: o link configurado credita 50; outro link e moeda que não é usd não creditam.
+  const envKimi = { ...envS, KIMI_PAYMENT_LINK: "plink_kimi", KIMI_PRICE_ID: "price_kimi" };
+  respostas.sessao = { id: "cs_k", currency: "usd", payment_link: "plink_kimi", amount_total: 1000,
+    customer_details: { email: "pessoa@exemplo.com" }, payment_intent: "pi_k",
+    line_items: { data: [{ price: { id: "price_kimi" } }] } };
+  respostas.creditar_pacote_kimi = { ok: true, creditado: true, saldo_pacote: 50 };
+  respostas.stripe_ativar_compra = { ok: true, ativado: false, motivo: "fora_da_liberacao_automatica" };
+  const evKimi = JSON.stringify({ id: "evt_k", type: "checkout.session.completed", data: { object: { id: "cs_k", payment_status: "paid" } } });
+  rpcs = [];
+  r = await worker.fetch(new Request("https://api.trustio.com.br/stripe/webhook", {
+    method: "POST", headers: { "content-type": "application/json", "stripe-signature": assinar(evKimi) }, body: evKimi }), envKimi);
+  d = await r.json();
+  const ck = rpcs.find((x) => x.nome === "creditar_pacote_kimi")?.args;
+  ok(r.status === 200 && d.kimi_creditado === true && ck?.p_sessao === "cs_k" && ck.p_email === "pessoa@exemplo.com"
+     && ck.p_quantidade === 50 && ck.p_price_id === "price_kimi" && ck.p_payment_link === "plink_kimi",
+     "webhook: pacote do Kimi credita 50 pelo link configurado", JSON.stringify(ck));
+  ok(rpcs[0]?.nome === "creditar_pacote_kimi", "webhook: o crédito do Kimi acontece antes da liberação do plano");
+
+  respostas.sessao = { ...respostas.sessao, currency: "brl", payment_link: "plink_outro",
+    line_items: { data: [{ price: { id: "price_outro" } }] } };
+  const evOutro = JSON.stringify({ id: "evt_o", type: "checkout.session.completed", data: { object: { id: "cs_k", payment_status: "paid" } } });
+  rpcs = [];
+  r = await worker.fetch(new Request("https://api.trustio.com.br/stripe/webhook", {
+    method: "POST", headers: { "content-type": "application/json", "stripe-signature": assinar(evOutro) }, body: evOutro }), envKimi);
+  ok(r.status === 200 && !rpcs.some((x) => x.nome === "creditar_pacote_kimi"), "webhook: compra que não é o pacote do Kimi não credita");
+
+  respostas.estornar_pacote_kimi = { ok: true, estornado: true, saldo_pacote: 0 };
+  const evReemb = JSON.stringify({ id: "evt_rk", type: "charge.refunded", data: { object: { id: "ch_k", refunded: true, payment_intent: "pi_k" } } });
+  rpcs = [];
+  r = await worker.fetch(new Request("https://api.trustio.com.br/stripe/webhook", {
+    method: "POST", headers: { "content-type": "application/json", "stripe-signature": assinar(evReemb) }, body: evReemb }), envKimi);
+  d = await r.json();
+  ok(r.status === 200 && d.kimi_estornado === true && rpcs.some((x) => x.nome === "estornar_pacote_kimi" && x.args.p_payment_intent === "pi_k"),
+     "webhook: reembolso total do pacote estorna as perguntas do Kimi");
+
   globalThis.fetch = fetchAntes;
 }
 

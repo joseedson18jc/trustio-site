@@ -16,7 +16,7 @@
 
 import { assinaturaValida, criarCupomAfiliado, lerSessao, promoDaSessao } from "./stripe.js";
 import { ativarCompra, atualizarAssinatura, reembolsar } from "./liberacao.js";
-import { argsDoPacoteKimi } from "./kimi.js";
+import { argsDoPacoteKimi, funcaoAusente, pacoteKimiConfigurado } from "./kimi.js";
 import { brl, enviarWhatsapp, MENSAGENS, normalizarWhatsapp, whatsappConfigurado } from "./whatsapp.js";
 
 const CANAIS = new Set([
@@ -270,16 +270,16 @@ export async function webhookStripe(req, env, { rpc, json, escapar }) {
   if (["customer.subscription.updated", "customer.subscription.deleted", "charge.refunded"].includes(evento.type)) {
     try {
       const r = evento.type === "charge.refunded" ? await reembolsar(env, rpc, evento) : await atualizarAssinatura(env, rpc, evento);
-      // Pacote do Kimi: reembolso total tira as perguntas que ainda não foram usadas.
-      // Função ainda não migrada (404) não pode impedir o reembolso dos planos.
+      // Pacote do Kimi: só com link ou price id configurados. Sem isso, o reembolso dos
+      // planos não chama o banco novo (a migração pode ainda não existir).
       let kimi = null;
       const charge = evento.data?.object || {};
       const pi = charge.payment_intent;
       const piId = pi && typeof pi === "object" ? pi.id : pi;
-      if (evento.type === "charge.refunded" && charge.refunded === true && piId) {
+      if (evento.type === "charge.refunded" && charge.refunded === true && piId && pacoteKimiConfigurado(env)) {
         try { kimi = await rpc(env, "estornar_pacote_kimi", { p_payment_intent: piId }); }
         catch (err) {
-          if (!/\b404\b/.test(String(err.message))) throw err;
+          if (!funcaoAusente(err.message)) throw err;
           console.error("kimi_estorno_sem_funcao", err.message);
         }
       }

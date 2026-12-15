@@ -1,7 +1,7 @@
 // Rota do Kimi, o erro kimi_limit e o casamento da compra de US$ 10 com a config da Stripe.
 import assert from "node:assert/strict";
 import { respostaLimiteKimi, rotaDoKimi, mensagemLimiteKimi, MODELO_PUBLICO_KIMI, ROTULO_KIMI, KIMI_LIMITE_DIARIO } from "../supabase/functions/chat/kimi.ts";
-import { argsDoPacoteKimi, compraEhPacoteKimi } from "../worker/src/kimi.js";
+import { argsDoPacoteKimi, compraEhPacoteKimi, funcaoAusente, pacoteKimiConfigurado } from "../worker/src/kimi.js";
 
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log("ok -", name); };
@@ -56,6 +56,15 @@ t("compra: só credita link ou price id configurados, em usd", () => {
   assert.equal(compraEhPacoteKimi(sessao({ currency: "brl" }), env), false);
   assert.equal(compraEhPacoteKimi(sessao(), {}), false);
   assert.equal(compraEhPacoteKimi(sessao({ payment_link: { id: "plink_kimi" } }), { KIMI_PAYMENT_LINK: "plink_a, plink_kimi" }), true);
+});
+
+t("sem config, o webhook nem olha o banco do Kimi; função ausente não derruba o reembolso", () => {
+  assert.equal(pacoteKimiConfigurado({}), false);
+  assert.equal(pacoteKimiConfigurado({ KIMI_PAYMENT_LINK: "  " }), false);
+  assert.equal(pacoteKimiConfigurado({ KIMI_PRICE_ID: "price_kimi" }), true);
+  assert.equal(funcaoAusente("rpc estornar_pacote_kimi 404: {\"code\":\"PGRST202\"}"), true);
+  assert.equal(funcaoAusente("Could not find the function public.estornar_pacote_kimi"), true);
+  assert.equal(funcaoAusente("rpc stripe_reembolso 500: erro"), false);
 });
 
 t("compra: os argumentos do crédito trazem a sessão e 50 perguntas", () => {

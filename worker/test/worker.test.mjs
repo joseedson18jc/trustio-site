@@ -760,6 +760,8 @@ ok(r.status === 400 && /Incomplete link/.test(await r.text()), "en: link incompl
   const rr = rpcs.find((x) => x.nome === "stripe_reembolso")?.args;
   ok(r.status === 200 && rr?.p_payment_intent === "pi_1" && rr.p_subscription === null && !("p_customer" in rr),
      "webhook: reembolso total de passe corta pela compra", JSON.stringify(rr));
+  ok(!rpcs.some((x) => x.nome === "estornar_pacote_kimi"),
+     "webhook: sem KIMI_PAYMENT_LINK nem KIMI_PRICE_ID, o reembolso não chama o banco do Kimi");
   rpcs = [];
   c1 = reemb({ refunded: true, payment_intent: "pi_ren", customer: "cus_1", invoice: "in_1" });
   r = await hook(c1, assinar(c1));
@@ -821,6 +823,19 @@ ok(r.status === 400 && /Incomplete link/.test(await r.text()), "en: link incompl
   d = await r.json();
   ok(r.status === 200 && d.kimi_estornado === true && rpcs.some((x) => x.nome === "estornar_pacote_kimi" && x.args.p_payment_intent === "pi_k"),
      "webhook: reembolso total do pacote estorna as perguntas do Kimi");
+
+  const fetchComKimi = globalThis.fetch;
+  globalThis.fetch = (u, o) => String(u).includes("/rpc/estornar_pacote_kimi")
+    ? Promise.resolve(new Response('{"code":"PGRST202","message":"Could not find the function public.estornar_pacote_kimi"}', { status: 404 }))
+    : fetchComKimi(u, o);
+  const evSemFuncao = JSON.stringify({ id: "evt_rf", type: "charge.refunded", data: { object: { id: "ch_f", refunded: true, payment_intent: "pi_plano" } } });
+  rpcs = [];
+  r = await worker.fetch(new Request("https://api.trustio.com.br/stripe/webhook", {
+    method: "POST", headers: { "content-type": "application/json", "stripe-signature": assinar(evSemFuncao) }, body: evSemFuncao }), envKimi);
+  d = await r.json();
+  ok(r.status === 200 && d.ok === true && rpcs.some((x) => x.nome === "stripe_reembolso"),
+     "webhook: função do Kimi ainda não existe e o reembolso do plano segue");
+  globalThis.fetch = fetchComKimi;
 
   globalThis.fetch = fetchAntes;
 }

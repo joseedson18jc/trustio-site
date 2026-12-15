@@ -335,7 +335,8 @@ Deno.serve(async (req) => {
       // (pacote Cybersecurity Max) e, com KIMI_MODEL, o Kimi K3.1 Pro Abliterated.
       // kimi_restantes soma o que falta do dia e os pacotes; null se o Kimi não está ligado.
       modelos: configurado ? modelos : [],
-      kimi_restantes: ROTA_KIMI ? (typeof saldo?.restantes === "number" ? saldo.restantes : null) : null,
+      // Só com o Kimi ligado. Sem KIMI_MODEL a resposta do GET fica como antes, mais o nome novo do padrão.
+      ...(ROTA_KIMI ? { kimi_restantes: typeof saldo?.restantes === "number" ? saldo.restantes : null } : {}),
       // Geração de imagens: ligada (há modelo e chave) e liberada para esta conta (assinatura mensal ou maior).
       imagens: { ligado: !!IMAGEM_MODELO && TESTE_LLM_API_KEY.length > 0, liberado: !!IMAGEM_MODELO && TESTE_LLM_API_KEY.length > 0 && podeGerarImagem(conta) },
       // O modelo efetivo (banco, /models do servidor ou LLM_MODEL), o mesmo que a conversa usa.
@@ -453,15 +454,10 @@ Deno.serve(async (req) => {
     }
   }
 
-  // Kimi em texto: cota própria (reservar_kimi), sem gastar as perguntas do plano.
-  // Foto segue no modelo padrão e na cota normal: o Kimi desta versão é só texto.
-  const usarKimi = pedirKimi && imagens.length === 0 && !modoImagem;
-  if (usarKimi && !ROTA_KIMI) {
-    return json(503, {
-      error: "kimi_indisponivel",
-      message: "O Kimi K3.1 Pro Abliterated não está disponível agora.",
-    }, origin);
-  }
+  // Kimi em texto, e só com KIMI_MODEL: cota própria, sem gastar as perguntas do plano.
+  // Sem o segredo, trustio-kimi é um id desconhecido e cai no padrão, como qualquer outro.
+  // Foto, mesmo com o Kimi ligado, segue no modelo padrão e na cota normal.
+  const usarKimi = pedirKimi && !!ROTA_KIMI && imagens.length === 0 && !modoImagem;
 
   // Reserva a cota ANTES de chamar o modelo, numa única instrução no banco
   // (requisições paralelas não passam pelo mesmo contador). Cria o lead se faltar.
@@ -642,7 +638,7 @@ Deno.serve(async (req) => {
     if (!podeUsarGlm(await contaPaga(admin, user.id))) avisoGlm = "glm_exclusivo";
     else if (await usosHoje(admin, user.id, MODELO_PUBLICO_GLM) >= GLM_LIMITE_DIARIO) avisoGlm = "glm_limite_diario";
   }
-  const avisoKimi = pedirKimi && imagens.length > 0 ? "kimi_so_texto" as const : null;
+  const avisoKimi = pedirKimi && !!ROTA_KIMI && imagens.length > 0 ? "kimi_so_texto" as const : null;
   const doParceiro = (testeVenice || usarKimi)
     ? modeloDoParceiro(usarKimi ? MODELO_PUBLICO_KIMI : (avisoGlm ? null : escolhido), {
         padrao: testeVenice ? TESTE_LLM_MODEL : LLM_MODEL, glm: GLM_MODELO, kimi: ROTA_KIMI?.modelo ?? "",

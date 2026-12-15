@@ -9,6 +9,21 @@ export function idsConfigurados(valor) {
   return String(valor ?? "").split(/[\s,]+/).map((s) => s.trim()).filter(Boolean);
 }
 
+/** Há um Payment Link ou price id do pacote? Sem isso o webhook não fala com o banco do Kimi. */
+export function pacoteKimiConfigurado(env) {
+  return idsConfigurados(env?.KIMI_PAYMENT_LINK).length > 0 || idsConfigurados(env?.KIMI_PRICE_ID).length > 0;
+}
+
+/**
+ * A função ainda não existe no banco (migração não aplicada). O webhook trata isso como
+ * "não havia pacote para estornar" e segue com o reembolso do plano.
+ */
+export function funcaoAusente(mensagem) {
+  const texto = String(mensagem ?? "");
+  return /\b404\b/.test(texto) || /PGRST202/i.test(texto) || /could not find the function/i.test(texto) ||
+    /function .* does not exist/i.test(texto);
+}
+
 function id(v) {
   return (v && typeof v === "object" ? v.id : v) || null;
 }

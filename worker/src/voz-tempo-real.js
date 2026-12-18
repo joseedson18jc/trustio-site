@@ -19,10 +19,10 @@
  *
  * App nativo (15 dez 2026): URLSessionWebSocketTask não envia Origin, e o navegador não consegue
  * tirá-lo. Se o upgrade traz Origin, a lista de sempre (trustio.com.br / localhost) continua
- * obrigatória. Sem Origin, só segue quem se identifica com o subprotocolo "trustio-ios" ou o
- * cabeçalho X-Trustio-Client: trustio-ios — e mesmo assim passa pelo JWT, pela cota e pelo limite
- * por IP. O marcador não é segredo e não substitui a lista quando Origin vem no pedido. O GET de
- * situação não olha Origin: CORS é regra de navegador, e a sessão é o Bearer.
+ * obrigatória. Sem Origin, o upgrade segue: quem autentica é o JWT no subprotocolo "jwt.<token>",
+ * com a mesma cota e o mesmo limite por IP. O subprotocolo "trustio-ios" é opcional e só serve
+ * para o handshake ecoar esse nome quando foi oferecido por extenso. O GET de situação não olha
+ * Origin: CORS é regra de navegador, e a sessão é o Bearer.
  *
  * Segredo: VOZ_XAI_API_KEY (wrangler secret put). Variáveis opcionais: VOZ_TEMPO_REAL_VOZ (padrão
  * rex), VOZ_TEMPO_REAL_LIMITE_S (segundos por dia, padrão 3600), VOZ_TEMPO_REAL_MAX_S (por
@@ -100,8 +100,7 @@ export function tokenDoProtocolo(cabecalho) {
   return "";
 }
 
-// Identificador do app iOS. Não autentica: cliente que não é navegador já podia mandar
-// Origin: https://trustio.com.br. Serve para a exceção "sem Origin" ser explícita.
+// Nome opcional do app iOS no subprotocolo. Não abre nem fecha a conexão.
 export const CLIENTE_NATIVO = "trustio-ios";
 
 function listaDeProtocolos(cabecalho) {
@@ -114,11 +113,12 @@ export function clienteNativo(req) {
   return listaDeProtocolos(req.headers.get("sec-websocket-protocol")).some((p) => p.toLowerCase() === CLIENTE_NATIVO);
 }
 
-// Origin presente: só a lista (o navegador sempre manda e não falsifica). Ausente: só o app nativo.
+// Origin presente: só a lista (o navegador sempre manda e não falsifica).
+// Ausente: permitido. O navegador não consegue omitir Origin; a sessão é o JWT, a cota e o limite.
 // "null" (iframe opaco) conta como presente e não entra na lista.
 export function origemPermitida(origin, req, origens) {
   if (origin) return origens.test(origin);
-  return clienteNativo(req);
+  return true;
 }
 
 // Ecoa só um protocolo que o cliente ofereceu, com o mesmo texto. Sem isso, vazio:

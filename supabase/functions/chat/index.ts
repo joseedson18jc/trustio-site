@@ -21,7 +21,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
-  FERRAMENTA_BUSCA, NOME_FERRAMENTA, SEM_BUSCA, type Resultado,
+  FERRAMENTA_BUSCA, NOME_FERRAMENTA, SEM_BUSCA, SEM_INTERNET, type Resultado,
   aceitaPedidosDeBusca, buscarComReserva, instrucoesDeBusca, lerArgumentos, linhaDeFontes, resultadosParaModelo, rodadaSemResposta,
   INSTRUCOES_LINKS, parametrosDaVenice,
   semNarracaoDeBusca,
@@ -702,7 +702,8 @@ Deno.serve(async (req) => {
   }
   // Conta marcada como menor pedindo conteúdo sexual: o pedido não vai ao modelo (menor.ts).
   const pedidoAdultoBloqueado = contaMenor && pedidoAdulto(message) && !relatoDeAbuso(message);
-  // Venice (busca.ts): busca da própria Venice para pagantes e, com link na mensagem, leitura das páginas.
+  // Venice (busca.ts): busca da própria Venice para todos (teste grátis incluído, desde 21/12/2026) e,
+  // com link na mensagem, leitura das páginas.
   const veniceParametros = viaVenice
     ? parametrosDaVenice({ teste: ehTeste, busca: VENICE_BUSCA, texto: pedidoAdultoBloqueado ? "" : message, voz: fala === "conversa" })
     : null;
@@ -717,9 +718,12 @@ Deno.serve(async (req) => {
     identidade(testeVenice || doParceiro?.publico === MODELO_PUBLICO_KIMI, doParceiro?.publico === MODELO_PUBLICO_GLM, doParceiro?.publico === MODELO_PUBLICO_KIMI),
     "Priorize a precisão factual. Não invente dados, fontes ou detalhes; não apresente inferências como fatos; indique incerteza quando houver e evite afirmações absolutas sem fundamento.",
     ...(skillAtiva ? [blocoDaSkill(skillAtiva)] : []),
-    // Teste na Venice: sem internet, e o modelo diz que busca e leitura de links são para assinantes.
+    // Servidor da Trustio com a demonstração da busca esgotada no teste: o modelo diz que a busca é para
+    // assinantes. Na Venice o teste pesquisa como os assinantes; só com VENICE_BUSCA=off ele avisa que
+    // está sem internet.
     ...(buscaLigada ? [instrucoesDeBusca(hoje, fala === "conversa")]
-      : buscaSituacao?.acesso === "teste" || (testeVenice && ehTeste) ? [SEM_BUSCA] : []),
+      : buscaSituacao?.acesso === "teste" ? [SEM_BUSCA]
+      : testeVenice && ehTeste && veniceParametros?.enable_web_search === "off" ? [SEM_INTERNET] : []),
     ...(lendoLinks ? [INSTRUCOES_LINKS] : []),
     ...(ehTeste ? [TESTE_CONCISO] : []),
     ...(fala === "conversa" ? ["A pessoa está conversando com você por voz e a sua resposta será lida em voz alta. Responda em tom de conversa, curto (de duas a quatro frases), sem listas, tabelas, código, fórmulas nem Markdown."] : []),
@@ -741,8 +745,8 @@ Deno.serve(async (req) => {
       ...(comBusca ? { tools: [FERRAMENTA_BUSCA] } : {}),
       stream_options: { include_usage: true },
       ...(opcoes.maxTokens ? { max_tokens: opcoes.maxTokens } : ehTeste ? { max_tokens: TESTE_MAX_TOKENS } : LLM_MAX_TOKENS ? { max_tokens: LLM_MAX_TOKENS } : {}),
-      // Venice (busca.ts, parametrosDaVenice): sem o prompt de sistema dela; teste sem raciocínio e sem
-      // internet; pagantes com a busca da Venice e, se a mensagem tem link, a leitura das páginas.
+      // Venice (busca.ts, parametrosDaVenice): sem o prompt de sistema dela; teste sem raciocínio; todos
+      // com a busca da Venice e, se a mensagem tem link, a leitura das páginas.
       ...(veniceParametros ? { venice_parameters: veniceParametros } : {}),
       // Campo do llama.cpp: a Venice recusa chaves desconhecidas (400), então só vai ao servidor da Trustio.
       ...(LLAMA_TIMINGS && !viaVenice ? { timings_per_token: true } : {}),

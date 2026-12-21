@@ -65,11 +65,16 @@ export function instrucoesDeBusca(hoje: string, voz = false): string {
 export const SEM_BUSCA =
   "Você não tem acesso à internet nesta conversa: não pesquisa nem abre links. Se a pergunta depender de informação atual ou do conteúdo de um link, diga isso e que a busca na web e a leitura de links são para assinantes.";
 
+// Busca desligada para todos (VENICE_BUSCA=off): o modelo avisa que está sem internet, sem falar em plano.
+export const SEM_INTERNET =
+  "Você não tem acesso à internet nesta conversa: não pesquisa nem abre links. Se a pergunta depender de informação atual ou do conteúdo de um link, diga isso e peça que a pessoa cole o texto.";
+
 // Venice (desde 01/12/2026 atende o chat): a busca e a leitura de links são dela, não da Exa. Até 10/12/2026
 // só a busca ia ligada ("auto"); a leitura de links (enable_web_scraping) fica desligada por padrão na
 // Venice, então um link colado no chat não era aberto, e a Trustio respondia que não acessa páginas.
 // Agora, com link http(s) na mensagem, a Venice lê até 5 páginas antes de responder (cobra só as lidas).
-// VENICE_BUSCA=off desliga as duas. O teste grátis continua sem internet.
+// VENICE_BUSCA=off desliga as duas. Desde 21/12/2026 a busca e a leitura de links valem para todos,
+// inclusive no teste grátis (que já é limitado em número de perguntas).
 const LINK = /\bhttps?:\/\/[^\s<>"'`]+/i;
 export function temLink(texto: string): boolean {
   return LINK.test(texto ?? "");
@@ -89,14 +94,14 @@ export type ParametrosVenice = {
 
 export function parametrosDaVenice(o: { teste: boolean; busca: string; texto: string; voz?: boolean }): ParametrosVenice {
   // Sem o prompt de sistema próprio da Venice: vale só o da Trustio.
-  // Teste: sem raciocínio (cabe no teto curto) e sem internet.
-  if (o.teste) return { include_venice_system_prompt: false, disable_thinking: true, enable_web_search: "off" };
+  // A internet é igual para o teste grátis e para assinantes: busca conforme VENICE_BUSCA e leitura de links.
   const busca = o.busca === "off" ? "off" : o.busca === "on" ? "on" : "auto";
   return {
     include_venice_system_prompt: false,
     enable_web_search: busca,
-    // Conversa por voz: sem raciocínio, para a fala começar na hora (como fazia o servidor da Trustio).
-    ...(o.voz ? { disable_thinking: true as const } : {}),
+    // Teste: sem raciocínio (cabe no teto curto). Conversa por voz: sem raciocínio, para a fala começar
+    // na hora (como fazia o servidor da Trustio).
+    ...(o.teste || o.voz ? { disable_thinking: true as const } : {}),
     ...(busca !== "off" && temLink(o.texto) ? { enable_web_scraping: true as const } : {}),
   };
 }

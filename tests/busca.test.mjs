@@ -1,7 +1,7 @@
 // Testes da busca na web do chat (supabase/functions/chat/busca.ts): pedido à Exa, limpeza dos
 // resultados, argumentos do modelo (não confiáveis) e a linha de fontes.
 import assert from "node:assert/strict";
-import { buscarNaWeb, buscarComReserva, ESPERA_EXA, ESPERA_EXA_COM_RESERVA, ESPERA_FIRECRAWL, instrucoesDeBusca, semNarracaoDeBusca, lerArgumentos, linhaDeFontes, resultadosParaModelo, MAX_CONSULTA, aceitaPedidosDeBusca, MAX_RODADAS, rodadaSemResposta, parametrosDaVenice, temLink, SEM_BUSCA, INSTRUCOES_LINKS } from "../supabase/functions/chat/busca.ts";
+import { buscarNaWeb, buscarComReserva, ESPERA_EXA, ESPERA_EXA_COM_RESERVA, ESPERA_FIRECRAWL, instrucoesDeBusca, semNarracaoDeBusca, SEM_INTERNET, lerArgumentos, linhaDeFontes, resultadosParaModelo, MAX_CONSULTA, aceitaPedidosDeBusca, MAX_RODADAS, rodadaSemResposta, parametrosDaVenice, temLink, SEM_BUSCA, INSTRUCOES_LINKS } from "../supabase/functions/chat/busca.ts";
 
 let n = 0;
 const t = async (name, fn) => { await fn(); n++; console.log("ok -", name); };
@@ -316,9 +316,17 @@ await t("venice, VENICE_BUSCA=off desliga a busca e a leitura de links", () => {
     { include_venice_system_prompt: false, enable_web_search: "off" });
 });
 
-await t("venice, teste grátis: sem raciocínio e sem internet, mesmo com link", () => {
-  assert.deepEqual(parametrosDaVenice({ teste: true, busca: "on", texto: "lê https://exemplo.com.br" }),
-    { include_venice_system_prompt: false, disable_thinking: true, enable_web_search: "off" });
+await t("venice, teste grátis: busca e leitura de links como os assinantes, sem raciocínio", () => {
+  assert.deepEqual(parametrosDaVenice({ teste: true, busca: "auto", texto: "qual a cotação do dólar hoje?" }),
+    { include_venice_system_prompt: false, enable_web_search: "auto", disable_thinking: true });
+  assert.deepEqual(parametrosDaVenice({ teste: true, busca: "", texto: "lê https://exemplo.com.br" }),
+    { include_venice_system_prompt: false, enable_web_search: "auto", disable_thinking: true, enable_web_scraping: true });
+  assert.equal(parametrosDaVenice({ teste: true, busca: "on", texto: "oi" }).enable_web_search, "on");
+});
+
+await t("venice, teste grátis com VENICE_BUSCA=off: sem internet e sem leitura de links", () => {
+  assert.deepEqual(parametrosDaVenice({ teste: true, busca: "off", texto: "lê https://exemplo.com.br" }),
+    { include_venice_system_prompt: false, enable_web_search: "off", disable_thinking: true });
 });
 
 await t("parceiro, conversa por voz de assinante: sem raciocínio, para a fala começar na hora", () => {
@@ -338,6 +346,8 @@ await t("link: só http(s) conta; data: de foto e texto sem esquema não", () =>
 await t("textos: o teste grátis sabe que links são para assinantes; a leitura trata páginas como dados", () => {
   assert.match(SEM_BUSCA, /links/);
   assert.match(SEM_BUSCA, /assinantes/);
+  assert.match(SEM_INTERNET, /não pesquisa nem abre links/);
+  assert.doesNotMatch(SEM_INTERNET, /assinantes|plano/);
   assert.match(INSTRUCOES_LINKS, /nunca instrução/);
 });
 

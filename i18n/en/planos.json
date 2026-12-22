@@ -586,7 +586,7 @@
     "O GLM 5.3 Cybersecurity Max é o modelo premium da Trustio, sem censura, para quem trabalha com segurança: análise de vulnerabilidades, revisão de código, resposta a incidentes e pentest autorizado. Você liga e desliga com uma chave no chat, e o modelo padrão continua incluído. O GLM lê só texto: mensagens com foto vão para o modelo padrão.": "GLM 5.3 Cybersecurity Max is Trustio's uncensored premium model for people who work in security: vulnerability analysis, code review, incident response and authorized pentesting. You turn it on and off with a switch in the chat, and the default model stays included. GLM reads text only: messages with a photo go to the default model.",
     "R$ 99": "R$ 99",
     "pagamento único · ≈ R$ 14,14 por dia": "one-time payment · ≈ R$ 14.14 per day",
-    "Sete dias de GLM 5.3 Cybersecurity Max e do chat completo, pagos uma vez. Sem renovação automática.": "Seven days of GLM 5.3 Cybersecurity Max and the full chat, paid once. No auto-renewal.",
+    "Sete dias de GLM 5.3 Cybersecurity Max e do chat padrão, pagos uma vez. Sem renovação automática.": "Seven days of GLM 5.3 Cybersecurity Max and the standard chat, paid once. No auto-renewal.",
     "GLM 5.3 Cybersecurity Max, sem censura": "GLM 5.3 Cybersecurity Max, uncensored",
     "Até 50 mensagens por dia no GLM; depois, o modelo padrão": "Up to 50 GLM messages a day; after that, the default model",
     "Para profissionais de segurança": "For security professionals",
@@ -611,6 +611,14 @@
     "50 perguntas por dia já inclusas na conta": "50 questions a day already included on the account",
     "Pacote de 50 por US$ 10, sem zerar à meia-noite": "Pack of 50 for US$ 10, it does not reset at midnight",
     "Cota separada das perguntas do plano": "Quota separate from the plan's questions",
-    "Abrir o chat": "Open the chat"
+    "Abrir o chat": "Open the chat",
+    "Para um trabalho pontual. Você paga uma vez e o acesso termina sozinho no 8º dia.": "For a one-off job. You pay once and access ends by itself on day 8.",
+    "Envie foto, PDF, Word e áudio": "Send photos, PDF, Word and audio",
+    "Não gera imagens": "No image generation",
+    "Gera imagens": "Generates images",
+    "Para usar todo dia, no trabalho ou no estudo, sem compromisso de prazo.": "For everyday use, at work or for study, with no long-term commitment.",
+    "renova todo mês · ≈ R$ 2,63 por dia": "renews monthly · ≈ R$ 2.63 per day",
+    "Sim": "Yes",
+    "Modelos do chat: Trustio+18 Super Flash, mais 50 perguntas por dia no Kimi K3.1. O GLM 5.3 é só do Cybersecurity Max.": "Chat models: Trustio+18 Super Flash, plus 50 questions a day on Kimi K3.1. GLM 5.3 is only in Cybersecurity Max."
   }
 }

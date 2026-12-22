@@ -44,19 +44,25 @@ if(location.hash==='#empresas'){document.querySelector('[data-aud=empresas]').cl
 /* #cyber: abre o pacote Cybersecurity Max (link do cadeado do GLM no chat) */
 if(location.hash==='#cyber'){var cy=document.querySelector('[data-prod=cyber]');if(cy){cy.click();var pe=document.getElementById('pessoal');if(pe)pe.scrollIntoView()}}
 if(location.hash==='#kimi'){var ki=document.querySelector('[data-prod=kimi]');if(ki){ki.click();var pk=document.getElementById('pessoal');if(pk)pk.scrollIntoView()}}
+/* #agentio e #diagnostico: destinos do assistente; valem também ao recarregar ou compartilhar o link */
+if(location.hash==='#agentio'){var ag=document.querySelector('[data-prod=agentio]');if(ag){ag.click();var pa=document.getElementById('pessoal');if(pa)pa.scrollIntoView()}}
+if(location.hash==='#diagnostico'){var ae=document.querySelector('[data-aud=empresas]'),dg=document.getElementById('diagnostico');if(ae&&dg){ae.click();dg.scrollIntoView()}}
 const ans={};const R=R4_EN?{
- pontual:['Pass · 7 days','R$ 24.90 · ≈ R$ 3.56 per day','Seven days of full access, paid once. No auto-renewal, no card on file.'],
- diario:['Monthly plan · Private uncensored chat','R$ 79/month (≈ R$ 2.63/day) · no IOF','The lowest cost per day for constant use in professional work, with fair use and real savings versus dollar subscriptions.'],
+ pontual:['Pass · 7 days','R$ 24.90 · ≈ R$ 3.56 per day','For a one-off job. You pay once and access ends by itself on day 8.'],
+ diario:['Monthly plan · Private uncensored chat','R$ 79/month (≈ R$ 2.63/day) · no IOF','For everyday use, with image generation and no commitment. If you will use it all year, the annual plan costs less per day.'],
  agente:['Agentio','from R$ 39.90 for 7 days','An agent that acts for you. On Telegram or WhatsApp.'],
  emp:['For businesses · Use-case diagnostic','R$ 4,900 · one-time payment','Two discovery workshops, a recommended architecture and a cost estimate within 10 business days. Deducted from the first invoices.']
 }:{
- pontual:['Passe · 7 dias','R$ 24,90 · ≈ R$ 3,56 por dia','Sete dias de acesso completo, pagos uma vez. Sem renovação automática, sem cartão preso.'],
- diario:['Plano Mensal · Chat privado sem censura','R$ 79/mês (≈ R$ 2,63/dia) · sem IOF','O menor custo por dia para uso constante na rotina profissional, com uso justo e economia real frente a assinaturas em dólar.'],
+ pontual:['Passe · 7 dias','R$ 24,90 · ≈ R$ 3,56 por dia','Para um trabalho pontual. Você paga uma vez e o acesso termina sozinho no 8º dia.'],
+ diario:['Plano Mensal · Chat privado sem censura','R$ 79/mês (≈ R$ 2,63/dia) · sem IOF','Para usar todo dia, com geração de imagens e sem compromisso de prazo. Se for usar o ano todo, o anual custa menos por dia.'],
  agente:['Agentio','a partir de R$ 39,90 por 7 dias','Um agente que faz por você. No Telegram ou no WhatsApp.'],
  emp:['Para empresas · Diagnóstico de caso de uso','R$ 4.900 · pagamento único','Dois workshops de descoberta, arquitetura recomendada e estimativa de custos em até 10 dias úteis. Abatido das primeiras mensalidades.']};
-function rec(){let k=ans[3];if(ans[1]==='emp'||ans[3]==='equipe'||ans[2]==='voz')k='emp';else if(ans[2]==='agente')k='agente';return R[k]}
+function rec(){let k=ans[3];if(ans[1]==='emp'||ans[3]==='equipe'||ans[2]==='voz')k='emp';else if(ans[2]==='agente')k='agente';return k}
+/* cada recomendação abre a aba do plano recomendado: [alvo, público, produto] */
+const DEST={pontual:['#pessoal','voce','chat'],diario:['#pessoal','voce','chat'],agente:['#agentio','voce','agentio'],emp:['#diagnostico','empresas']};
+function abrir(k){const d=DEST[k];document.querySelector('[data-aud='+d[1]+']').click();if(d[2])document.querySelector('[data-prod='+d[2]+']').click();if(d[0]==='#agentio')document.getElementById('pessoal').scrollIntoView()}
 document.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const q=b.dataset.q;document.querySelectorAll('.opts button[data-q="'+q+'"]').forEach(x=>x.setAttribute('aria-pressed',x===b));ans[q]=b.dataset.v;const n=Object.keys(ans).length;document.getElementById('qprog').textContent=R4_EN?(n+' of 3 answered'):(n+' de 3 respondidas');
- if(n===3){const r=rec();const o=document.getElementById('qout');o.innerHTML='<span class="kicker">'+R4_T('Recomendação sob medida','Tailored recommendation')+'</span><h3 class="r4-s20">'+r[0]+'</h3><p class="perday">'+r[1]+'</p><p>'+r[2]+'</p><p class="r4-s04"><a class="btn btn-primary" href="#pessoal">'+R4_T('Ver o plano','See the plan')+'</a></p>';o.hidden=false;document.getElementById('qwait').hidden=true;document.getElementById('qres').classList.add('on')}});
+ if(n===3){const k=rec(),r=R[k];const o=document.getElementById('qout');o.innerHTML='<span class="kicker">'+R4_T('Recomendação sob medida','Tailored recommendation')+'</span><h3 class="r4-s20">'+r[0]+'</h3><p class="perday">'+r[1]+'</p><p>'+r[2]+'</p><p class="r4-s04"><a class="btn btn-primary" href="'+DEST[k][0]+'">'+R4_T('Ver o plano','See the plan')+'</a></p>';o.querySelector('a').onclick=()=>abrir(k);o.hidden=false;document.getElementById('qwait').hidden=true;document.getElementById('qres').classList.add('on')}});
 const f=v=>'R$ '+v.toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 document.getElementById('months').oninput=e=>{const m=+e.target.value;document.getElementById('mlabel').textContent=R4_EN?(m+(m>1?' months':' month')):(m+(m>1?' meses':' mês'));const u=125.8*m,t=79*m;document.getElementById('usd').textContent=f(u);document.getElementById('trs').textContent=f(t);document.getElementById('eco').textContent=f(u-t)};
 })();

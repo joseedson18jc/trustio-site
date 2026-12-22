@@ -793,6 +793,7 @@ footer .cols a{padding:5px 0}
   .cmpsec .cell.neu2{font-size:.85rem}
 }
 .card .btn{white-space:nowrap}
+.card li.nao svg{color:var(--t3)}
 @media (max-width:560px){.card .btn{font-size:.95rem;padding:0 16px}}
 
 /* ===== Fundador (v5): retrato, faixa de credenciais, citação em serifa ===== */

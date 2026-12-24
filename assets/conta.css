@@ -37,6 +37,12 @@
 }
 .conta-done b { color: var(--ice); }
 .conta-done code { font-family: var(--mono); font-size: 13px; color: var(--ice); }
+/* pergunta trazida da página inicial (assets/pergunta.js) */
+.conta-pergunta { margin: 0 0 20px; padding: 14px 16px; border: 1px solid var(--line-bright); border-radius: 14px; background: rgba(94, 167, 255, 0.08); font-size: 14.5px; line-height: 1.55; color: var(--muted-strong); }
+.conta-pergunta p { margin: 0; }
+.conta-pergunta b { color: var(--ice); }
+.conta-pergunta button { min-height: 44px; margin: 2px 0 -8px; padding: 0; border: 0; background: transparent; color: var(--blue-signal); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.conta-pergunta[hidden] { display: none; }
 .conta-passos { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 14px; counter-reset: passo; }
 .conta-passos li { position: relative; padding-left: 44px; font-size: 15px; line-height: 1.55; color: var(--muted-strong); }
 .conta-passos li b { display: block; color: var(--ice); font-weight: 600; }

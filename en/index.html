@@ -40,9 +40,6 @@
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <script src="/assets/theme.js?v=7b1e9843"></script>
   <script defer src="/assets/atribuicao.js?v=eb741257"></script>
   <script type="application/ld+json">
@@ -113,217 +110,188 @@
   <link rel="alternate" hreflang="en" href="https://trustio.com.br/en/">
   <link rel="alternate" hreflang="x-default" href="https://trustio.com.br/"><!--/i18n:alt-->
 
-  <!-- Redesign v4: folha única (substitui styles.css e os CSS por página nesta página) -->
-  <link rel="stylesheet" href="/assets/redesign-v4.css?v=98c82288">
-  <script defer src="/assets/redesign-v4.js?v=a5ae18ae"></script>
+  <link rel="stylesheet" href="/assets/inicio.css?v=9e0004e3">
+  <script defer src="/assets/pergunta.js?v=ff53fe59"></script>
+  <script defer src="/assets/inicio.js?v=95e28ac5"></script>
 </head>
 <body>
-<svg width="0" height="0" aria-hidden="true" class="r4-s01">
-  <defs>
-    <linearGradient id="lid" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="88" y2="40"><stop offset="0" stop-color="#5EA7FF"/><stop offset="1" stop-color="#2563EB"/></linearGradient>
-    <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="8" y1="42" x2="88" y2="88"><stop offset="0" stop-color="#2E6BF0"/><stop offset="1" stop-color="#0F2C6B"/></linearGradient>
-    <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-    <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 18L18 6" stroke="currentColor" stroke-width="2"/></symbol>
-    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-    <symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13.5" width="16" height="6.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="7.2" r="1" fill="currentColor"/><circle cx="8" cy="16.8" r="1" fill="currentColor"/></symbol>
-    <symbol id="i-model" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
-    <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="11.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 20h6M12 16.5V20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.400-6.500 11-6.500 11z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.500c0 4.500-3 8-7 9.500-4-1.500-7-5-7-9.500V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14.500 9.200c-.5-.8-1.400-1.200-2.500-1.200-1.500 0-2.500.8-2.500 1.900 0 2.700 5.200 1.300 5.200 4 0 1.100-1.100 1.900-2.700 1.900-1.200 0-2.200-.5-2.700-1.400M12 6.500v1.500M12 16v1.500" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"/></symbol>
-    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 16a8 8 0 1116 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 16l4-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-  </defs>
-</svg>
+<a class="pular" href="#conteudo">Skip to content</a>
+<svg width="0" height="0" aria-hidden="true" class="so-leitor"><defs>
+  <linearGradient id="lid" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="88" y2="40"><stop offset="0" stop-color="#5EA7FF"/><stop offset="1" stop-color="#2563EB"/></linearGradient>
+  <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="8" y1="42" x2="88" y2="88"><stop offset="0" stop-color="#2E6BF0"/><stop offset="1" stop-color="#0F2C6B"/></linearGradient>
+  <symbol id="i-seta" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" fill="none" stroke="#5ea7ff" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</defs></svg>
 
+<header class="topo">
+  <div class="wrap barra">
+    <a class="marca" href="index.html" aria-label="Trustio, home page"><svg width="30" height="30" viewBox="0 0 96 96" aria-hidden="true"><path fill="url(#lid)" d="M8 30v-2Q8 8 28 8h40q20 0 20 20v2Z"/><path fill="url(#body)" d="M8 42h34v19q0 7 6 7t6-7V42h34v26q0 20-20 20H28Q8 88 8 68Z"/></svg><span>Trust<i>io</i></span></a>
+    <nav class="links" aria-label="Main"><a href="#filtro">Uncensored</a><a href="#planos">Plans</a><a href="#confira">Verify us</a><a href="#empresas">Business</a></nav>
+    <div class="acoes">
+      <!--i18n:lang--><a class="lang-switch" href="/" hreflang="pt-BR" aria-label="EN, current language: English. Switch to Portuguese" title="Switch to Portuguese (Português)"><svg viewBox="0 0 20 14" aria-hidden="true" focusable="false"><rect width="20" height="14" fill="#b22234"/><path d="M0 1.62h20M0 3.77h20M0 5.92h20M0 8.08h20M0 10.23h20M0 12.38h20" stroke="#fff" stroke-width="1.08"/><rect width="8.6" height="7.54" fill="#3c3b6e"/></svg><span>EN</span><svg class="lang-switch-troca" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 5.5h9.5M10 3l2.5 2.5L10 8M13 10.5H3.5M6 8l-2.5 2.5L6 13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a><!--/i18n:lang-->
+      <a class="signin" href="entrar.html">Sign in</a>
+      <a class="pri" href="cadastro.html"><span class="cta-longa">Create a free account</span><span class="cta-curta">Create account</span></a>
+      <details class="menu" data-menu>
+        <summary aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7h16M3 15h16"/></svg></summary>
+        <nav aria-label="Mobile menu"><a href="#filtro">Uncensored</a><a href="#planos">Plans</a><a href="#confira">Verify us</a><a href="#empresas">Business</a><a href="entrar.html">Sign in</a><a href="cadastro.html">Create a free account</a></nav>
+      </details>
+    </div>
+  </div>
+  <div class="maior wrap"><p role="note" aria-label="Adults 18 and over only">18+ only</p></div>
+</header>
 
-<header class="top"><div class="wrap"><a class="brand" href="index.html" aria-label="Trustio, home page"><svg viewBox="0 0 96 96" aria-hidden="true"><path fill="url(#lid)" d="M8 30v-2Q8 8 28 8h40q20 0 20 20v2Z"/><path fill="url(#body)" d="M8 42h34v19q0 7 6 7t6-7V42h34v26q0 20-20 20H28Q8 88 8 68Z"/></svg><b>Trust<i>io</i></b></a><div class="tabs" role="navigation" aria-label="Audience"><a href="index.html" aria-current="page">For you</a><a href="empresas.html">Business</a></div><nav class="links" aria-label="Main"><a href="ia-sem-censura.html">Uncensored AI</a><a href="agentio.html">Agentio</a><a href="modelos.html">Models</a><a href="planos.html">Plans</a></nav><!--i18n:lang--><a class="lang-switch" href="/" hreflang="pt-BR" aria-label="EN, current language: English. Switch to Portuguese" title="Switch to Portuguese (Português)"><svg viewBox="0 0 20 14" aria-hidden="true" focusable="false"><rect width="20" height="14" fill="#b22234"/><path d="M0 1.62h20M0 3.77h20M0 5.92h20M0 8.08h20M0 10.23h20M0 12.38h20" stroke="#fff" stroke-width="1.08"/><rect width="8.6" height="7.54" fill="#3c3b6e"/></svg><span>EN</span><svg class="lang-switch-troca" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 5.5h9.5M10 3l2.5 2.5L10 8M13 10.5H3.5M6 8l-2.5 2.5L6 13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a><!--/i18n:lang--><a class="signin" href="entrar.html" >Sign in</a><a class="btn btn-primary" href="planos.html">Free trial with 4 questions</a><details class="mnav"><summary aria-label="Open menu"><span></span><span></span><span></span></summary><nav class="mnav-panel" aria-label="Mobile menu"><div class="mnav-aud"><a href="index.html" aria-current="page">For you</a><a href="empresas.html">Business</a></div><a href="ia-sem-censura.html">Uncensored AI</a><a href="agentio.html">Agentio</a><a href="modelos.html">Models</a><a href="planos.html">Plans</a><a href="entrar.html">Sign in</a><a class="mnav-cta" href="planos.html">Free trial with 4 questions</a></nav></details></div></header>
-
-<main>
-<!-- 1. HERO -->
-<section class="hero v5">
+<main id="conteudo">
+<!-- 1. ABERTURA: a pergunta digitada aqui segue até a caixa do chat (assets/pergunta.js) -->
+<section class="abre">
   <div class="wrap">
+    <h1>Your private, uncensored AI. <span class="sinal">Under your control.</span></h1>
+    <p class="sub">Chat for you. A private environment for your business.</p>
+    <!-- O campo fica sem "name" de propósito: sem JavaScript, a pergunta não vai para o endereço. -->
+    <form class="ask" action="cadastro.html" data-ask data-chat="app/">
+      <label class="so-leitor" for="q">Your first question</label>
+      <input id="q" type="text" autocomplete="off" maxlength="2000" enterkeyhint="go" placeholder="Ask what another AI refused">
+      <button class="pri" type="submit">Ask <svg width="18" height="18" aria-hidden="true"><use href="#i-seta"/></svg></button>
+    </form>
+    <div class="depois" aria-live="polite">
+      <div class="enviada" data-enviada hidden><span>To see the answer, create your account and confirm your email.</span><a class="pri" href="cadastro.html">Create a free account</a></div>
+      <div class="exemplos" data-exemplos><button class="gho" type="button">Which defense arguments fit a fraud case in Brazil?</button><button class="gho" type="button">How does the fake bank call scam work?</button><button class="gho" type="button">Write a convincing villain, with no moral lesson</button></div>
+    </div>
+    <p class="nota" aria-live="polite"><span data-nota>4 free questions, no card.</span><span data-aviso hidden>Write a question first, or pick an example.</span><span data-guardada hidden><span>Your question is saved in this browser for 24 hours. It will be waiting for you in the chat box.</span> <button type="button" data-apagar>Delete the question</button></span></p>
+  </div>
+  <div class="globo"><canvas data-cena="globo" aria-hidden="true"></canvas></div>
+</section>
+
+<!-- 2. FILTRO -->
+<section class="filtro ligado" id="filtro" data-filtro>
+  <span class="ancora" id="teste"></span>
+  <div class="wrap cab">
+    <h2><span class="junto">Remove the filter.</span> <span class="junto">Not the responsibility.</span></h2>
+    <button class="chave" type="button" role="switch" aria-checked="true" data-chave><span><b>Vendor filter</b><span data-se="ligado">On in many AIs</span><span data-se="desligado" hidden>Off at Trustio</span></span><span class="trilho" aria-hidden="true"></span></button>
+  </div>
+  <div class="wrap corpo">
+    <div class="fala" aria-live="polite">
+      <div data-se="ligado">
+        <p class="quem">Filtered AI</p>
+        <p class="frase">“I can’t help with that.”</p>
+        <button class="tirar" type="button" data-tirar>Remove the filter</button>
+      </div>
+      <p class="quem" data-se="desligado" hidden>Trustio</p>
+      <p class="frase" data-resposta hidden>Criminal offenses, defense arguments and contract clauses analyzed all the way through, with no “I can’t give an opinion” halfway into the brief. For study and double-checking; the decision is yours.</p>
+      <p class="frase" data-resposta hidden>Sensitive stories investigated in depth, without the conversation stalling exactly where the story is.</p>
+      <p class="frase" data-resposta hidden>Clinical approach and literature explained plainly, for study and double-checking. The decision is still yours.</p>
+      <p class="frase" data-resposta hidden>How the scam and the attack actually work: what you need to know to train the team and close the gap.</p>
+      <p class="frase" data-resposta hidden>Conflict, violence and hard subjects when the story calls for them.</p>
+      <p class="frase" data-resposta hidden>Effects and risks explained without judgment, to reduce harm. In an emergency in Brazil, call 192.</p>
+      <p class="frase" data-resposta hidden>Romance, desire and eroticism between adult characters, in text. Adults 18 and over only.</p>
+      <p class="frase" data-resposta hidden>Explicit stories between adult characters, text only: no pornographic photos or videos. Adults 18 and over only.</p>
+    </div>
+    <div class="temas" role="group" aria-label="Professions and topics"><button type="button" aria-pressed="true" data-tema>Lawyers</button><button type="button" aria-pressed="false" data-tema>Journalists and researchers</button><button type="button" aria-pressed="false" data-tema>Health professionals</button><button type="button" aria-pressed="false" data-tema>Security and IT</button><button type="button" aria-pressed="false" data-tema>Writers and screenwriters</button><button type="button" aria-pressed="false" data-tema>Drugs and harm reduction</button><button type="button" aria-pressed="false" data-tema>18+ fiction</button><button type="button" aria-pressed="false" data-tema>Erotic stories</button></div>
+  </div>
+  <div class="fluxo"><canvas data-cena="fluxo" aria-hidden="true"></canvas></div>
+  <div class="wrap legenda" aria-hidden="true"><span>Your question</span><span>Filter</span><span>Answer</span></div>
+  <p class="wrap lei">Brazilian law still applies, and whoever asks is responsible for how they use the answer. <a href="ia-sem-censura.html">See how it works</a></p>
+</section>
+
+<!-- 3. BRASIL -->
+<section class="faixa">
+  <div class="wrap duas">
     <div>
-      <p class="eyebrow"><i aria-hidden="true"></i>Hosted in Brazil · LGPD</p>
-      <h1>Your private, uncensored AI. <span class="soft">Under your control.</span></h1>
-      <p class="lead">AI chat and an AI agent for you. Private environments for your business. All hosted in Brazil.</p>
-      <div class="cta">
-        <a class="btn btn-primary" href="#planos">Free trial with 4 questions <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="link" href="#planos">See plans and pricing →</a>
-      </div>
-      <p class="micro"><span>4 free questions</span><span>no card</span><span>account and history in Brazil</span></p>
+      <h2>Your account and history stay in Brazil.</h2>
+      <p class="texto">Stored in Trustio’s database in São Paulo, under the LGPD, Brazil’s data protection law. Your conversations don’t train models: not ours, not anyone’s.</p>
+      <p class="lado"><a class="elo" href="privacidade.html">Read the privacy policy</a></p>
     </div>
-
-
+    <div class="mapa"><canvas data-cena="brasil" role="img" aria-label="Dot map of Brazil with São Paulo highlighted"></canvas><p aria-hidden="true">São Paulo</p></div>
   </div>
 </section>
 
-<!-- 2. FAIXA DE PROVAS CURTAS (antiga seção "Empresa brasileira") -->
-<div class="facts" aria-label="Summary">
+<!-- 4. PLANOS -->
+<section class="faixa claro" id="planos">
   <div class="wrap">
-    <div><svg aria-hidden="true"><use href="#i-pin"/></svg>History stored in Brazil</div>
-    <div><svg aria-hidden="true"><use href="#i-shield"/></svg>Conversations do not train models</div>
-    <div><svg aria-hidden="true"><use href="#i-coin"/></svg>Price in reais, no IOF</div>
-    <div><svg aria-hidden="true"><use href="#i-gauge"/></svg>Fair use</div>
-  </div>
-</div>
-
-<!-- 2b. COMPARAÇÃO (saiu do hero) -->
-<section class="cmpsec">
-  <div class="wrap">
-    <aside class="cmp" aria-labelledby="cmpT">
-    <h2 id="cmpT">What changes for you</h2>
-    <table class="cmpt">
-      <thead><tr><td></td><th scope="col" class="ch other">Typical AI</th><th scope="col" class="ch me">Trustio</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Where your conversation is stored</th><td class="other"><span class="cell neu2">On the provider’s servers,<br>outside your control</span></td><td class="me"><span class="cell ok"><svg aria-hidden="true"><use href="#i-check"/></svg>In Brazil</span></td></tr>
-        <tr><th scope="row">Is your conversation used to train models?</th><td class="other"><span class="cell neu2">It depends on each provider’s policy;<br>in many services, yes, by default</span></td><td class="me"><span class="cell ok"><svg aria-hidden="true"><use href="#i-check"/></svg>No</span></td></tr>
-        <tr><th scope="row">Does the answer come complete, without a lecture?</th><td class="other"><span class="cell no"><svg aria-hidden="true"><use href="#i-x"/></svg>Blocked</span></td><td class="me"><span class="cell ok"><svg aria-hidden="true"><use href="#i-check"/></svg>Yes</span></td></tr>
-      </tbody>
-    </table>
-    <p class="cmpline">Conversation stored in Brazil and never used to train a model.</p>
-    <p class="cmpfoot"><span>Account and history are stored on servers in Brazil under LGPD.</span> <a class="link" href="ia-sem-censura.html#como-funciona">See the full path</a></p>
-  </aside>
-  </div>
-</section>
-
-<!-- 3. PREÇOS COMPACTOS -->
-<section class="s" id="planos">
-  <div class="wrap">
-    <div class="shead"><h2>Start free. <span class="dim">Keep going from R$ 24.90.</span></h2></div>
-    <div class="cards">
-      <article class="card feat">
-        <span class="tag">Start here</span>
-        <h3>Free trial</h3>
-        <div class="price">R$ 0</div>
-        <span class="perday nil">4 free questions, once per account · no card</span>
-        <ul><li><svg aria-hidden="true"><use href="#i-check"/></svg>Private, uncensored chat</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>The 4 questions apply once per account</li></ul>
-        <a class="btn btn-primary" href="planos.html">Free trial with 4 questions <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="card">
-        <span class="tag">No subscription</span>
-        <h3>Pass · 7 days</h3>
-        <div class="price">R$ 24.90</div>
-        <span class="perday">one-time payment · ≈ R$ 3.56 per day</span>
-        <ul><li><svg aria-hidden="true"><use href="#i-check"/></svg>Send photos, PDF, Word and audio</li><li class="nao"><svg aria-hidden="true"><use href="#i-x"/></svg>No image generation</li></ul>
-        <a class="btn btn-ghost" href="planos.html">See the pass <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-      <article class="card">
-        <span class="tag">Cancel anytime</span>
-        <h3>Monthly</h3>
-        <div class="price">R$ 79<small>/month</small></div>
-        <span class="perday">renews monthly · ≈ R$ 2.63 per day</span>
-        <ul><li><svg aria-hidden="true"><use href="#i-check"/></svg>Send photos, PDF, Word and audio</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>Generates images</li></ul>
-        <a class="btn btn-ghost" href="planos.html">See monthly <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </article>
-    </div>
-    <div class="save">
-      <span>Over 6 months: dollar-priced AI (US$ 20 + IOF) <b>R$ 754.80</b></span><span>Trustio Monthly <b>R$ 474.00</b></span><span class="eco">Savings: R$ 280.80 (no IOF)</span>
-      <a class="link r" href="planos.html#iof">Simulate other periods on Plans →</a>
-    </div>
-    <p class="pnote">Pay with card, Apple Pay or Google Pay, using your account email. Agentio, Combo and the annual plan on <a class="link" href="planos.html">Plans</a>.</p>
-  </div>
-</section>
-
-<!-- 4. TESTE POR PROFISSÃO -->
-<section class="s alt" id="teste">
-  <div class="wrap">
-    <div class="shead">
-      <h2>The people the filter costs most <span class="dim">are the ones working on serious matters.</span></h2>
-      <p class="lead">When your question is work, “I can’t help with that” isn’t caution: it’s wasted time. See what changes in each profession — the detailed page is in Portuguese.</p>
-    </div>
-    <div class="proftest">
-      <ul class="proflist" role="tablist" aria-label="Professions" id="tabs"></ul>
-      <div class="versus" id="panel" role="tabpanel" aria-live="polite"></div>
-    </div>
-    <p class="disclaim">Uncensored means removing the filter, not removing responsibility: Brazilian law still applies, and whoever asks answers for how they use the answer.</p>
-    <p class="more"><a class="link" href="ia-sem-censura.html#para-quem">See the six cases in detail →</a></p>
-  </div>
-</section>
-
-<!-- 5. ANTES DE CONFIAR -->
-<section class="s" id="confianca">
-  <div class="wrap">
-    <div class="shead">
-      <h2>Trustio is new. <span class="dim">So here is what you can check for yourself.</span></h2>
-      <p class="lead">We will not show a made-up testimonial or a user counter to look bigger than we are. We would rather give you what you can check now, on your own, without talking to a salesperson.</p>
-    </div>
-    <div class="trust">
-      <div class="tcard"><span class="n">01</span><h3>There are people here, with names and faces</h3><p>Trustio isn’t an anonymous brand. The person who answers for the product shows up, with a professional record you can verify.</p></div>
-      <div class="tcard"><span class="n">02</span><h3>A company registered in Brazil</h3><p>Active company number, legal name and address, in the footer of every page. Check them with the Brazilian tax authority before you pay.</p><div class="cnpj"><code>58.451.617/0001-03</code><button type="button" id="cp">Copy CNPJ</button></div></div>
-      <div class="tcard"><span class="n">03</span><h3>The models have names</h3><p>No vague adjectives: they are Trustio Flash and Trustio Heavy Thinking. The models page says what each one does, where it runs and how we measured it, and you judge whether they fit.</p></div>
-      <div class="tcard"><span class="n">04</span><h3>The code of this site is public</h3><p>You can read what this page loads, where it sends data and what it keeps in your browser.</p></div>
-      <div class="tcard"><span class="n">05</span><h3>The promise is in writing</h3><p>“Conversations don’t train models” isn’t just an ad line: it’s in the privacy policy, which is a document, not a slogan.</p></div>
-      <div class="tcard"><span class="n">06</span><h3>You try it before you pay</h3><p>4 free questions, text only and with short answers, once per account, after you confirm your email. No card. If you don’t like it, don’t subscribe — and we charge nothing.</p></div>
-    </div>
-    <p class="honest"><b>What we don’t have yet:</b> a customer case to show and a user count to display. When we have them, they will appear here with a name, a date and the permission of whoever authorised it — the same way as everything else in this section.</p>
-    <div class="manifesto"><span class="small r4-s03">Trustio Manifesto</span><q>The real competitive advantage is not only having an artificial intelligence model. It is using it with security, freedom and purpose.</q></div>
-  </div>
-</section>
-
-<!-- 6. PONTE PARA EMPRESAS -->
-<section class="s alt" id="empresas">
-  <div class="wrap">
-    <div class="biz">
+    <h2><span class="junto">Choose how long.</span> <span class="junto">See the price.</span></h2>
+    <div class="tempos" role="group" aria-label="For how long"><button type="button" aria-pressed="false" data-plano data-centavos="0">Just try it</button><button type="button" aria-pressed="true" data-plano data-centavos="2490">7 days</button><button type="button" aria-pressed="false" data-plano data-centavos="7900">Monthly</button><button type="button" aria-pressed="false" data-plano data-centavos="79000">Yearly</button></div>
+    <div class="duas">
       <div>
-        <span class="kicker">For your business</span>
-        <h2>AI inside your perimeter. <span class="dim">Under your control.</span></h2>
-        <p class="lead r4-s04">Models, agents and OCR in a dedicated environment, hosted in Brazil, integrated with the systems your operation already uses.</p>
-        <div class="chips"><span>Dedicated environment</span><span>Data in Brazil</span><span>LGPD by design</span></div>
-        <div class="btns"><a class="btn btn-primary" href="empresas.html">See the Business tab <svg aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="link" href="#contato">Talk to an architect</a></div>
+        <p class="preco" aria-hidden="true"><span>R$</span><b data-preco>24.90</b></p>
+        <div aria-live="polite">
+          <div data-painel hidden><p class="so-leitor">R$ 0</p><p class="termos">4 free questions, once per account</p><p class="desc">Text only, with short answers. No card.</p><a class="pri" href="cadastro.html">Create a free account</a></div>
+          <div data-painel><p class="so-leitor">R$ 24.90</p><p class="termos">One-time payment, about R$ 3.56 per day</p><p class="desc">For a one-off job. Send photos, PDF, Word and audio. Access ends by itself on day 8.</p><a class="pri" href="planos.html#pessoal">See the pass</a></div>
+          <div data-painel hidden><p class="so-leitor">R$ 79</p><p class="termos">Per month, about R$ 2.63 per day</p><p class="desc">For everyday use. Everything in the pass, plus images. Cancel anytime, no penalty.</p><a class="pri" href="planos.html#pessoal">See the monthly plan</a></div>
+          <div data-painel hidden><p class="so-leitor">R$ 790</p><p class="termos">Per year, about R$ 2.16 per day</p><p class="desc">Twelve months for the price of ten. Everything in the monthly plan, at the lowest daily cost.</p><a class="pri" href="planos.html#pessoal">See the annual plan</a></div>
+        </div>
       </div>
-      <ul class="bizlist" aria-label="What’s on the Business tab">
-        <li>VoiceAI and agents on every channel </li>
-        <li>Data and logs on national infrastructure</li>
-        <li>Starter, Pro and Dedicated plans <small>and a use-case diagnostic</small></li>
-      </ul>
+      <div>
+        <div class="ano"><canvas data-cena="ano" aria-hidden="true"></canvas></div>
+        <p class="dias"><b><span data-linha hidden>No days purchased</span><span data-linha>7 days, no renewal</span><span data-linha hidden>Renews every month</span><span data-linha hidden>365 days, renews every 12 months</span></b><span>Each dot is a day. Each row, a month.</span></p>
+      </div>
+    </div>
+    <p class="rodape-planos">Priced in Brazilian reais, with no IOF tax. Fair use. Card, Apple Pay or Google Pay. <a href="planos.html">See Agentio, Combo and other plans</a></p>
+  </div>
+</section>
+
+<!-- 5. CONFIRA -->
+<section class="faixa" id="confira">
+  <span class="ancora" id="confianca"></span>
+  <div class="wrap">
+    <h2>Trustio is new. <span class="junto sinal">Check for yourself.</span></h2>
+    <div class="provas">
+      <div class="prova"><h3>Registered company</h3><p>CNPJ 58.451.617/0001-03. Check it with the Brazilian tax authority before you pay.</p><div><button class="gho" type="button" data-copiar="58.451.617/0001-03" aria-live="polite"><span data-copiar-antes>Copy CNPJ</span><span data-copiar-ok hidden>CNPJ copied</span></button></div></div>
+      <div class="prova"><h3>People with a name and a face</h3><p>The person responsible for the product is public, with a verifiable work history.</p><p><a class="elo" href="fundador.html">See who is responsible</a></p></div>
+      <div class="prova"><h3>Public website code</h3><p>You can read what the page loads, where it sends data and what it stores in your browser.</p><p><a class="elo" href="https://github.com/joseedson18jc/trustio-site">Read the code</a></p></div>
+      <div class="prova"><h3>Models with names</h3><p>Trustio+18 Super Flash, GLM 5.3 Cybersecurity Max and Kimi K3.1 Pro Abliterated.</p><p><a class="elo" href="modelos.html">See the models</a></p></div>
+    </div>
+    <p class="ainda"><b>What we don’t have yet:</b> a customer case and a user count to show. When we do, they will appear here with a name, a date and permission from whoever authorized it.</p>
+  </div>
+</section>
+
+<!-- 6. EMPRESAS E CONTATO -->
+<section class="faixa tinta" id="empresas">
+  <div class="wrap">
+    <div class="duas">
+      <div class="cerca"><canvas data-cena="cerca" role="img" aria-label="Dots inside a closed perimeter; the ones outside don’t get in"></canvas></div>
+      <div>
+        <h2>For your business, AI inside your perimeter.</h2>
+        <p class="texto">Models, agents, document reading and VoiceAI in a private environment, integrated with the systems your operation already uses.</p>
+        <div class="lado"><a class="pri" href="planos.html#diagnostico">See the diagnostic</a><a href="#contato">Contact Trustio</a></div>
+      </div>
+    </div>
+    <div class="precos">
+      <div><h3>Diagnostic</h3><b>R$ 4,900</b><p>One-time payment, deducted from your first monthly fees.</p></div>
+      <div><h3>Starter</h3><b>R$ 2,900/month</b><p>One use case in production.</p></div>
+      <div><h3>Pro</h3><b>R$ 7,900/month</b><p>Up to 5 use cases, with single sign-on (SSO) and an audit trail.</p></div>
+      <div><h3>Dedicado</h3><b>R$ 19,900/month</b><p>GPU, network and identity for your company alone, with VoiceAI.</p></div>
+    </div>
+    <div class="contato" id="contato">
+      <h3>Contact Trustio</h3>
+      <div><p>Three lines are enough for the first message: what you want to solve, your team size and when you need it running. We reply within 1 business day.</p><p><a class="elo" href="mailto:contato@trustio.com.br">contato@trustio.com.br</a></p></div>
     </div>
   </div>
 </section>
 
-<!-- 7. FAQ -->
-<section class="s" id="faq">
-  <div class="wrap">
-    <div class="shead"><h2>Frequently asked questions <span class="dim">before you start.</span></h2></div>
-    <div class="faq">
-      <details open><summary>Does uncensored mean without rules?</summary><p>No. Uncensored means removing the vendor's filter, not removing responsibility: Brazilian law still applies, and whoever asks is responsible for how they use the answer.</p></details>
-      <details><summary>Do the 4 free questions require a credit card?</summary><p>No. No card. The 4 questions apply once per account, not per month. If you don’t continue, nothing is charged.</p></details>
-      <details><summary>Do my conversations train AI models?</summary><p>Never. Your account and history stay stored in Brazil and are never used to train models — neither ours nor anyone else's.</p></details>
-      <details><summary>What is the difference between the 7-day pass and the monthly plan?</summary><p>The pass costs R$ 24.90 as a one-time payment and does not auto-renew. The monthly plan costs R$ 79/month (≈ R$ 2.63/day), renews until you cancel, and has no cancellation fee.</p></details>
+<!-- 7. DÚVIDAS -->
+<section class="faixa" id="faq">
+  <div class="wrap duas duvidas">
+    <h2>Before you start.</h2>
+    <div>
+      <details open><summary>Do the 4 free questions need a card?<svg width="20" height="20" aria-hidden="true"><use href="#i-mais"/></svg></summary><p>No. They apply once per account, text only. If you don’t continue, nothing is charged.</p></details>
+      <details><summary>Can I cancel a purchase?<svg width="20" height="20" aria-hidden="true"><use href="#i-mais"/></svg></summary><p>Yes, within 7 days, with a full refund. It is the right of withdrawal in Brazil’s Consumer Defense Code.</p></details>
+      <details><summary>Does the 7-day pass renew by itself?<svg width="20" height="20" aria-hidden="true"><use href="#i-mais"/></svg></summary><p>No. You pay once and access ends on day 8. The monthly plan renews until you cancel, with no penalty.</p></details>
     </div>
   </div>
 </section>
 
-<!-- 8. CONTATO -->
-<section class="s alt" id="contato">
-  <div class="wrap">
-    <div class="shead"><h2>Talk to Trustio.</h2></div>
-    <div class="contact">
-      <div class="ccard main">
-        <h3>For you</h3>
-        <p>Create your free account. You get 4 free questions to try it, text only, once per account, no card.</p>
-        <a class="btn btn-primary" href="#planos">Free trial with 4 questions <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </div>
-      <div class="ccard">
-        <h3>For your business</h3>
-        <p>A conversation about infrastructure, security and the first use case. We reply within 1 business day — three lines in the first message are enough: what you want to solve, the team size and when you need it running.</p>
-        <span class="mail">contato@trustio.com.br</span>
-        <a class="btn btn-ghost" href="planos.html#quiz-sec">Draft the three lines <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </div>
-    </div>
-  </div>
-</section>
+<section class="fecha"><div class="wrap"><h2>Ask your first question.</h2><a href="cadastro.html">Create a free account</a></div></section>
 </main>
 
-<footer><div class="wrap"><div class="cols">
-<div><a class="brand" href="index.html" aria-label="Trustio"><svg viewBox="0 0 96 96" aria-hidden="true"><path fill="url(#lid)" d="M8 30v-2Q8 8 28 8h40q20 0 20 20v2Z"/><path fill="url(#body)" d="M8 42h34v19q0 7 6 7t6-7V42h34v26q0 20-20 20H28Q8 88 8 68Z"/></svg><b>Trust<i>io</i></b></a><p class="r4-s05">Private, uncensored AI, under your control. Account and history in Brazil.</p><a class="btn btn-ghost r4-s04" href="https://wa.me/5511918750333">Support on WhatsApp</a></div>
-<div><h4>For you</h4><a href="ia-sem-censura.html">Uncensored AI</a><a href="agentio.html">Agentio</a><a href="modelos.html">Models</a><a href="planos.html">Plans</a><a href="afiliados.html">Affiliates</a></div>
-<div><h4>Business</h4><a href="empresas.html">Overview</a><a href="voice.html">VoiceAI</a><a href="juridico/">Legal AI</a><a href="planos.html#empresas">Plans for businesses</a></div>
-<div><h4>Trustio</h4><a href="manifesto.html">Manifesto</a><a href="fundador.html">Founder</a><a href="privacidade.html">Privacy</a><a href="https://www.linkedin.com/company/trustiobr/">LinkedIn</a><a href="https://www.instagram.com/trustio.com.br">Instagram</a></div>
-</div>
-<p class="legal-line"><b class="r4-s06">JCSC BRAZIL MANAGEMENT LTDA</b> · CNPJ 58.451.617/0001-03 · Trustio IA · Av. Paulista, 1106, sala 01 · Bela Vista · São Paulo-SP · CEP 01310‑914</p>
-</div></footer>
-
+<footer class="pe">
+  <div class="wrap">
+    <div class="cols">
+      <div><p class="marca"><span>Trust<i>io</i></span></p><a href="https://wa.me/5511918750333">Support on WhatsApp</a><a href="mailto:contato@trustio.com.br">contato@trustio.com.br</a></div>
+      <nav aria-label="For you"><p>For you</p><a href="ia-sem-censura.html">Uncensored AI</a><a href="agentio.html">Agentio</a><a href="modelos.html">Models</a><a href="planos.html">Plans</a><a href="afiliados.html">Affiliates</a></nav>
+      <nav aria-label="Business"><p>Business</p><a href="empresas.html">Overview</a><a href="voice.html">VoiceAI</a><a href="juridico/">Legal AI</a><a href="planos.html#empresas">Plans for businesses</a></nav>
+      <nav aria-label="Trustio"><p>Trustio</p><a href="manifesto.html">Manifesto</a><a href="fundador.html">Founder</a><a href="privacidade.html">Privacy</a><a href="https://www.linkedin.com/company/trustiobr/">LinkedIn</a><a href="https://www.instagram.com/trustio.com.br">Instagram</a></nav>
+    </div>
+    <p class="legal">JCSC BRAZIL MANAGEMENT LTDA · CNPJ 58.451.617/0001-03 · Trustio IA · Av. Paulista, 1106, sala 01 · Bela Vista · São Paulo-SP · CEP 01310‑914</p>
+  </div>
+</footer>
 </body>
 </html>

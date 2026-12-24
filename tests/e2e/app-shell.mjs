@@ -353,6 +353,28 @@ await cenario('guia · plano ativo', novoEstado({ lead: { ...novoEstado().lead, 
   confere(await page.locator('[data-guia-relogio]').isHidden(), 'sem aviso de relógio para quem tem plano');
 });
 
+// 9b ─ Pergunta digitada na página inicial (assets/pergunta.js): chega como rascunho, sem guia por cima e sem envio.
+for (const en of [false, true]) {
+  await cenario(`pergunta da página inicial · ${en ? 'EN' : 'PT'}`, novoEstado(), { en }, async ({ page, mock, estado }) => {
+    await page.waitForSelector('dialog[data-guia][open]');
+    await page.goto(mock.base + (en ? '/en/' : '/'));
+    await page.fill('#q', 'Que teses cabem? <b>&');
+    await page.press('#q', 'Enter');   // com conta aberta neste navegador, vai direto ao chat
+    await page.waitForSelector('.chat-shell[data-state="ready"]');
+    confere(!page.url().includes('teses'), 'a pergunta não vai no endereço', page.url());
+    confere(await page.inputValue('#prompt') === 'Que teses cabem? <b>&', 'chega como rascunho na caixa');
+    confere(!(await guiaAberto(page)), 'o guia não abre por cima dela');
+    confere(estado.perguntas === 0, 'nada é enviado sozinho');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('.chat-shell[data-state="ready"]');
+    confere(await page.inputValue('#prompt') === 'Que teses cabem? <b>&', 'recarregar não perde a pergunta');
+    await page.click('[data-send]');
+    await espera(() => estado.perguntas === 1);
+    confere(estado.perguntas === 1, 'envia uma vez, quando a pessoa aperta Enviar', String(estado.perguntas));
+    confere(await page.evaluate(() => localStorage.getItem('trustio-pergunta')) === null, 'a cópia guardada some no envio');
+  });
+}
+
 await browser.close();
 
 // 10 ─ Sem estilo inline no HTML (a CSP da página bloquearia).

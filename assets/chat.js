@@ -41,6 +41,8 @@
   var deleteBtn = $("[data-delete]");
   var baixarBtn = $("[data-baixar]");
   var gate = $("[data-gate]");
+  // Sem o script da pergunta (bloqueado ou com erro), o chat segue como sempre.
+  var LOJA_PERGUNTA = window.TRUSTIO_PERGUNTA || { ler: function () { return ""; }, apagar: function () {} };
 
   var state = { user: null, lead: null, trialDias: 0, conversationId: null, conversations: [], sending: false, threadInner: null, isAdmin: false, fechado: false, sessaoCheia: false, placeholderPadrao: "", escolhas: 0,
     // Preferências da conta (tabela preferencias_usuario) e o que vem com elas.
@@ -250,13 +252,16 @@
         shell.dataset.state = "ready";
         renderMe();
         renderOnboard(!(state.lead && state.lead.onboarding_seen_at));
-        restaurarSessao();
+        var trouxePergunta = receberPergunta();
+        if (!trouxePergunta) restaurarSessao();
         if (abrirContaAoEntrar) { abrirContaAoEntrar = false; abrirConta(); }
         // Primeiro acesso (sem conversa e sem ter visto o guia): os primeiros passos abrem sozinhos.
-        else if (!guiaJaVisto() && !state.conversations.length) abrirGuia();
+        // Quem chega com uma pergunta da página inicial vai direto a ela; o guia fica em "Instruções".
+        else if (!trouxePergunta && !guiaJaVisto() && !state.conversations.length) abrirGuia();
         if (!state.user.email_confirmed_at) {
           showNotice(T("Seu e-mail ainda não foi confirmado. Abra o link que enviamos para começar a conversar. ", "Your email isn't confirmed yet. Open the link we sent to start chatting. ") + "<button type=\"button\" data-resend-confirm>" + T("Reenviar link", "Resend link") + "</button>");
         } else {
+          if (trouxePergunta) showNotice(T("Sua pergunta da página inicial está na caixa. Confira e envie.", "Your question from the home page is in the box. Check it and send."));
           // Sem chave do provedor o chat não responde a ninguém. Melhor dizer agora
           // do que deixar a pessoa escrever uma pergunta para receber um erro depois.
           verificarAbertura(session.access_token);
@@ -267,6 +272,18 @@
       console.error(err);
       gateShow(T("Algo deu errado", "Something went wrong"), T("Recarregue a página ou entre novamente.", "Reload the page or sign in again."), { actions: true });
     });
+  }
+
+  // Pergunta digitada na página inicial (assets/pergunta.js): entra como rascunho, nunca como envio.
+  // A cópia guardada só some quando a função aceita o envio, a caixa é esvaziada ou a pessoa sai da conta.
+  function receberPergunta() {
+    var texto = LOJA_PERGUNTA.ler();
+    // Caixa bloqueada (teste encerrado): a pergunta continua guardada até valer de novo.
+    if (!texto || input.disabled || input.value.trim()) return false;
+    input.value = texto;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.addEventListener("input", function () { if (!input.value.trim()) LOJA_PERGUNTA.apagar(); });
+    return true;
   }
 
   // Pergunta à função se esta conta já pode conversar. Nenhum segredo volta daqui.
@@ -1020,6 +1037,7 @@
       if (!res.ok) {
         return res.json().catch(function () { return {}; }).then(function (d) { var e = new Error(d.error || ("http_" + res.status)); e.data = d; e.status = res.status; throw e; });
       }
+      LOJA_PERGUNTA.apagar(); // a função aceitou: a cópia da pergunta inicial não faz mais falta
       var reader = leitor = res.body.getReader(), dec = new TextDecoder(), buf = "";
       function pump() {
         return reader.read().then(function (step) {
@@ -1488,7 +1506,7 @@
   });
   $("[data-conv-busca]").addEventListener("input", function (e) { state.filtro = e.target.value; renderConversations(); });
 
-  $("[data-logout]").addEventListener("click", function () { sb.auth.signOut(); });
+  $("[data-logout]").addEventListener("click", function () { LOJA_PERGUNTA.apagar(); sb.auth.signOut(); });
 
   document.addEventListener("click", function (e) {
     var t = e.target.closest("[data-resend-confirm]");

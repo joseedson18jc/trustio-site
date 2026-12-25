@@ -183,7 +183,14 @@ h1 span{display:block}
   .temas{order:-1}.fala{min-height:190px}
 }
 @media (max-width:560px){
-  .ask{flex-wrap:wrap}.ask .pri{width:100%}.ask input{flex-basis:100%;padding:0 12px}
+  .ask{flex-wrap:wrap}.ask .pri{width:100%;min-height:54px}.ask input{flex-basis:100%;min-height:52px;padding:0 12px}
+  /* Exemplos em uma linha que rola de lado: o globo, que se move, já aparece na primeira tela. */
+  .depois{margin-top:14px}
+  .exemplos{flex-wrap:nowrap;overflow-x:auto;margin:-4px -24px;padding:4px 24px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 24px}
+  .exemplos::-webkit-scrollbar{display:none}
+  .exemplos .gho{flex:0 0 auto;max-width:280px;scroll-snap-align:start}
+  .abre .nota{margin-top:12px}
+  .abre .wrap{position:relative;z-index:1}.globo{margin-top:-14px}
   .barra{gap:8px}.acoes{gap:2px}
   .lang-switch span,.lang-switch .lang-switch-troca{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .signin,.cta-longa{display:none}.cta-curta{display:inline}

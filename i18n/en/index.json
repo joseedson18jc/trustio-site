@@ -676,7 +676,8 @@
     "Código do site público": "Public website code",
     "Modelos, agentes, leitura de documentos e VoiceAI em ambiente privado, integrados aos sistemas que a sua operação já usa.": "Models, agents, document reading and VoiceAI in a private environment, integrated with the systems your operation already uses.",
     "Até 5 casos de uso, com login único (SSO) e trilha de auditoria.": "Up to 5 use cases, with single sign-on (SSO) and an audit trail.",
-    "Apagar a pergunta": "Delete the question"
+    "Apagar a pergunta": "Delete the question",
+    "Mover inclinando o celular": "Move by tilting your phone"
   },
   "raw": []
 }

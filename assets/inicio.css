@@ -172,7 +172,10 @@ h1 span{display:block}
 .pe .cols a:hover{text-decoration:underline;text-underline-offset:5px}
 .pe .cols .marca{padding:0;color:var(--t1);font-size:24px}
 .pe .cols p{padding:6px 0;font-weight:600;color:var(--t1)}
-.legal{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);font-size:14px;color:var(--t3)}
+.fim{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 36px;margin-top:48px;padding-top:24px;border-top:1px solid var(--line)}
+.legal{flex:1 1 320px;font-size:14px;color:var(--t3)}
+/* Mesmo selo do cadastro, em uma cor só para combinar com o fundo escuro. */
+.fim img{display:block;width:auto;height:56px;filter:brightness(0) invert(.8)}
 
 @media (max-width:960px){
   .topo nav.links{display:none}.menu{display:block}

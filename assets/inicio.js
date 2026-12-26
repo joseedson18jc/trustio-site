@@ -6,7 +6,10 @@
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var LOJA = window.TRUSTIO_PERGUNTA;
-  var reduzido = window.matchMedia("(prefers-reduced-motion: reduce)");
+  // Com "Reduzir movimento" ligado no aparelho, tudo começa parado; quem tocar em "Ativar movimento" escolhe ver.
+  var sistema = window.matchMedia("(prefers-reduced-motion: reduce)"), escolheuMover = false;
+  try { escolheuMover = localStorage.getItem("trustio_movimento") === "sim"; } catch (e) { /* sem armazenamento: vale só nesta visita */ }
+  var reduzido = { get matches() { return sistema.matches && !escolheuMover; } };
   var filtroLigado = true, plano = 1, ondas = [];
   var onda = function () { ondas.push(performance.now()); };
 
@@ -419,11 +422,14 @@
     leitura = { x: x, y: y };
   }
   var Sensor = window.DeviceOrientationEvent, pedir = $("[data-inclinar]");
-  if (Sensor && toque.matches && !reduzido.matches) {
+  var sensorLigado = false;
+  function ligarSensor() {
+    if (sensorLigado || !Sensor || !toque.matches || reduzido.matches) return;
+    sensorLigado = true;
     window.addEventListener("deviceorientation", inclinar);
     // No Android o sinal chega sozinho. No iPhone o sistema só libera depois de um toque e de um "Permitir":
     // o botão aparece quando nenhum sinal chegou.
-    setTimeout(function () { pedir.hidden = !!repouso || typeof Sensor.requestPermission !== "function"; }, 1200);
+    setTimeout(function () { pedir.hidden = reduzido.matches || !!repouso || typeof Sensor.requestPermission !== "function"; }, 1200);
     pedir.addEventListener("click", function () {
       Sensor.requestPermission().then(function (r) {
         if (r !== "granted") return;
@@ -432,6 +438,20 @@
       }, function () { /* recusado: segue só com o dedo */ }).then(function () { pedir.hidden = true; });
     });
   }
+  ligarSensor();
+  var mover = $("[data-mover]");
+  function pintarMover() {
+    mover.hidden = !sistema.matches;
+    $("[data-mover-ligar]").hidden = escolheuMover; $("[data-mover-parar]").hidden = !escolheuMover;
+    mover.parentNode.classList.toggle("parado", reduzido.matches);
+    if (reduzido.matches) pedir.hidden = true;
+  }
+  mover.addEventListener("click", function () {
+    escolheuMover = !escolheuMover;
+    try { if (escolheuMover) localStorage.setItem("trustio_movimento", "sim"); else localStorage.removeItem("trustio_movimento"); } catch (e) { /* vale só nesta visita */ }
+    pintarMover(); ligarSensor(); desenhar();
+  });
+  pintarMover();
   if (window.ResizeObserver) {
     var medida = new ResizeObserver(function () { telas.forEach(ajustar); desenhar(); });
     telas.forEach(function (s) { medida.observe(s.el); });
@@ -443,6 +463,6 @@
     }, { rootMargin: "80px" });
     telas.forEach(function (s) { vista.observe(s.el); });
   }
-  if (reduzido.addEventListener) reduzido.addEventListener("change", desenhar);
+  if (sistema.addEventListener) sistema.addEventListener("change", function () { pintarMover(); ligarSensor(); desenhar(); });
   desenhar();
 })();

@@ -85,7 +85,10 @@ h1 span{display:block}
 .nota button{min-height:44px;margin:-10px 0;padding:0;border:0;background:transparent;color:var(--signal);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .globo{position:relative;height:clamp(260px,30vw,440px);margin-top:4px}
 
-.globo .gho{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:var(--raised)}
+.controles{position:absolute;left:0;right:0;bottom:20px;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+.controles .gho{background:var(--raised);pointer-events:auto}
+/* Movimento desligado pelo aparelho: o botão fica no alto do globo, já na primeira tela do celular. */
+.controles.parado{top:20px;bottom:auto}
 
 /* 2. filtro */
 .filtro{padding:clamp(72px,8vw,116px) 0;scroll-margin-top:72px;background:var(--blue);color:#fff;transition:background .5s var(--ease)}

@@ -168,22 +168,31 @@
     g.fill();
   }
   // Movimento da pessoa: "inclina" é a inclinação do celular (-1 a 1, em relação a como ela o segura);
-  // "giro" é o quanto o globo rodou com o dedo e com a rolagem.
-  var inclina = { x: 0, y: 0, alvoX: 0, alvoY: 0 }, giro = { x: 0, y: 0, vx: 0 };
-  // O ponteiro ou o dedo empurra os pontos que estão perto dele.
+  // "giro" é o quanto o globo rodou com o dedo e com a rolagem; "empuxo" é o tranco que a rolagem e o arrasto dão
+  // em todos os desenhos, como se o celular inclinasse. Assim há movimento mesmo sem o sensor.
+  var inclina = { x: 0, y: 0, alvoX: 0, alvoY: 0 }, giro = { x: 0, y: 0, vx: 0 }, empuxo = { x: 0, y: 0 };
+  var limitar = function (v) { return Math.max(-1, Math.min(1, v)); };
+  // O ponteiro ou o dedo empurra os pontos que estão perto dele. O dedo cobre a tela: empurra mais e mais longe,
+  // e o toque ainda solta um anel que corre pelo desenho.
   function empurrar(s, x, y, raio, forca) {
-    if (!s.m) return [x, y];
-    forca *= s.f;
-    var dx = x - s.m.x, dy = y - s.m.y, d = Math.hypot(dx, dy);
-    if (d > raio || d < .01) return [x, y];
-    var k = (1 - d / raio) * forca / d;
-    return [x + dx * k, y + dy * k];
+    if (!s.m && !s.anel) return [x, y];
+    var mx = 0, my = 0, dx, dy, d, k;
+    if (s.m) {
+      var alcance = s.dedo ? raio * 1.5 : raio;
+      dx = x - s.m.x; dy = y - s.m.y; d = Math.hypot(dx, dy);
+      if (d < alcance && d > .01) { k = (1 - d / alcance) * (s.dedo ? forca * 1.7 : forca) * s.f / d; mx = dx * k; my = dy * k; }
+    }
+    if (s.anel) {
+      dx = x - s.anel.x; dy = y - s.anel.y; d = Math.hypot(dx, dy); k = Math.abs(d - s.anel.r);
+      if (k < 50 && d > .01) { k = (1 - k / 50) * Math.min(16, forca * .8) * Math.min(1, s.anel.r / 70) * (1 - s.anel.r / 480) / d; mx += dx * k; my += dy * k; }
+    }
+    return [x + mx, y + my];
   }
 
   var CENAS = {
     globo: function (s, g, t) {
       var w = s.w, h = s.h, R = Math.max(w * .6, 420), cx = w / 2, cy = R + 24;
-      var rola = t * .03 + giro.y + inclina.y * .35, vira = giro.x + inclina.x * .5;
+      var rola = t * .05 + giro.y + inclina.y * .35, vira = giro.x + inclina.x * .5;
       var c = Math.cos(rola), n = Math.sin(rola), cv = Math.cos(vira), nv = Math.sin(vira);
       g.strokeStyle = "rgba(94,167,255,.5)"; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.stroke();
       var agora = performance.now(), tons = [[], [], [], []], quentes = [];
@@ -198,6 +207,7 @@
         var r = 1 + z * 2.6, quente = false, dc = Math.hypot(sx - cx, sy + 40);
         ondas.forEach(function (q) { var e = Math.abs(dc - (agora - q) * .75); if (e < 46) { r += (1 - e / 46) * 2; quente = true; } });
         var o = empurrar(s, sx, sy, 130, 26);
+        if (o[1] < sy) o[1] = (o[1] + sy) / 2; // para cima empurra menos: o alto do desenho cortaria os pontos
         (quente ? quentes : tons[Math.min(3, (z * 5) | 0)]).push([o[0], o[1], r]);
       });
       ["#34609c", "#4279c0", "#5096ec", "#5ea7ff"].forEach(function (k, i) { pontos(g, k, tons[i]); });
@@ -224,9 +234,14 @@
         pista.forEach(function (p) {
           var x = p.u * w;
           // Fila parada no filtro: inclinar para ele aperta os pontos, inclinar para o outro lado solta.
-          if (x < parede) x = parede - (parede - x) * (1 - inclina.x * .2 * porta);
+          if (x < parede) {
+            var longe = (parede - x) * (1 - (inclina.x * .2 + Math.abs(inclina.y) * .12) * porta);
+            // A fila pressiona o filtro em ondas, mesmo sem ninguém mexer.
+            if (dt < 1 && x > 0) longe += (1 + Math.sin(t * 2.4 + longe * .045 + l * .4)) * Math.min(5, longe * .12) * porta;
+            x = parede - longe;
+          }
           var o = empurrar(s, x, y, 90, 20);
-          saida.push([o[0], o[1], r]);
+          saida.push([filtroLigado && x <= parede ? Math.min(o[0], meio - 6) : o[0], o[1], r]); // nem empurrado atravessa o filtro
         });
       });
       pontos(g, "#ffffff", saida);
@@ -234,12 +249,13 @@
       g.strokeStyle = "#ffffff"; g.lineWidth = 2; g.beginPath(); g.moveTo(meio, 0); g.lineTo(meio, L); g.moveTo(meio, h); g.lineTo(meio, h - L); g.stroke();
     },
     brasil: function (s, g, t) {
-      var u = s.w / 46, tons = [[], [], []], sx = 32.03, sy = 34.66, raio = (t * 7) % 62;
+      var u = s.w / 46, tons = [[], [], []], sx = 32.03, sy = 34.66, raio = (t * 11) % 31;
       brasil.forEach(function (p) {
-        var d = Math.hypot(p[0] - sx, p[1] - sy), e = Math.max(0, 1 - Math.abs(d - raio) / 4) * (1 - raio / 62);
-        var pende = d * u * .04;
-        var o = empurrar(s, p[0] * u + inclina.x * pende, p[1] * u + inclina.y * pende, 90, 18);
-        tons[e > .4 ? 2 : e > .12 ? 1 : 0].push([o[0], o[1], u * (.27 + e * .14)]);
+        var d = Math.hypot(p[0] - sx, p[1] - sy), e = d < 58 ? Math.max(0, 1 - Math.abs((d - raio + 46.5) % 31 - 15.5) / 4) * (1 - d / 62) : 0;
+        // O sinal que sai de São Paulo empurra os pontos por onde passa.
+        var pende = d * u * .04, sai = d ? e * u * .55 / d : 0;
+        var o = empurrar(s, (p[0] + (p[0] - sx) * sai / u) * u + inclina.x * pende, (p[1] + (p[1] - sy) * sai / u) * u + inclina.y * pende, 90, 18);
+        tons[e > .4 ? 2 : e > .12 ? 1 : 0].push([o[0], o[1], u * (.27 + e * .18)]);
       });
       pontos(g, "#3463a3", tons[0]); pontos(g, "#4685d2", tons[1]); pontos(g, "#8fc2ff", tons[2]);
       var X = sx * u, Y = sy * u;
@@ -247,7 +263,7 @@
       pontos(g, "#ffffff", [[X, Y, u * .72]]);
       g.strokeStyle = "#ffffff"; g.lineWidth = 1.5; g.beginPath(); g.arc(X, Y, u * 1.35, 0, 6.2832); g.moveTo(X + u * 1.35, Y); g.lineTo(s.w * .755, Y); g.stroke();
     },
-    ano: function (s, g) {
+    ano: function (s, g, t, dt) {
       var u = s.w / 31, v = s.h / 12, agora = performance.now(), grupos = {};
       pontosAno.forEach(function (p, i) {
         var k = reduzido.matches ? 1 : Math.max(0, Math.min(1, (agora - anoT - i * 1.3) / 260));
@@ -255,7 +271,9 @@
         var b = Math.round(p.v * 8);
         var o = empurrar(s, (p.d + .5) * u, (p.m + .5) * v, 70, 9);
         var peso = 1 + .7 * (inclina.x * (p.d / 30 - .5) + inclina.y * (p.m / 11 - .5));
-        (grupos[b] = grupos[b] || []).push([o[0], o[1], u * Math.min(.46, (.24 + p.v * .12) * peso)]);
+        if (dt < 1) peso *= 1 + .16 * Math.sin(t * 1.8 - (p.d + p.m * 1.7) * .36); // os dias passam em onda
+        var r = u * Math.min(.46, (.24 + p.v * .12) * peso);
+        (grupos[b] = grupos[b] || []).push([Math.max(r, Math.min(s.w - r, o[0])), Math.max(r, Math.min(s.h - r, o[1])), r]);
       });
       var mistura = function (a, b, k) { return "rgb(" + a.map(function (x, i) { return Math.round(x + (b[i] - x) * k); }).join() + ")"; };
       var vazio = [190, 201, 218], meio = [137, 170, 243], cheio = [37, 99, 235];
@@ -288,7 +306,8 @@
         // Resposta na hora: cada ponto se desloca um pouco para o lado que desceu, os mais rápidos mais.
         var q = barrar(Math.max(4, Math.min(w - 4, x + inclina.x * p.v * .5)), Math.max(4, Math.min(h - 4, y + inclina.y * p.v * .5)));
         var o = empurrar(s, q[0], q[1], 80, 22);
-        saida.push(dentro(o[0], o[1]) ? [q[0], q[1], 2.2] : [o[0], o[1], 2.2]);
+        o = barrar(o[0], o[1]);
+        saida.push([o[0], o[1], 2.2]);
       });
       pontos(g, "#54719e", saida);
       var n = 9, u = S / (n + 1);
@@ -302,7 +321,7 @@
 
   // Cada desenho só roda enquanto está na tela; com movimento reduzido, um quadro parado.
   var inicio = performance.now(), quadro = 0;
-  var telas = $$("canvas[data-cena]").map(function (el) { return { el: el, pinta: CENAS[el.dataset.cena], visivel: true, m: null, f: 0, solto: true }; });
+  var telas = $$("canvas[data-cena]").map(function (el) { return { el: el, pinta: CENAS[el.dataset.cena], visivel: true, m: null, f: 0, solto: true, dedo: false, anel: null }; });
   function ajustar(s) {
     var d = Math.min(window.devicePixelRatio || 1, 2);
     s.w = s.el.clientWidth || 1; s.h = s.el.clientHeight || 1;
@@ -314,17 +333,20 @@
   var dedo = null, leitura = null, repouso = null;
   function amaciar(dt) {
     var k = Math.min(1, dt * 7);
+    var sx = 0, sy = 0;
     if (leitura) {
       // O repouso acompanha devagar: quem muda de posição não fica com o desenho torto.
       repouso.x += (leitura.x - repouso.x) * dt / 8; repouso.y += (leitura.y - repouso.y) * dt / 8;
-      inclina.alvoX = Math.max(-1, Math.min(1, (leitura.x - repouso.x) * 2.4));
-      inclina.alvoY = Math.max(-1, Math.min(1, (leitura.y - repouso.y) * 2.4));
+      sx = (leitura.x - repouso.x) * 2.4; sy = (leitura.y - repouso.y) * 2.4;
     }
+    inclina.alvoX = limitar(sx + empuxo.x); inclina.alvoY = limitar(sy + empuxo.y);
+    empuxo.x *= Math.exp(-dt * 3); empuxo.y *= Math.exp(-dt * 3);
     inclina.x += (inclina.alvoX - inclina.x) * k; inclina.y += (inclina.alvoY - inclina.y) * k;
     giro.x += giro.vx * dt; giro.vx *= Math.exp(-dt * (dedo && performance.now() - dedo.t > 90 ? 14 : 2.4)); // dedo parado segura o globo
     telas.forEach(function (s) {
       s.f = Math.max(0, Math.min(1, s.f + (s.solto ? -3 : 9) * dt));
       if (s.solto && !s.f) s.m = null;
+      if (s.anel && (s.anel.r += dt * 420) > 480) s.anel = null;
     });
   }
   function desenhar() {
@@ -348,7 +370,7 @@
   function mirar(s, e) {
     var b = s.el.getBoundingClientRect();
     s.m = { x: (e.clientX - b.left) * s.w / b.width, y: (e.clientY - b.top) * s.h / b.height };
-    s.solto = false;
+    s.solto = false; s.dedo = !!e.identifier || e.identifier === 0;
   }
 
   // ---------------------------------------------------------------- dedo, rolagem e inclinação do celular
@@ -360,10 +382,15 @@
     telas.forEach(function (s) { if (s.visivel) mirar(s, d); });
     if (e.type === "touchstart" || !dedo || dedo.id !== d.identifier) {
       dedo = { id: d.identifier, x: d.clientX, t: e.timeStamp, noGlobo: d.target === globo.el };
-      if (dedo.noGlobo && e.type === "touchstart") onda();
-    } else if (dedo.noGlobo) {
-      var passou = Math.max(8, e.timeStamp - dedo.t) / 1000;
-      giro.vx = Math.max(-2.5, Math.min(2.5, (d.clientX - dedo.x) / Math.max(globo.w * .6, 420) / passou));
+      if (e.type === "touchstart") telas.forEach(function (s) {
+        if (s.el !== d.target || !s.m) return;
+        s.anel = { x: s.m.x, y: s.m.y, r: 0 };
+        if (dedo.noGlobo) onda();
+      });
+    } else {
+      var andou = d.clientX - dedo.x, passou = Math.max(8, e.timeStamp - dedo.t) / 1000;
+      if (dedo.noGlobo) giro.vx = Math.max(-2.5, Math.min(2.5, andou / Math.max(globo.w * .6, 420) / passou));
+      empuxo.x = limitar(empuxo.x + andou * .014);
       dedo.x = d.clientX; dedo.t = e.timeStamp;
     }
   }
@@ -373,7 +400,13 @@
   window.addEventListener("touchend", soltar, { passive: true });
   window.addEventListener("touchcancel", soltar, { passive: true });
   var rolagem = window.scrollY;
-  window.addEventListener("scroll", function () { giro.y -= (window.scrollY - rolagem) * .0008; rolagem = window.scrollY; }, { passive: true });
+  window.addEventListener("scroll", function () {
+    var andou = window.scrollY - rolagem;
+    rolagem = window.scrollY;
+    if (Math.abs(andou) > 600) return; // salto por link do menu, não rolagem
+    giro.y += andou * .0012;
+    empuxo.y = limitar(empuxo.y + andou * .01);
+  }, { passive: true });
 
   // Para onde a gravidade aponta na tela, comparada com a posição em que a pessoa costuma segurar o aparelho.
   function inclinar(e) {

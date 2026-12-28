@@ -1,0 +1,211 @@
+#!/usr/bin/env node
+// Gera as páginas dos cursos piloto a partir dos markdown em content/academy/.
+import { readdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+
+const root = new URL("..", import.meta.url).pathname;
+
+const cursos = [
+  {
+    slug: "ia-privada",
+    dir: "ia-privada-na-pratica",
+    arquivo: "academy/ia-privada.html",
+    titulo: "IA privada na prática",
+    canonical: "https://trustio.com.br/academy/ia-privada.html",
+  },
+  {
+    slug: "escritorios",
+    dir: "ia-para-escritorios",
+    arquivo: "academy/escritorios.html",
+    titulo: "IA para escritórios e profissionais liberais",
+    canonical: "https://trustio.com.br/academy/escritorios.html",
+  },
+];
+
+function esc(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function mdBasico(texto) {
+  const linhas = texto.replace(/\r/g, "").split("\n");
+  const out = [];
+  let lista = false;
+  const fecha = () => { if (lista) { out.push("</ul>"); lista = false; } };
+  for (let i = 0; i < linhas.length; i++) {
+    const linha = linhas[i];
+    if (/^\s*\|/.test(linha)) {
+      fecha();
+      const rows = [];
+      while (i < linhas.length && /^\s*\|/.test(linhas[i])) {
+        const cells = linhas[i].split("|").slice(1, -1).map((c) => c.trim());
+        if (!cells.every((c) => /^:?-+:?$/.test(c))) rows.push(cells);
+        i++;
+      }
+      i--;
+      if (rows.length) {
+        out.push("<table><thead><tr>" + rows[0].map((c) => "<th>" + inline(c) + "</th>").join("") + "</tr></thead><tbody>");
+        for (const row of rows.slice(1)) out.push("<tr>" + row.map((c) => "<td>" + inline(c) + "</td>").join("") + "</tr>");
+        out.push("</tbody></table>");
+      }
+      continue;
+    }
+    if (/^\s*[-*] /.test(linha)) {
+      if (!lista) { out.push("<ul>"); lista = true; }
+      out.push("<li>" + inline(linha.replace(/^\s*[-*] /, "")) + "</li>");
+      continue;
+    }
+    fecha();
+    if (!linha.trim()) continue;
+    if (linha.startsWith("### ")) out.push("<h3>" + inline(linha.slice(4)) + "</h3>");
+    else if (linha.startsWith("## ")) out.push("<h2>" + inline(linha.slice(3)) + "</h2>");
+    else if (linha.startsWith("# ")) out.push("<h2>" + inline(linha.slice(2)) + "</h2>");
+    else out.push("<p>" + inline(linha) + "</p>");
+  }
+  fecha();
+  return out.join("\n");
+}
+
+function inline(s) {
+  return esc(s)
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+
+function secao(md, prefixo) {
+  const re = new RegExp("^## " + prefixo + ".*$", "m");
+  const m = md.match(re);
+  if (!m) return "";
+  const start = m.index + m[0].length;
+  const rest = md.slice(start);
+  const next = rest.search(/^## /m);
+  return (next < 0 ? rest : rest.slice(0, next)).trim();
+}
+
+function parseQuiz(md) {
+  const blocos = md.split(/^## Questão /m).slice(1);
+  const gabarito = {};
+  const gab = md.split(/gabarito/i)[1] || "";
+  for (const linha of gab.split("\n")) {
+    const m = linha.match(/\|\s*(\d+)\s*\|\s*([A-D])\s*\|/i) || linha.match(/(\d+)\s*[.:,)-]\s*([A-D])\b/i);
+    if (m) gabarito[m[1]] = m[2].toUpperCase();
+  }
+  return blocos.map((bloco) => {
+    const num = (bloco.match(/^(\d+)/) || [])[1];
+    const pergunta = (bloco.split("\n").slice(1).find((l) => l.trim() && !/^[-*] /.test(l) && !/^[A-D]\)/.test(l.trim())) || "").trim();
+    const opcoes = [];
+    for (const linha of bloco.split("\n")) {
+      const m = linha.match(/^\s*(?:[-*]\s*)?([A-D])\)\s*(.+)$/);
+      if (m) opcoes.push({ letra: m[1], texto: m[2].trim() });
+    }
+    return { num, pergunta, opcoes, certa: gabarito[num] || "" };
+  }).filter((q) => q.pergunta && q.opcoes.length === 4 && q.certa);
+}
+
+function chrome(curso, corpo) {
+  return `<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05070b">
+  <meta name="color-scheme" content="dark light">
+  <meta name="robots" content="index, follow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://www.googletagmanager.com 'sha256-cuq+zNOANLtFx3An9v9Rl0faxLUJ80JD5dN4IA4ABc4='; style-src 'self'; img-src 'self' data: https://www.google-analytics.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com https://www.google-analytics.com https://*.google-analytics.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-NHZVLJ40PZ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-NHZVLJ40PZ');
+  </script>
+  <title>${esc(curso.titulo)} | Trustio Academy</title>
+  <meta name="description" content="Curso piloto da Trustio Academy: ${esc(curso.titulo)}. Áudio, slides, resumo em PDF e prova final. Certificado de curso livre, não reconhecido pelo MEC.">
+  <link rel="canonical" href="${curso.canonical}">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/redesign-v4.css?v=98c82288">
+  <link rel="stylesheet" href="../assets/academy.css">
+  <script src="../assets/theme.js?v=7b1e9843"></script>
+  <script defer src="../assets/academy.js"></script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true"><defs>
+  <linearGradient id="lid" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="88" y2="40"><stop offset="0" stop-color="#5EA7FF"/><stop offset="1" stop-color="#2563EB"/></linearGradient>
+  <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="8" y1="42" x2="88" y2="88"><stop offset="0" stop-color="#2E6BF0"/><stop offset="1" stop-color="#0F2C6B"/></linearGradient>
+</defs></svg>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html" aria-label="Trustio, página inicial"><svg viewBox="0 0 96 96" aria-hidden="true"><path fill="url(#lid)" d="M8 30v-2Q8 8 28 8h40q20 0 20 20v2Z"/><path fill="url(#body)" d="M8 42h34v19q0 7 6 7t6-7V42h34v26q0 20-20 20H28Q8 88 8 68Z"/></svg><b>Trust<i>io</i></b></a>
+  <nav class="links" aria-label="Principal"><a href="../ia-sem-censura.html">IA sem censura</a><a href="../planos.html">Planos</a><a href="./" aria-current="page">Educação</a><a href="certificado.html">Validar certificado</a></nav>
+  <a class="signin" href="../entrar.html">Entrar</a>
+  <details class="mnav"><summary aria-label="Abrir menu"><span></span><span></span><span></span></summary>
+    <nav class="mnav-panel" aria-label="Menu do celular"><a href="../ia-sem-censura.html">IA sem censura</a><a href="../planos.html">Planos</a><a href="./" aria-current="page">Educação</a><a href="ia-privada.html">IA privada na prática</a><a href="escritorios.html">IA para escritórios</a><a href="certificado.html">Validar certificado</a><a href="../entrar.html">Entrar</a></nav>
+  </details>
+</div></header>
+<main id="conteudo" data-manter-pt>
+${corpo}
+</main>
+<footer><div class="wrap"><div class="cols">
+  <div><a class="brand" href="../index.html" aria-label="Trustio"><svg viewBox="0 0 96 96" aria-hidden="true"><path fill="url(#lid)" d="M8 30v-2Q8 8 28 8h40q20 0 20 20v2Z"/><path fill="url(#body)" d="M8 42h34v19q0 7 6 7t6-7V42h34v26q0 20-20 20H28Q8 88 8 68Z"/></svg><b>Trust<i>io</i></b></a></div>
+  <div><h4>Trustio</h4><a href="./">Educação</a><a href="../privacidade.html">Privacidade</a></div>
+</div>
+<p class="legal-line">Certificado de curso livre. Não reconhecido pelo MEC.</p>
+</div></footer>
+</body>
+</html>
+`;
+}
+
+for (const curso of cursos) {
+  const dir = join(root, "content", "academy", curso.dir);
+  const arquivos = (await readdir(dir)).filter((f) => f.endsWith(".md")).sort();
+  const cursoMd = await readFile(join(dir, "curso.md"), "utf8");
+  const quizMd = await readFile(join(dir, "quiz.md"), "utf8");
+  const aulas = arquivos.filter((f) => /^m\d-a\d/.test(f));
+  const resumos = arquivos.filter((f) => /^m\d-resumo\.md$/.test(f));
+  if (aulas.length < 8) throw new Error(curso.dir + " tem poucas aulas: " + aulas.length);
+
+  let corpo = `<section class="academy-hero"><div class="wrap">
+    <p class="academy-kicker">Trustio Academy · curso piloto</p>
+    <h1>${esc(curso.titulo)}</h1>
+    <div class="curso-intro">${mdBasico(cursoMd.replace(/^# .+\n/, "").replace(/ \(`m1-resumo\.md` a `m5-resumo\.md`\)/, ""))}</div>
+    <p class="note-box">A aprovação na prova final emite um certificado de curso livre. Esse certificado não é reconhecido pelo MEC.</p>
+    <p><a class="btn btn-primary" href="#pagamento-em-breve" data-pagamento>Quero fazer o curso</a></p>
+    <p class="pay-placeholder">Pagamento ainda não está ligado. Hotmart ou Kiwify entram depois.</p>
+  </div></section>`;
+
+  for (const resumo of resumos) {
+    const n = resumo[1];
+    const texto = await readFile(join(dir, resumo), "utf8");
+    corpo += `<section class="s"><div class="wrap"><div class="shead"><span class="kicker">Módulo ${n}</span><h2>Resumo em PDF</h2></div><div class="resumo">${mdBasico(texto)}</div>`;
+    for (const aula of aulas.filter((f) => f.startsWith("m" + n + "-"))) {
+      const md = await readFile(join(dir, aula), "utf8");
+      const titulo = (md.match(/^# (.+)$/m) || [, aula])[1];
+      const roteiro = secao(md, "Roteiro") || md;
+      const slides = secao(md, "Slides") || secao(md, "Roteiro de slides") || "";
+      corpo += `<article class="lesson" id="${aula.replace(/\.md$/, "")}">
+        <h3>${esc(titulo)}</h3>
+        <details><summary>Roteiro de áudio para leitura em voz alta</summary><pre class="script">${esc(roteiro)}</pre></details>
+        <details><summary>Slides da aula</summary><div class="slides">${mdBasico(slides)}</div></details>
+        <p class="small"><a class="link" href="../content/academy/${curso.dir}/${aula}">Abrir o arquivo-fonte</a></p>
+      </article>`;
+    }
+    corpo += `</div></section>`;
+  }
+
+  const questoes = parseQuiz(quizMd);
+  if (questoes.length !== 10) throw new Error(curso.dir + " quiz com " + questoes.length + " questões");
+  corpo += `<section class="s alt" id="prova"><div class="wrap"><div class="shead"><span class="kicker">Prova final</span><h2>Dez questões. <span class="dim">Sete acertos emitem o certificado de curso livre.</span></h2><p class="lead">O certificado não é reconhecido pelo MEC.</p></div>
+  <form class="quiz" id="quiz-curso" data-minimo="7" data-curso="${esc(curso.titulo)}">`;
+  for (const q of questoes) {
+    corpo += `<fieldset data-certa="${q.certa}"><legend>${esc(q.num)}. ${esc(q.pergunta)}</legend><div class="quiz-ops">`;
+    for (const op of q.opcoes) {
+      corpo += `<label><input type="radio" name="q${q.num}" value="${op.letra}"> ${esc(op.letra)}) ${esc(op.texto)}</label>`;
+    }
+    corpo += `</div></fieldset>`;
+  }
+  corpo += `<button class="btn btn-primary" type="submit">Enviar prova</button><div class="quiz-result" id="quiz-resultado" hidden></div></form></div></section>
+  <section class="s" id="pagamento-em-breve"><div class="wrap"><div class="note-box"><b>Pagamento ainda não está ligado.</b><p>Hotmart ou Kiwify entram depois. Nenhum provedor de pagamento foi integrado.</p></div></div></section>`;
+
+  await writeFile(join(root, curso.arquivo), chrome(curso, corpo));
+  console.log("gerado", curso.arquivo, "aulas", aulas.length, "quiz", questoes.length);
+}

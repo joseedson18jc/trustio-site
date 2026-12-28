@@ -1,0 +1,19 @@
+{
+  "text": {
+    "Validar certificado | Trustio Academy": "Validate certificate | Trustio Academy",
+    "Valide um código de certificado de curso livre da Trustio Academy. A base atual é de exemplo. O certificado não é reconhecido pelo MEC.": "Validate a Trustio Academy free-course certificate code. The current dataset is an example. The certificate is not recognized by the MEC.",
+    "Validar certificado": "Validate certificate",
+    "Digite o código impresso no certificado ou abra o link do QR. Estes registros são certificados de curso livre. Não são reconhecidos pelo MEC.": "Type the code printed on the certificate or open the QR link. These records are free-course certificates. They are not recognized by the MEC.",
+    "Código do certificado": "Certificate code",
+    "Validar": "Validate",
+    "Base local de exemplo.": "Local example dataset.",
+    "Códigos para testar a tela:": "Codes to try the screen:",
+    "TR-EXEMPLO-IA-PRIVADA-001 · válido, exemplo": "TR-EXEMPLO-IA-PRIVADA-001 · valid, example",
+    "TR-EXEMPLO-ESCRITORIOS-001 · válido, exemplo": "TR-EXEMPLO-ESCRITORIOS-001 · valid, example",
+    "TR-EXEMPLO-REVOGADO-000 · revogado, exemplo": "TR-EXEMPLO-REVOGADO-000 · revoked, example",
+    "Endereço de QR de exemplo: /academy/certificado/TR-EXEMPLO-IA-PRIVADA-001": "Example QR address: /academy/certificado/TR-EXEMPLO-IA-PRIVADA-001",
+    "Certificado de curso livre. Não reconhecido pelo MEC. Não é diploma e não substitui registro em conselho profissional.": "Free-course certificate. Not recognized by the MEC. It is not a diploma and does not replace registration with a professional council.",
+    "Início do site": "Site home",
+    "TR-EXEMPLO-IA-PRIVADA-001": "TR-EXEMPLO-IA-PRIVADA-001"
+  }
+}

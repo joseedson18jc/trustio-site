@@ -10,6 +10,39 @@ import { KIMI_LIMITE_DIARIO, KIMI_PRECO_USD, MODELO_PUBLICO_KIMI, ROTULO_KIMI, R
 export const MODELO_PUBLICO_PADRAO = "trustio";
 export const MODELO_PUBLICO_GLM = "trustio-glm";
 export const MODELO_PUBLICO_IMAGEM = "trustio-imagem";
+export const PADRAO_BASE_URL = "https://routerhub.si/v1";
+export const PADRAO_MODELO_TECNICO = "deepseek-v4.1-flash-1214-uncensored";
+
+export type RotaParceiro = { base: string; chave: string; modelo: string; venice: boolean };
+
+export type AmbientePadrao = {
+  PADRAO_LLM_API_KEY?: string | null;
+  PADRAO_LLM_BASE_URL?: string | null;
+  PADRAO_LLM_MODEL?: string | null;
+  TESTE_LLM_API_KEY?: string | null;
+  TESTE_LLM_BASE_URL?: string | null;
+  TESTE_LLM_MODEL?: string | null;
+};
+
+// Provedor do modelo principal do chat (Trustio+18 Super Flash).
+// Com PADRAO_LLM_API_KEY (e PADRAO_LLM_MODEL diferente de "off"), usa o endpoint dedicado
+// (padrão RouterHub + deepseek-v4.1-flash-1214-uncensored), preservando TESTE_LLM_* para
+// geração de imagens, transcrição de áudio e o pacote GLM. Sem PADRAO_LLM_API_KEY, usa TESTE_LLM_*.
+export function rotaDoPadrao(env: AmbientePadrao): RotaParceiro | null {
+  const limpo = (v: string | null | undefined) => String(v ?? "").trim();
+  const chavePropria = limpo(env.PADRAO_LLM_API_KEY);
+  const modeloProprio = limpo(env.PADRAO_LLM_MODEL);
+  if (chavePropria && modeloProprio.toLowerCase() !== "off") {
+    const base = (limpo(env.PADRAO_LLM_BASE_URL) || PADRAO_BASE_URL).replace(/\/$/, "");
+    const modelo = modeloProprio || PADRAO_MODELO_TECNICO;
+    return { base, chave: chavePropria, modelo, venice: /venice\.ai/i.test(base) };
+  }
+  const chaveParceiro = limpo(env.TESTE_LLM_API_KEY);
+  if (!chaveParceiro) return null;
+  const base = (limpo(env.TESTE_LLM_BASE_URL) || "https://api.venice.ai/api/v1").replace(/\/$/, "");
+  const modelo = limpo(env.TESTE_LLM_MODEL) || "deepseek-v4-1-flash-1017-uncensored";
+  return { base, chave: chaveParceiro, modelo, venice: /venice\.ai/i.test(base) };
+}
 
 export type OpcaoDeModelo = {
   id: string; rotulo: string; descricao?: string; descricao_en?: string; icone?: string; padrao?: boolean; assinante?: boolean;

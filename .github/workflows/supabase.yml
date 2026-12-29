@@ -12,7 +12,9 @@
 #   LLM_SERVIDOR           "llama.cpp" para a contagem exata de tokens               opcional
 #   LLM_CONTEXTO           contexto do modelo (llama-server -c), ex.: 8192           opcional (% da sessão)
 #   LLM_MAX_TOKENS         teto de tokens por resposta, ex.: 8192                    opcional (% da resposta)
-#   TESTE_LLM_API_KEY      chave da Venice: com ela, o teste grátis (4 perguntas, só texto) é atendido pela Venice
+#   PADRAO_LLM_API_KEY     chave dedicada do modelo principal do chat (ex.: RouterHub) sem substituir TESTE_LLM_API_KEY
+#   PADRAO_LLM_BASE_URL, PADRAO_LLM_MODEL  opcionais (padrões: https://routerhub.si/v1, deepseek-v4.1-flash-1214-uncensored)
+#   TESTE_LLM_API_KEY      chave da Venice: imagens, STT de áudio, pacote GLM e reserva do modelo principal
 #   TESTE_LLM_BASE_URL, TESTE_LLM_MODEL, TESTE_MAX_TOKENS  opcionais (padrões: api.venice.ai, deepseek-v4-1-flash-1017-uncensored, 800)
 #   PAGOS_NA_VENICE        "0" devolve os pagantes ao modelo da Trustio (padrão: pagantes também na Venice, sem limite)
 #   VENICE_STT_MODEL, VENICE_BUSCA  opcionais (padrões: openai/whisper-large-v3, auto)
@@ -68,6 +70,8 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           TRUSTIO_LLM_API_KEY: ${{ secrets.TRUSTIO_LLM_API_KEY }}
+          PADRAO_LLM_API_KEY: ${{ secrets.PADRAO_LLM_API_KEY }}
+          TESTE_LLM_API_KEY: ${{ secrets.TESTE_LLM_API_KEY }}
         run: |
           missing=""
           [ -n "$SUPABASE_ACCESS_TOKEN" ] || missing="$missing SUPABASE_ACCESS_TOKEN"
@@ -97,7 +101,7 @@ jobs:
           echo "SUPABASE_ACCESS_TOKEN=$token" >> "$GITHUB_ENV"
 
           [ -n "$SMTP_PASS" ] || echo "::warning::SMTP_PASS ausente: e-mails seguem pelo remetente padrão do Supabase (limite de poucos por hora)."
-          [ -n "$LLM_API_KEY" ] || [ -n "$TRUSTIO_LLM_API_KEY" ] || echo "::warning::Chave de modelo ausente: o chat responde 'modelo não ativado' até ela existir."
+          [ -n "$LLM_API_KEY" ] || [ -n "$TRUSTIO_LLM_API_KEY" ] || [ -n "$PADRAO_LLM_API_KEY" ] || [ -n "$TESTE_LLM_API_KEY" ] || echo "::warning::Chave de modelo ausente: o chat responde 'modelo não ativado' até ela existir."
 
       - name: Vincular projeto
         env:
@@ -285,6 +289,9 @@ jobs:
           LLM_SERVIDOR: ${{ secrets.LLM_SERVIDOR }}
           LLM_CONTEXTO: ${{ secrets.LLM_CONTEXTO }}
           LLM_MAX_TOKENS: ${{ secrets.LLM_MAX_TOKENS }}
+          PADRAO_LLM_API_KEY: ${{ secrets.PADRAO_LLM_API_KEY }}
+          PADRAO_LLM_BASE_URL: ${{ secrets.PADRAO_LLM_BASE_URL }}
+          PADRAO_LLM_MODEL: ${{ secrets.PADRAO_LLM_MODEL }}
           TESTE_LLM_API_KEY: ${{ secrets.TESTE_LLM_API_KEY }}
           TESTE_LLM_BASE_URL: ${{ secrets.TESTE_LLM_BASE_URL }}
           TESTE_LLM_MODEL: ${{ secrets.TESTE_LLM_MODEL }}
@@ -296,9 +303,9 @@ jobs:
           IMAGEM_MODELO: ${{ secrets.IMAGEM_MODELO }}
           IMAGEM_LIMITE_DIARIO: ${{ secrets.IMAGEM_LIMITE_DIARIO }}
         run: |
-          [ -n "$LLM_API_KEY" ] || [ -n "$TRUSTIO_LLM_API_KEY" ] || [ -n "$TESTE_LLM_API_KEY" ] || { echo "Nenhuma chave de modelo definida; pulando."; exit 0; }
+          [ -n "$LLM_API_KEY" ] || [ -n "$TRUSTIO_LLM_API_KEY" ] || [ -n "$PADRAO_LLM_API_KEY" ] || [ -n "$TESTE_LLM_API_KEY" ] || { echo "Nenhuma chave de modelo definida; pulando."; exit 0; }
           f=$(mktemp); chmod 600 "$f"; trap 'rm -f "$f"' EXIT
-          for v in LLM_API_KEY LLM_BASE_URL LLM_MODEL TRUSTIO_LLM_API_KEY TRUSTIO_LLM_BASE_URL TRUSTIO_LLM_MODEL LLM_SERVIDOR LLM_CONTEXTO LLM_MAX_TOKENS TESTE_LLM_API_KEY TESTE_LLM_BASE_URL TESTE_LLM_MODEL TESTE_MAX_TOKENS PAGOS_NA_VENICE VENICE_STT_MODEL VENICE_BUSCA GLM_MODELO IMAGEM_MODELO IMAGEM_LIMITE_DIARIO; do
+          for v in LLM_API_KEY LLM_BASE_URL LLM_MODEL TRUSTIO_LLM_API_KEY TRUSTIO_LLM_BASE_URL TRUSTIO_LLM_MODEL LLM_SERVIDOR LLM_CONTEXTO LLM_MAX_TOKENS PADRAO_LLM_API_KEY PADRAO_LLM_BASE_URL PADRAO_LLM_MODEL TESTE_LLM_API_KEY TESTE_LLM_BASE_URL TESTE_LLM_MODEL TESTE_MAX_TOKENS PAGOS_NA_VENICE VENICE_STT_MODEL VENICE_BUSCA GLM_MODELO IMAGEM_MODELO IMAGEM_LIMITE_DIARIO; do
             val="${!v}"; [ -n "$val" ] || continue
             val="${val//\\/\\\\}"; val="${val//\"/\\\"}"
             printf '%s="%s"\n' "$v" "$val" >> "$f"

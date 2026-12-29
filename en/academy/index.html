@@ -34,14 +34,15 @@
   <script src="/assets/theme.js?v=7b1e9843"></script>
   <script defer src="/assets/atribuicao.js?v=eb741257"></script>
   <link rel="stylesheet" href="/assets/redesign-v4.css?v=c8ef89b1">
-  <link rel="stylesheet" href="/assets/academy.css?v=f72c771e">
+  <link rel="stylesheet" href="/assets/academy.css?v=29c8c11b">
   <script defer src="/assets/redesign-v4.js?v=a5ae18ae"></script>
-  <script defer src="/assets/academy.js?v=5d5deab4"></script>
+  <script defer src="/assets/academy.js?v=6dea9647"></script>
   <!--i18n:alt--><link rel="alternate" hreflang="pt-BR" href="https://trustio.com.br/academy/">
   <link rel="alternate" hreflang="en" href="https://trustio.com.br/en/academy/">
   <link rel="alternate" hreflang="x-default" href="https://trustio.com.br/academy/"><!--/i18n:alt-->
 </head>
 <body>
+<a class="academy-skip" href="#conteudo">Skip to content</a>
 <svg width="0" height="0" aria-hidden="true" class="r4-s01">
   <defs>
     <linearGradient id="lid" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="88" y2="40"><stop offset="0" stop-color="#5EA7FF"/><stop offset="1" stop-color="#2563EB"/></linearGradient>
@@ -67,17 +68,37 @@
 <main id="conteudo">
   <section class="academy-hero" id="inicio">
     <div class="wrap">
+      <div class="academy-hero-grid">
+      <div>
       <p class="academy-kicker">Trustio Academy</p>
       <h1>Learn AI with the people building private AI in Brazil.</h1>
       <p class="lead">Courses in audio episodes, slides, a PDF summary and a final quiz. The certificate is for a free course. It is not recognized by the MEC.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#cursos">See the pilot courses</a>
+        <a class="btn btn-ghost" href="#como-funciona">How it works</a>
+      </div>
       <nav class="subnav-academy" aria-label="Academy sections">
         <a href="#inicio">Home</a>
+        <a href="#como-funciona">How it works</a>
         <a href="#cursos">Courses</a>
-        <a href="#ebooks">E-books</a>
-        <a href="#assinatura">Academy</a>
-        <a href="#empresas">Business</a>
+        <a href="ebooks.html">E-books</a>
+        <a href="assinatura.html">Academy</a>
+        <a href="empresas.html">Business</a>
         <a href="certificado.html">Validate certificate</a>
       </nav>
+      </div>
+      <aside class="hero-panel" aria-hidden="true">
+        <svg viewBox="0 0 420 280" role="img">
+          <rect width="420" height="280" rx="24" fill="#0b1424"/>
+          <circle cx="318" cy="78" r="54" fill="none" stroke="#5ea7ff" stroke-width="2"/>
+          <circle cx="318" cy="78" r="28" fill="#2563eb"/>
+          <path d="M48 188c36-48 78-48 114 0s78 48 114 0 78-48 96 0" fill="none" stroke="#5ea7ff" stroke-width="3"/>
+          <rect x="48" y="48" width="150" height="14" rx="7" fill="#5ea7ff"/>
+          <rect x="48" y="76" width="112" height="10" rx="5" fill="#2a3b5c"/>
+          <rect x="48" y="98" width="132" height="10" rx="5" fill="#2a3b5c"/>
+        </svg>
+      </aside>
+      </div>
       <div class="academy-grid">
         <article class="academy-flag">
           <span class="tag">Featured course · pilot</span>
@@ -108,7 +129,24 @@
     </div>
   </section>
 
-  <section class="s" id="cursos">
+  <section class="s" id="como-funciona">
+    <div class="wrap">
+      <div class="shead">
+        <span class="kicker">How it works</span>
+        <h2>Five steps, from audio to certificate.</h2>
+        <p class="lead">The path is the same in both pilot courses. Each lesson's audio will still be recorded from the script.</p>
+      </div>
+      <div class="how-grid">
+        <article class="how-card"><span class="tag">1</span><h3>Audio</h3><p>A 15 to 25 minute episode, in podcast format, to listen to and follow.</p></article>
+        <article class="how-card"><span class="tag">2</span><h3>Slides</h3><p>Short visual support, in Trustio's identity, to review the point of the lesson.</p></article>
+        <article class="how-card"><span class="tag">3</span><h3>PDF</h3><p>A one-page summary per module, to keep and consult later.</p></article>
+        <article class="how-card"><span class="tag">4</span><h3>Quiz</h3><p>Ten questions at the end of the course. The planned passing score is 7 correct answers.</p></article>
+        <article class="how-card"><span class="tag">5</span><h3>Certificate</h3><p>Free course, not recognized by the MEC. Real issuance is not connected yet.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="s alt" id="cursos">
     <div class="wrap">
       <div class="shead">
         <span class="kicker">Courses</span>
@@ -117,26 +155,30 @@
       </div>
       <div class="course-grid">
         <a class="course-card" href="ia-privada.html">
-          <span class="tag">Pilot</span>
+          <span class="cover" aria-hidden="true"><svg viewBox="0 0 480 148"><rect width="480" height="148" fill="#0c1830"/><circle cx="390" cy="74" r="46" fill="none" stroke="#5ea7ff" stroke-width="2"/><path d="M36 96c40-36 78-36 116 0s78 36 116 0" fill="none" stroke="#2563eb" stroke-width="4"/><rect x="36" y="36" width="120" height="12" rx="6" fill="#5ea7ff"/></svg></span>
+          <span class="card-body"><span class="tag">Pilot</span>
           <h3>Private AI in practice</h3>
           <p>For people who use AI at work and do not want a conversation, spreadsheet or contract to become exposed data.</p>
-          <span class="link">See the course →</span>
+          <span class="link">See the course →</span></span>
         </a>
         <a class="course-card" href="escritorios.html">
-          <span class="tag">Pilot</span>
+          <span class="cover" aria-hidden="true"><svg viewBox="0 0 480 148"><rect width="480" height="148" fill="#101826"/><rect x="40" y="34" width="150" height="80" rx="12" fill="none" stroke="#5ea7ff" stroke-width="2"/><rect x="210" y="48" width="150" height="80" rx="12" fill="none" stroke="#2563eb" stroke-width="2"/><path d="M190 74h20" stroke="#5ea7ff" stroke-width="3"/></svg></span>
+          <span class="card-body"><span class="tag">Pilot</span>
           <h3>AI for firms and liberal professionals</h3>
           <p>Prompts, document workflows, client confidentiality and LGPD care for law, accounting and similar professions.</p>
-          <span class="link">See the course →</span>
+          <span class="link">See the course →</span></span>
         </a>
         <article class="soon-card">
-          <span class="ex-tag">coming soon</span>
+          <span class="cover" aria-hidden="true"><svg viewBox="0 0 480 148"><rect width="480" height="148" fill="#0d121b"/><rect x="48" y="58" width="180" height="12" rx="6" fill="#2a3b5c"/></svg></span>
+          <span class="card-body"><span class="ex-tag">coming soon</span>
           <h3>AI for customer service</h3>
-          <p>Course not produced yet. This card only marks the place in the storefront.</p>
+          <p>Course not produced yet. This card only marks the place in the storefront.</p></span>
         </article>
         <article class="soon-card">
-          <span class="ex-tag">coming soon</span>
+          <span class="cover" aria-hidden="true"><svg viewBox="0 0 480 148"><rect width="480" height="148" fill="#0d121b"/><circle cx="86" cy="74" r="22" fill="none" stroke="#2a3b5c" stroke-width="3"/></svg></span>
+          <span class="card-body"><span class="ex-tag">coming soon</span>
           <h3>AI for managers</h3>
-          <p>Course not produced yet. This card only marks the place in the storefront.</p>
+          <p>Course not produced yet. This card only marks the place in the storefront.</p></span>
         </article>
       </div>
     </div>
@@ -238,8 +280,41 @@
         <h2>Check a code. <span class="dim">Free course, not recognized by the MEC.</span></h2>
         <p class="lead">Type the code or open the QR address, in the form /academy/certificado/code. The current dataset is an example.</p>
       </div>
+      <div class="cert-preview">
+        <span class="ex-tag">example preview</span>
+        <h3>Free-course certificate</h3>
+        <p>Sample Student · Private AI in practice · code TR-EXEMPLO-IA-PRIVADA-001</p>
+        <p>This drawing shows the format. It is not a certificate issued to a real person.</p>
+      </div>
       <p><a class="btn btn-ghost" href="certificado.html">Open the validator</a></p>
-      <p class="note-box">Trustio Academy certificates are free-course certificates. They are not a diploma, they are not recognized by the MEC, and they do not replace professional registration.</p>
+      <p class="note-box">Trustio Academy certificates are free-course certificates. They are not a diploma, they are not recognized by the MEC, and they do not replace professional registration. <a class="link" href="aviso.html">Read the notice</a>.</p>
+    </div>
+  </section>
+
+  <section class="s alt" id="instrutor">
+    <div class="wrap instructor">
+      <img src="/assets/founder-photo.jpg" alt="José Edson da Costa, founder of Trustio" width="336" height="440">
+      <div>
+        <span class="kicker">Who is behind it</span>
+        <h2>José Edson da Costa</h2>
+        <p class="lead">Founder of Trustio. The founder page records work in artificial intelligence, data and security, and the proposal to bring private AI to Brazilian companies. The course audio will still be recorded.</p>
+        <p><a class="btn btn-ghost" href="../fundador.html">See the founder page</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" id="perguntas">
+    <div class="wrap">
+      <div class="shead">
+        <span class="kicker">Questions</span>
+        <h2>What can already be answered.</h2>
+      </div>
+      <div class="faq">
+        <details open><summary>Does the certificate count as a diploma?</summary><p>No. It is a free-course certificate. It is not recognized by the MEC and does not replace professional registration.</p></details>
+        <details><summary>Can it be bought yet?</summary><p>Not yet. The buttons lead to a notice. Hotmart or Kiwify will come later. The prices on this page are examples.</p></details>
+        <details><summary>Has the audio been recorded yet?</summary><p>Not yet. Each lesson has a script to be read aloud. The lesson page reserves the player area.</p></details>
+        <details><summary>Is the free e-book sent yet?</summary><p>Not yet. The form is only the interface. Delivery depends on a backend that has not been connected.</p></details>
+      </div>
     </div>
   </section>
 

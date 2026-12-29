@@ -18,16 +18,21 @@
   <title>Validate certificate | Trustio Academy</title>
   <meta name="description" content="Validate a Trustio Academy free-course certificate code. The current dataset is an example. The certificate is not recognized by the MEC.">
   <link rel="canonical" href="https://trustio.com.br/en/academy/certificado.html">
+  <meta property="og:title" content="Validate certificate | Trustio Academy">
+  <meta property="og:description" content="Validate a free-course certificate code. The current dataset is an example. Not recognized by the MEC.">
+  <meta property="og:url" content="https://trustio.com.br/en/academy/certificado.html">
+  <meta property="og:image" content="https://trustio.com.br/assets/social-card.png">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/redesign-v4.css?v=c8ef89b1">
-  <link rel="stylesheet" href="/assets/academy.css?v=f72c771e">
+  <link rel="stylesheet" href="/assets/academy.css?v=29c8c11b">
   <script src="/assets/theme.js?v=7b1e9843"></script>
-  <script defer src="/assets/academy.js?v=5d5deab4"></script>
+  <script defer src="/assets/academy.js?v=6dea9647"></script>
   <!--i18n:alt--><link rel="alternate" hreflang="pt-BR" href="https://trustio.com.br/academy/certificado.html">
   <link rel="alternate" hreflang="en" href="https://trustio.com.br/en/academy/certificado.html">
   <link rel="alternate" hreflang="x-default" href="https://trustio.com.br/academy/certificado.html"><!--/i18n:alt-->
 </head>
 <body>
+<a class="academy-skip" href="#conteudo">Skip to content</a>
 <svg width="0" height="0" aria-hidden="true"><defs>
   <linearGradient id="lid" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="88" y2="40"><stop offset="0" stop-color="#5EA7FF"/><stop offset="1" stop-color="#2563EB"/></linearGradient>
   <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="8" y1="42" x2="88" y2="88"><stop offset="0" stop-color="#2E6BF0"/><stop offset="1" stop-color="#0F2C6B"/></linearGradient>
@@ -52,7 +57,13 @@
         </label>
         <button class="btn btn-primary" type="submit">Validate</button>
       </form>
-      <div class="note-box" id="cert-resultado" hidden></div>
+      <div class="cert-preview">
+        <span class="ex-tag">example preview</span>
+        <h2>Free-course certificate</h2>
+        <p>Sample Student · Private AI in practice · TR-EXEMPLO-IA-PRIVADA-001</p>
+        <p>Example format. It is not a certificate issued to a real person.</p>
+      </div>
+      <div class="note-box" id="cert-resultado" role="status" aria-live="polite" hidden></div>
       <div class="note-box">
         <p><b>Local example dataset.</b> Codes to try the screen:</p>
         <p>TR-EXEMPLO-IA-PRIVADA-001 · valid, example</p>

@@ -35,6 +35,13 @@ export const PAGINAS = [
   "ia-sem-censura.html", "afiliados.html",
   "juridico/index.html", "app/index.html", "console/index.html",
   "academy/index.html", "academy/ia-privada.html", "academy/escritorios.html", "academy/certificado.html",
+  "academy/ebooks.html", "academy/assinatura.html", "academy/empresas.html", "academy/aviso.html",
+  "academy/ia-privada/m1-a1.html", "academy/ia-privada/m1-a2.html", "academy/ia-privada/m2-a1.html", "academy/ia-privada/m2-a2.html",
+  "academy/ia-privada/m3-a1.html", "academy/ia-privada/m3-a2.html", "academy/ia-privada/m4-a1.html", "academy/ia-privada/m4-a2.html",
+  "academy/ia-privada/m5-a1.html", "academy/ia-privada/m5-a2.html",
+  "academy/escritorios/m1-a1.html", "academy/escritorios/m1-a2.html", "academy/escritorios/m2-a1.html", "academy/escritorios/m2-a2.html",
+  "academy/escritorios/m3-a1.html", "academy/escritorios/m3-a2.html", "academy/escritorios/m4-a1.html", "academy/escritorios/m4-a2.html",
+  "academy/escritorios/m5-a1.html", "academy/escritorios/m5-a2.html",
 ];
 const ESPELHADAS = new Set(PAGINAS);
 

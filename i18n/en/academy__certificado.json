@@ -14,6 +14,9 @@
     "Endereço de QR de exemplo: /academy/certificado/TR-EXEMPLO-IA-PRIVADA-001": "Example QR address: /academy/certificado/TR-EXEMPLO-IA-PRIVADA-001",
     "Certificado de curso livre. Não reconhecido pelo MEC. Não é diploma e não substitui registro em conselho profissional.": "Free-course certificate. Not recognized by the MEC. It is not a diploma and does not replace registration with a professional council.",
     "Início do site": "Site home",
-    "TR-EXEMPLO-IA-PRIVADA-001": "TR-EXEMPLO-IA-PRIVADA-001"
+    "TR-EXEMPLO-IA-PRIVADA-001": "TR-EXEMPLO-IA-PRIVADA-001",
+    "Valide um código de certificado de curso livre. A base atual é de exemplo. Não reconhecido pelo MEC.": "Validate a free-course certificate code. The current dataset is an example. Not recognized by the MEC.",
+    "Aluno Exemplo · IA privada na prática · TR-EXEMPLO-IA-PRIVADA-001": "Sample Student · Private AI in practice · TR-EXEMPLO-IA-PRIVADA-001",
+    "Formato de exemplo. Não é um certificado emitido para uma pessoa real.": "Example format. It is not a certificate issued to a real person."
   }
 }

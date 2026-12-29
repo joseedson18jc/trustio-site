@@ -122,6 +122,12 @@ function chrome(curso, corpo) {
   <title>${esc(curso.titulo)} | Trustio Academy</title>
   <meta name="description" content="Curso piloto da Trustio Academy: ${esc(curso.titulo)}. Áudio, slides, resumo em PDF e prova final. Certificado de curso livre, não reconhecido pelo MEC.">
   <link rel="canonical" href="${curso.canonical}">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="${esc(curso.titulo)} | Trustio Academy">
+  <meta property="og:description" content="Curso piloto da Trustio Academy: ${esc(curso.titulo)}. Certificado de curso livre, não reconhecido pelo MEC.">
+  <meta property="og:url" content="${curso.canonical}">
+  <meta property="og:image" content="https://trustio.com.br/assets/social-card.png">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/redesign-v4.css?v=98c82288">
   <link rel="stylesheet" href="../assets/academy.css">
@@ -129,6 +135,7 @@ function chrome(curso, corpo) {
   <script defer src="../assets/academy.js"></script>
 </head>
 <body>
+<a class="academy-skip" href="#conteudo">Ir para o conteúdo</a>
 <svg width="0" height="0" aria-hidden="true"><defs>
   <linearGradient id="lid" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="88" y2="40"><stop offset="0" stop-color="#5EA7FF"/><stop offset="1" stop-color="#2563EB"/></linearGradient>
   <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="8" y1="42" x2="88" y2="88"><stop offset="0" stop-color="#2E6BF0"/><stop offset="1" stop-color="#0F2C6B"/></linearGradient>
@@ -171,7 +178,15 @@ for (const curso of cursos) {
     <p class="note-box">A aprovação na prova final emite um certificado de curso livre. Esse certificado não é reconhecido pelo MEC.</p>
     <p><a class="btn btn-primary" href="#pagamento-em-breve" data-pagamento>Quero fazer o curso</a></p>
     <p class="pay-placeholder">Pagamento ainda não está ligado. Hotmart ou Kiwify entram depois.</p>
-  </div></section>`;
+  </div></section>
+  <section class="s" id="ementa"><div class="wrap"><div class="shead"><span class="kicker">Ementa</span><h2>Aulas deste curso</h2><p class="lead">Cada aula tem página própria, com espaço para o áudio, o roteiro e os slides.</p></div><div class="syllabus">`;
+  for (const aula of aulas) {
+    const md = await readFile(join(dir, aula), "utf8");
+    const titulo = (md.match(/^# (.+)$/m) || [, aula])[1];
+    const id = aula.replace(/\.md$/, "").split("-").slice(0, 2).join("-");
+    corpo += `<a href="${curso.slug}/${id}.html"><span>${esc(titulo)}</span><span>Abrir aula</span></a>`;
+  }
+  corpo += `</div></div></section>`;
 
   for (const resumo of resumos) {
     const n = resumo[1];
@@ -182,8 +197,9 @@ for (const curso of cursos) {
       const titulo = (md.match(/^# (.+)$/m) || [, aula])[1];
       const roteiro = secao(md, "Roteiro") || md;
       const slides = secao(md, "Slides") || secao(md, "Roteiro de slides") || "";
+      const aulaId = aula.replace(/\.md$/, "").split("-").slice(0, 2).join("-");
       corpo += `<article class="lesson" id="${aula.replace(/\.md$/, "")}">
-        <h3>${esc(titulo)}</h3>
+        <h3><a class="link" href="${curso.slug}/${aulaId}.html">${esc(titulo)}</a></h3>
         <details><summary>Roteiro de áudio para leitura em voz alta</summary><pre class="script">${esc(roteiro)}</pre></details>
         <details><summary>Slides da aula</summary><div class="slides">${mdBasico(slides)}</div></details>
         <p class="small"><a class="link" href="../content/academy/${curso.dir}/${aula}">Abrir o arquivo-fonte</a></p>
@@ -204,8 +220,92 @@ for (const curso of cursos) {
     corpo += `</div></fieldset>`;
   }
   corpo += `<button class="btn btn-primary" type="submit">Enviar prova</button><div class="quiz-result" id="quiz-resultado" hidden></div></form></div></section>
+  <section class="s" id="perguntas-curso"><div class="wrap"><div class="shead"><span class="kicker">Perguntas do curso</span><h2>Antes de começar.</h2></div><div class="faq">
+    <details open><summary>Preciso saber programar?</summary><p>Não. Os pré-requisitos estão na apresentação do curso.</p></details>
+    <details><summary>O áudio já está no ar?</summary><p>Ainda não. A página da aula mostra o espaço do player e o roteiro para gravação.</p></details>
+    <details><summary>Como sai o certificado?</summary><p>A prova pede 7 acertos em 10. O certificado é de curso livre e não é reconhecido pelo MEC. A emissão real ainda não está ligada.</p></details>
+  </div></div></section>
   <section class="s" id="pagamento-em-breve"><div class="wrap"><div class="note-box"><b>Pagamento ainda não está ligado.</b><p>Hotmart ou Kiwify entram depois. Nenhum provedor de pagamento foi integrado.</p></div></div></section>`;
 
   await writeFile(join(root, curso.arquivo), chrome(curso, corpo));
+
+  const { mkdir } = await import("node:fs/promises");
+  await mkdir(join(root, "academy", curso.slug), { recursive: true });
+  for (let i = 0; i < aulas.length; i++) {
+    const aula = aulas[i];
+    const md = await readFile(join(dir, aula), "utf8");
+    const titulo = (md.match(/^# (.+)$/m) || [, aula])[1];
+    const roteiro = secao(md, "Roteiro") || md;
+    const slides = secao(md, "Slides") || secao(md, "Roteiro de slides") || "";
+    const id = aula.replace(/\.md$/, "").split("-").slice(0, 2).join("-");
+    const anterior = i > 0 ? aulas[i - 1].replace(/\.md$/, "").split("-").slice(0, 2).join("-") + ".html" : "";
+    const proxima = i < aulas.length - 1 ? aulas[i + 1].replace(/\.md$/, "").split("-").slice(0, 2).join("-") + ".html" : "";
+    const pagina = `<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05070b">
+  <meta name="robots" content="index, follow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://www.googletagmanager.com 'sha256-cuq+zNOANLtFx3An9v9Rl0faxLUJ80JD5dN4IA4ABc4='; style-src 'self'; img-src 'self' data: https://www.google-analytics.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com https://www.google-analytics.com https://*.google-analytics.com; object-src 'none'; base-uri 'self'; form-action 'self'; media-src 'self'">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-NHZVLJ40PZ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-NHZVLJ40PZ');
+  </script>
+  <title>${esc(titulo)} | Trustio Academy</title>
+  <meta name="description" content="Aula do curso ${esc(curso.titulo)}. O áudio ainda será publicado. O roteiro fica disponível para leitura e gravação.">
+  <link rel="canonical" href="https://trustio.com.br/academy/${curso.slug}/${id}.html">
+  <meta property="og:title" content="${esc(titulo)} | Trustio Academy">
+  <meta property="og:description" content="Aula do curso ${esc(curso.titulo)}. Áudio ainda não publicado.">
+  <meta property="og:url" content="https://trustio.com.br/academy/${curso.slug}/${id}.html">
+  <meta property="og:image" content="https://trustio.com.br/assets/social-card.png">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/redesign-v4.css">
+  <link rel="stylesheet" href="../../assets/academy.css">
+  <script src="../../assets/theme.js"></script>
+  <script defer src="../../assets/academy.js"></script>
+</head>
+<body>
+<a class="academy-skip" href="#conteudo">Ir para o conteúdo</a>
+<svg width="0" height="0" aria-hidden="true"><defs>
+  <linearGradient id="lid" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="88" y2="40"><stop offset="0" stop-color="#5EA7FF"/><stop offset="1" stop-color="#2563EB"/></linearGradient>
+  <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="8" y1="42" x2="88" y2="88"><stop offset="0" stop-color="#2E6BF0"/><stop offset="1" stop-color="#0F2C6B"/></linearGradient>
+</defs></svg>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../index.html" aria-label="Trustio, página inicial"><svg viewBox="0 0 96 96" aria-hidden="true"><path fill="url(#lid)" d="M8 30v-2Q8 8 28 8h40q20 0 20 20v2Z"/><path fill="url(#body)" d="M8 42h34v19q0 7 6 7t6-7V42h34v26q0 20-20 20H28Q8 88 8 68Z"/></svg><b>Trust<i>io</i></b></a>
+  <nav class="links" aria-label="Principal"><a href="../">Educação</a><a href="../${curso.slug === "ia-privada" ? "ia-privada.html" : "escritorios.html"}">${esc(curso.titulo)}</a><a href="../certificado.html">Validar certificado</a></nav>
+  <a class="signin" href="../../entrar.html">Entrar</a>
+  <details class="mnav"><summary aria-label="Abrir menu"><span></span><span></span><span></span></summary>
+    <nav class="mnav-panel" aria-label="Menu do celular"><a href="../">Educação</a><a href="../${curso.slug === "ia-privada" ? "ia-privada.html" : "escritorios.html"}">${esc(curso.titulo)}</a><a href="../certificado.html">Validar certificado</a></nav>
+  </details>
+</div></header>
+<main id="conteudo">
+  <section class="academy-hero"><div class="wrap">
+    <p class="academy-kicker">${esc(curso.titulo)}</p>
+    <h1>${esc(titulo)}</h1>
+    <div class="player">
+      <div class="player-top"><b>Player da aula</b><span class="ex-tag">áudio ainda não publicado</span></div>
+      <div class="player-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <p class="player-empty" id="audio-estado">O arquivo de áudio entra aqui quando a aula for gravada. Até lá, use o roteiro abaixo.</p>
+    </div>
+    <div data-manter-pt>
+      <details open><summary>Roteiro de áudio para leitura em voz alta</summary><pre class="script">${esc(roteiro)}</pre></details>
+      <details><summary>Slides da aula</summary><div class="slides">${mdBasico(slides)}</div></details>
+    </div>
+    <p class="hero-actions">
+      ${anterior ? `<a class="btn btn-ghost" href="${anterior}">Aula anterior</a>` : `<a class="btn btn-ghost" href="../${curso.slug === "ia-privada" ? "ia-privada.html" : "escritorios.html"}">Voltar ao curso</a>`}
+      ${proxima ? `<a class="btn btn-primary" href="${proxima}">Próxima aula</a>` : `<a class="btn btn-primary" href="../${curso.slug === "ia-privada" ? "ia-privada.html" : "escritorios.html"}#prova">Ir para a prova</a>`}
+    </p>
+  </div></section>
+</main>
+<footer><div class="wrap"><p class="legal-line">Certificado de curso livre. Não reconhecido pelo MEC.</p></div></footer>
+</body>
+</html>`;
+    await writeFile(join(root, "academy", curso.slug, id + ".html"), pagina);
+  }
   console.log("gerado", curso.arquivo, "aulas", aulas.length, "quiz", questoes.length);
 }

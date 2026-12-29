@@ -101,6 +101,78 @@ function parseQuiz(md) {
   }).filter((q) => q.pergunta && q.opcoes.length === 4 && q.certa);
 }
 
+const GARANTIA = `<div class="cert-garantia"><span class="cert-badge">Certificado garantido</span><p>Conclua as aulas e seja aprovado no quiz final: seu certificado é garantido.</p><p class="cert-mec">Certificado de curso livre. Não reconhecido pelo MEC.</p></div>`;
+
+const MODULOS = {
+  "ia-privada": {
+    1: { capa: "capa-privada-m1", alt: "Ilustração de um cadeado, sobre o cuidado para não vazar dados ao usar IA", titulo: "Usar IA sem vazar dados" },
+    2: { capa: "capa-privada-m2", alt: "Ilustração de um ciclo, sobre o caminho do dado na LGPD", titulo: "LGPD na prática" },
+    3: { capa: "capa-privada-m3", alt: "Ilustração de dois ambientes ligados, IA pública e IA privada", titulo: "IA pública, IA privada e hospedagem no Brasil" },
+    4: { capa: "capa-privada-m4", alt: "Ilustração de um chip, sobre rodar um modelo no próprio computador", titulo: "Rodar modelos locais" },
+    5: { capa: "capa-privada-m5", alt: "Ilustração de degraus, sobre o caminho de adoção de IA na empresa", titulo: "Adoção segura de IA privada na empresa" },
+  },
+  escritorios: {
+    1: { capa: "capa-escritorio-m1", alt: "Ilustração de um visto, sobre o que a IA faz bem e o que ela inventa", titulo: "O que a IA faz bem e o que ela inventa" },
+    2: { capa: "capa-escritorio-m2", alt: "Ilustração de um cartão de prompt para o trabalho do escritório", titulo: "Prompts para o trabalho do escritório" },
+    3: { capa: "capa-escritorio-m3", alt: "Ilustração de dois documentos, sobre o fluxo com revisão humana", titulo: "Fluxo de documentos" },
+    4: { capa: "capa-escritorio-m4", alt: "Ilustração de um escudo, sobre o sigilo do cliente", titulo: "Sigilo do cliente" },
+    5: { capa: "capa-escritorio-m5", alt: "Ilustração de um ciclo, sobre a rotina de LGPD no escritório", titulo: "LGPD no dia a dia do profissional liberal" },
+  },
+};
+
+function svgFluxo(titulo, passos) {
+  return `<figure class="diagrama"><ol class="fluxo">${passos.map((passo) => `<li>${passo}</li>`).join("")}</ol><figcaption>${titulo}</figcaption></figure>`;
+}
+
+function diagramaDoModulo(slug, n) {
+  if (slug === "ia-privada" && n === "1") return svgFluxo("Do texto colado ao risco de exposição", ["Você cola", "A ferramenta recebe", "Fica o histórico", "Você revisa"]);
+  if (slug === "ia-privada" && n === "2") return svgFluxo("Ciclo do dado pessoal", ["Coleta", "Uso", "Guarda", "Descarte"]);
+  if (slug === "ia-privada" && n === "3") {
+    return `<figure class="diagrama"><div class="fluxo-duplo"><p class="fluxo-origem">Seu texto</p><p><b>IA pública</b><span>Termos padrão</span></p><p><b>IA privada</b><span>Controle combinado</span></p></div><figcaption>IA pública e IA privada: o caminho do dado muda com o contrato e o controle.</figcaption></figure>`;
+  }
+  if (slug === "ia-privada" && n === "4") return svgFluxo("Modelo local, do arquivo à resposta", ["Arquivo do modelo", "Seu computador", "Pergunta", "Resposta local"]);
+  if (slug === "ia-privada" && n === "5") return svgFluxo("Roteiro de adoção", ["Inventário", "Política", "Ferramenta", "Treino", "Revisão"]);
+  if (slug === "escritorios" && n === "1") return svgFluxo("Uso com conferência", ["Pedido", "Rascunho da IA", "Conferência", "Uso"]);
+  if (slug === "escritorios" && n === "2") return svgFluxo("Anatomia de um prompt", ["Objetivo", "Contexto", "Limite", "Formato"]);
+  if (slug === "escritorios" && n === "3") return svgFluxo("Fluxo do documento com IA", ["Entrada", "Triagem", "Minuta", "Revisão", "Entrega"]);
+  if (slug === "escritorios" && n === "4") return svgFluxo("Antes de colar", ["Classificar", "Reduzir", "Ferramenta aprovada", "Não colar"]);
+  return svgFluxo("Rotina de LGPD no escritório", ["Que dado é", "Para que serve", "Quem acessa", "Quando apagar"]);
+}
+
+function apoioDoModulo(slug, n) {
+  const meta = MODULOS[slug][n];
+  const prefix = "../assets/academy/";
+  let extra = "";
+  if (slug === "ia-privada" && n === "3") {
+    extra = `<table class="compare"><thead><tr><th>Ponto</th><th>IA pública</th><th>IA privada</th></tr></thead><tbody>
+      <tr><td>Entrada</td><td>Conta aberta, termos padrão</td><td>Controle combinado com a organização</td></tr>
+      <tr><td>O que conferir</td><td>Termos, histórico e retenção</td><td>Contrato, acesso e onde o dado fica</td></tr>
+    </tbody></table>`;
+  }
+  if ((slug === "ia-privada" && n === "2") || (slug === "escritorios" && n === "5")) {
+    extra = `<table class="compare"><thead><tr><th>Pergunta</th><th>Por que importa</th></tr></thead><tbody>
+      <tr><td>Que dado é este?</td><td>Dado pessoal pede finalidade e cuidado.</td></tr>
+      <tr><td>Precisa estar no prompt?</td><td>Se não precisa, reduza ou não cole.</td></tr>
+    </tbody></table>`;
+  }
+  return `<img class="modulo-capa" src="${prefix}${meta.capa}.webp" alt="${meta.alt}" width="960" height="420" loading="lazy">
+    ${diagramaDoModulo(slug, n)}
+    ${extra}
+    <aside class="callout"><b>Para levar deste módulo</b><p>${meta.titulo}: leia o diagrama, faça a lista de checagem da aula e só então avance.</p></aside>
+    <ul class="checklist"><li>Ouvir ou ler as duas aulas do módulo.</li><li>Revisar o diagrama antes do resumo.</li><li>Guardar o que não pode entrar no prompt.</li></ul>
+    <aside class="takeaway"><b>Ideia central</b><p>A ferramenta ajuda. A conferência continua com você.</p></aside>`;
+}
+
+function apoioDaAula(slug, n) {
+  const meta = MODULOS[slug][n];
+  return `<div class="aula-visual">
+    <img class="modulo-capa" src="../../assets/academy/${meta.capa}.webp" alt="${meta.alt}" width="960" height="420" loading="lazy">
+    ${diagramaDoModulo(slug, n)}
+    <aside class="callout"><b>Antes de seguir</b><p>Leia o roteiro e confira o ponto da aula no diagrama do módulo.</p></aside>
+    <aside class="takeaway"><b>Ideia central</b><p>${meta.titulo}. A revisão humana continua obrigatória.</p></aside>
+  </div>`;
+}
+
 function chrome(curso, corpo) {
   return `<!doctype html>
 <html lang="pt-BR">
@@ -175,6 +247,7 @@ for (const curso of cursos) {
     <p class="academy-kicker">Trustio Academy · curso piloto</p>
     <h1>${esc(curso.titulo)}</h1>
     <div class="curso-intro">${mdBasico(cursoMd.replace(/^# .+\n/, "").replace(/ \(`m1-resumo\.md` a `m5-resumo\.md`\)/, ""))}</div>
+    ${GARANTIA}
     <p class="note-box">A aprovação na prova final emite um certificado de curso livre. Esse certificado não é reconhecido pelo MEC.</p>
     <p><a class="btn btn-primary" href="#pagamento-em-breve" data-pagamento>Quero fazer o curso</a></p>
     <p class="pay-placeholder">Pagamento ainda não está ligado. Hotmart ou Kiwify entram depois.</p>
@@ -191,7 +264,7 @@ for (const curso of cursos) {
   for (const resumo of resumos) {
     const n = resumo[1];
     const texto = await readFile(join(dir, resumo), "utf8");
-    corpo += `<section class="s"><div class="wrap"><div class="shead"><span class="kicker">Módulo ${n}</span><h2>Resumo em PDF</h2></div><div class="resumo">${mdBasico(texto)}</div>`;
+    corpo += `<section class="s"><div class="wrap"><div class="shead"><span class="kicker">Módulo ${n}</span><h2>${esc(MODULOS[curso.slug][n].titulo)}</h2><p class="lead">Resumo em PDF</p></div>${apoioDoModulo(curso.slug, n)}<div class="resumo">${mdBasico(texto)}</div>`;
     for (const aula of aulas.filter((f) => f.startsWith("m" + n + "-"))) {
       const md = await readFile(join(dir, aula), "utf8");
       const titulo = (md.match(/^# (.+)$/m) || [, aula])[1];
@@ -211,6 +284,7 @@ for (const curso of cursos) {
   const questoes = parseQuiz(quizMd);
   if (questoes.length !== 10) throw new Error(curso.dir + " quiz com " + questoes.length + " questões");
   corpo += `<section class="s alt" id="prova"><div class="wrap"><div class="shead"><span class="kicker">Prova final</span><h2>Dez questões. <span class="dim">Sete acertos emitem o certificado de curso livre.</span></h2><p class="lead">O certificado não é reconhecido pelo MEC.</p></div>
+  ${GARANTIA}
   <form class="quiz" id="quiz-curso" data-minimo="7" data-curso="${esc(curso.titulo)}">`;
   for (const q of questoes) {
     corpo += `<fieldset data-certa="${q.certa}"><legend>${esc(q.num)}. ${esc(q.pergunta)}</legend><div class="quiz-ops">`;
@@ -223,6 +297,7 @@ for (const curso of cursos) {
   <section class="s" id="perguntas-curso"><div class="wrap"><div class="shead"><span class="kicker">Perguntas do curso</span><h2>Antes de começar.</h2></div><div class="faq">
     <details open><summary>Preciso saber programar?</summary><p>Não. Os pré-requisitos estão na apresentação do curso.</p></details>
     <details><summary>O áudio já está no ar?</summary><p>Ainda não. A página da aula mostra o espaço do player e o roteiro para gravação.</p></details>
+    <details><summary>O certificado é garantido?</summary><p>Conclua as aulas e seja aprovado no quiz final: seu certificado é garantido.</p><p class="cert-mec">Certificado de curso livre. Não reconhecido pelo MEC.</p></details>
     <details><summary>Como sai o certificado?</summary><p>A prova pede 7 acertos em 10. O certificado é de curso livre e não é reconhecido pelo MEC. A emissão real ainda não está ligada.</p></details>
   </div></div></section>
   <section class="s" id="pagamento-em-breve"><div class="wrap"><div class="note-box"><b>Pagamento ainda não está ligado.</b><p>Hotmart ou Kiwify entram depois. Nenhum provedor de pagamento foi integrado.</p></div></div></section>`;
@@ -287,6 +362,8 @@ for (const curso of cursos) {
   <section class="academy-hero"><div class="wrap">
     <p class="academy-kicker">${esc(curso.titulo)}</p>
     <h1>${esc(titulo)}</h1>
+    ${apoioDaAula(curso.slug, id[1])}
+    ${GARANTIA}
     <div class="player">
       <div class="player-top"><b>Player da aula</b><span class="ex-tag">áudio ainda não publicado</span></div>
       <div class="player-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -302,7 +379,7 @@ for (const curso of cursos) {
     </p>
   </div></section>
 </main>
-<footer><div class="wrap"><p class="legal-line">Certificado de curso livre. Não reconhecido pelo MEC.</p></div></footer>
+<footer><div class="wrap"><p class="legal-line">Certificado garantido após as aulas e a aprovação no quiz. Certificado de curso livre. Não reconhecido pelo MEC.</p></div></footer>
 </body>
 </html>`;
     await writeFile(join(root, "academy", curso.slug, id + ".html"), pagina);

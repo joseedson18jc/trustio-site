@@ -24,7 +24,7 @@
   <meta property="og:image" content="https://trustio.com.br/assets/social-card.png">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/redesign-v4.css?v=c8ef89b1">
-  <link rel="stylesheet" href="/assets/academy.css?v=29c8c11b">
+  <link rel="stylesheet" href="/assets/academy.css?v=9bc113ef">
   <script src="/assets/theme.js?v=7b1e9843"></script>
   <script defer src="/assets/academy.js?v=6dea9647"></script>
   <!--i18n:alt--><link rel="alternate" hreflang="pt-BR" href="https://trustio.com.br/academy/certificado.html">
@@ -50,7 +50,12 @@
     <div class="wrap">
       <p class="academy-kicker">Trustio Academy</p>
       <h1>Validate certificate</h1>
-      <p class="lead">Type the code printed on the certificate or open the QR link. These records are free-course certificates. They are not recognized by the MEC.</p>
+      <p class="lead">Enter the code printed on the certificate or open the QR link.</p>
+      <div class="cert-garantia">
+        <span class="cert-badge">Certificate guaranteed</span>
+        <p>Complete the lessons and pass the final quiz: your certificate is guaranteed.</p>
+        <p class="cert-mec">Free-course certificate. Not recognized by the MEC.</p>
+      </div>
       <form class="academy-form cert-card" id="form-certificado">
         <label for="codigo">Certificate code
           <input id="codigo" name="codigo" type="text" autocomplete="off" placeholder="TR-EXEMPLO-IA-PRIVADA-001" required>
@@ -58,8 +63,11 @@
         <button class="btn btn-primary" type="submit">Validate</button>
       </form>
       <div class="cert-preview">
+        <span class="cert-badge">Certificate guaranteed</span>
         <span class="ex-tag">example preview</span>
         <h2>Free-course certificate</h2>
+        <p>Complete the lessons and pass the final quiz: your certificate is guaranteed.</p>
+        <p class="cert-mec">Free-course certificate. Not recognized by the MEC.</p>
         <p>Sample Student · Private AI in practice · TR-EXEMPLO-IA-PRIVADA-001</p>
         <p>Example format. It is not a certificate issued to a real person.</p>
       </div>

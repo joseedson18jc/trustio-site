@@ -24,7 +24,7 @@
   <meta property="og:image" content="https://trustio.com.br/assets/social-card.png">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/redesign-v4.css?v=c8ef89b1">
-  <link rel="stylesheet" href="../assets/academy.css?v=29c8c11b">
+  <link rel="stylesheet" href="../assets/academy.css?v=9bc113ef">
   <script src="../assets/theme.js?v=7b1e9843"></script>
   <script defer src="../assets/academy.js?v=6dea9647"></script>
   <!--i18n:alt--><link rel="alternate" hreflang="pt-BR" href="https://trustio.com.br/academy/certificado.html">
@@ -50,7 +50,12 @@
     <div class="wrap">
       <p class="academy-kicker">Trustio Academy</p>
       <h1>Validar certificado</h1>
-      <p class="lead">Digite o código impresso no certificado ou abra o link do QR. Estes registros são certificados de curso livre. Não são reconhecidos pelo MEC.</p>
+      <p class="lead">Digite o código impresso no certificado ou abra o link do QR.</p>
+      <div class="cert-garantia">
+        <span class="cert-badge">Certificado garantido</span>
+        <p>Conclua as aulas e seja aprovado no quiz final: seu certificado é garantido.</p>
+        <p class="cert-mec">Certificado de curso livre. Não reconhecido pelo MEC.</p>
+      </div>
       <form class="academy-form cert-card" id="form-certificado">
         <label for="codigo">Código do certificado
           <input id="codigo" name="codigo" type="text" autocomplete="off" placeholder="TR-EXEMPLO-IA-PRIVADA-001" required>
@@ -58,8 +63,11 @@
         <button class="btn btn-primary" type="submit">Validar</button>
       </form>
       <div class="cert-preview">
+        <span class="cert-badge">Certificado garantido</span>
         <span class="ex-tag">prévia de exemplo</span>
         <h2>Certificado de curso livre</h2>
+        <p>Conclua as aulas e seja aprovado no quiz final: seu certificado é garantido.</p>
+        <p class="cert-mec">Certificado de curso livre. Não reconhecido pelo MEC.</p>
         <p>Aluno Exemplo · IA privada na prática · TR-EXEMPLO-IA-PRIVADA-001</p>
         <p>Formato de exemplo. Não é um certificado emitido para uma pessoa real.</p>
       </div>

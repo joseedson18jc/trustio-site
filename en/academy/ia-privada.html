@@ -1,0 +1,1558 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05070b">
+  <meta name="color-scheme" content="dark light">
+  <meta name="robots" content="index, follow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://www.googletagmanager.com 'sha256-cuq+zNOANLtFx3An9v9Rl0faxLUJ80JD5dN4IA4ABc4='; style-src 'self'; img-src 'self' data: https://www.google-analytics.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com https://www.google-analytics.com https://*.google-analytics.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-NHZVLJ40PZ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-NHZVLJ40PZ');
+  </script>
+  <title>Private AI in practice | Trustio Academy</title>
+  <meta name="description" content="Trustio Academy pilot course: Private AI in practice. Audio, slides, PDF summary and final quiz. Free-course certificate, not recognized by the MEC.">
+  <link rel="canonical" href="https://trustio.com.br/en/academy/ia-privada.html">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/redesign-v4.css?v=c8ef89b1">
+  <link rel="stylesheet" href="/assets/academy.css?v=f72c771e">
+  <script src="/assets/theme.js?v=7b1e9843"></script>
+  <script defer src="/assets/academy.js?v=5d5deab4"></script>
+  <!--i18n:alt--><link rel="alternate" hreflang="pt-BR" href="https://trustio.com.br/academy/ia-privada.html">
+  <link rel="alternate" hreflang="en" href="https://trustio.com.br/en/academy/ia-privada.html">
+  <link rel="alternate" hreflang="x-default" href="https://trustio.com.br/academy/ia-privada.html"><!--/i18n:alt-->
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true"><defs>
+  <linearGradient id="lid" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="88" y2="40"><stop offset="0" stop-color="#5EA7FF"/><stop offset="1" stop-color="#2563EB"/></linearGradient>
+  <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="8" y1="42" x2="88" y2="88"><stop offset="0" stop-color="#2E6BF0"/><stop offset="1" stop-color="#0F2C6B"/></linearGradient>
+</defs></svg>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html" aria-label="Trustio, home page"><svg viewBox="0 0 96 96" aria-hidden="true"><path fill="url(#lid)" d="M8 30v-2Q8 8 28 8h40q20 0 20 20v2Z"/><path fill="url(#body)" d="M8 42h34v19q0 7 6 7t6-7V42h34v26q0 20-20 20H28Q8 88 8 68Z"/></svg><b>Trust<i>io</i></b></a>
+  <nav class="links" aria-label="Main"><a href="../ia-sem-censura.html">Uncensored AI</a><a href="../planos.html">Plans</a><a href="./" aria-current="page">Education</a><a href="certificado.html">Validate certificate</a></nav>
+  <!--i18n:lang--><a class="lang-switch" href="/academy/ia-privada.html" hreflang="pt-BR" aria-label="EN, current language: English. Switch to Portuguese" title="Switch to Portuguese (Português)"><svg viewBox="0 0 20 14" aria-hidden="true" focusable="false"><rect width="20" height="14" fill="#b22234"/><path d="M0 1.62h20M0 3.77h20M0 5.92h20M0 8.08h20M0 10.23h20M0 12.38h20" stroke="#fff" stroke-width="1.08"/><rect width="8.6" height="7.54" fill="#3c3b6e"/></svg><span>EN</span><svg class="lang-switch-troca" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 5.5h9.5M10 3l2.5 2.5L10 8M13 10.5H3.5M6 8l-2.5 2.5L6 13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a><!--/i18n:lang-->
+  <a class="signin" href="../entrar.html">Sign in</a>
+  <details class="mnav"><summary aria-label="Open menu"><span></span><span></span><span></span></summary>
+    <nav class="mnav-panel" aria-label="Mobile menu"><a href="../ia-sem-censura.html">Uncensored AI</a><a href="../planos.html">Plans</a><a href="./" aria-current="page">Education</a><a href="ia-privada.html">Private AI in practice</a><a href="escritorios.html">AI for professional offices</a><a href="certificado.html">Validate certificate</a><a href="../entrar.html">Sign in</a></nav>
+  </details>
+</div></header>
+<main id="conteudo" data-manter-pt>
+<section class="academy-hero"><div class="wrap">
+    <p class="academy-kicker">Trustio Academy · curso piloto</p>
+    <h1>IA privada na prática</h1>
+    <div class="curso-intro"><p><b>Subtítulo:</b> Como pessoas e empresas usam inteligência artificial sem vazar dados, com atenção à LGPD, à diferença entre IA pública e privada, a modelos locais e à adoção segura no trabalho.</p>
+<h2>Público-alvo</h2>
+<p>Pessoas e equipes que já usam ou pretendem usar ferramentas de IA no dia a dia e querem reduzir o risco de expor dados pessoais, dados de clientes, documentos internos ou informações confidenciais.</p>
+<p>O curso também serve a gestores, profissionais de operações, atendimento, jurídico, financeiro, saúde administrativa e pequenas e médias empresas que precisam de um caminho prático para adotar IA com mais cuidado, sem exigir formação técnica prévia em ciência de dados.</p>
+<h2>Resultados de aprendizagem</h2>
+<p>Ao concluir o curso, você será capaz de:</p>
+<p>1. Explicar, em linguagem simples, como o uso cotidiano de IA pode expor dados e quais tipos de informação pedem mais cuidado.</p>
+<p>2. Relacionar o uso de IA aos conceitos e princípios da LGPD (Lei 13.709/2018) que mais aparecem na prática, sem tratar o curso como parecer jurídico.</p>
+<p>3. Distinguir, de forma operacional, IA pública de uso geral, IA privada ou com controles reforçados, e IA hospedada no Brasil, lendo termos de serviço em vez de confiar em slogans.</p>
+<p>4. Descrever o que significa rodar um modelo local, citar exemplos de ferramentas existentes e reconhecer limites de hardware, manutenção e qualidade de resposta.</p>
+<p>5. Montar hábitos pessoais e regras mínimas de equipe para classificar o que pode ou não entrar em um prompt.</p>
+<p>6. Esboçar um caminho de adoção segura de IA privada em uma empresa: inventário, política, escolha de ferramenta, treinamento e revisão.</p>
+<p>7. Identificar quando parar, pedir orientação interna ou consultar um profissional, em vez de improvisar com dados sensíveis.</p>
+<h2>Pré-requisitos</h2>
+<ul>
+<li>Saber usar um navegador, um editor de texto e e-mail.</li>
+<li>Já ter experimentado, mesmo que pouco, alguma ferramenta de conversa com IA, ou estar disposto a observar o próprio fluxo de trabalho.</li>
+<li>Não é necessário programar, instalar servidor nem conhecer detalhes técnicos de modelos de linguagem.</li>
+<li>Para o módulo de modelos locais, um computador pessoal ajuda na compreensão, mas a instalação não é obrigatória para acompanhar o áudio.</li>
+</ul>
+<h2>Duração estimada</h2>
+<p>Cerca de 4 a 5 horas de áudio no total (10 aulas de 15 a 25 minutos), mais tempo para ler os resumos em PDF, revisar os slides e fazer o quiz final.</p>
+<p>Sugestão de ritmo: uma aula por dia útil, ou duas aulas por semana, com o resumo do módulo ao fechar cada bloco.</p>
+<h2>Formato de entrega</h2>
+<ul>
+<li><b>Áudio em estilo podcast:</b> cada aula tem um roteiro completo para leitura em voz alta, com duração estimada entre 15 e 25 minutos.</li>
+<li><b>Slides:</b> de 8 a 12 slides por aula, com texto curto. Identidade visual Trustio: fundo escuro, destaque em azul, pouco texto. Referência de ritmo visual: estilo NotebookLM, depois personalizado com a marca Trustio.</li>
+<li><b>Resumo em PDF por módulo:</b> um texto de cerca de uma página para o responsável transformar em PDF.</li>
+<li><b>Quiz final:</b> 10 questões de múltipla escolha, quatro alternativas cada. A aprovação exige <b>7 acertos em 10</b>.</li>
+<li><b>Certificado:</b> a aprovação no quiz emite um <b>certificado de curso livre</b>. Esse certificado <b>não é reconhecido pelo MEC</b> e não equivale a diploma, graduação ou certificação oficial de conformidade com a LGPD.</li>
+</ul>
+<h2>Estrutura</h2>
+<table><thead><tr><th>Módulo</th><th>Tema</th><th>Aulas</th></tr></thead><tbody>
+<tr><td>1</td><td>Usar IA sem vazar dados</td><td>2</td></tr>
+<tr><td>2</td><td>LGPD na prática</td><td>2</td></tr>
+<tr><td>3</td><td>IA pública, IA privada e hospedagem no Brasil</td><td>2</td></tr>
+<tr><td>4</td><td>Rodar modelos locais</td><td>2</td></tr>
+<tr><td>5</td><td>Adoção segura de IA privada na empresa</td><td>2</td></tr>
+</tbody></table>
+<h2>Aviso importante</h2>
+<p>Este curso é educativo. Ele não substitui orientação jurídica, de segurança da informação ou de proteção de dados. Regras de fornecedores mudam: leia os termos do serviço; as regras variam por produto e por plano. Quando um artigo da LGPD não estiver citado com segurança neste material, o texto marca [VERIFICAR].</p></div>
+    <p class="note-box">A aprovação na prova final emite um certificado de curso livre. Esse certificado não é reconhecido pelo MEC.</p>
+    <p><a class="btn btn-primary" href="#pagamento-em-breve" data-pagamento>Quero fazer o curso</a></p>
+    <p class="pay-placeholder">Pagamento ainda não está ligado. Hotmart ou Kiwify entram depois.</p>
+  </div></section><section class="s"><div class="wrap"><div class="shead"><span class="kicker">Módulo 1</span><h2>Resumo em PDF</h2></div><div class="resumo"><h2>Módulo 1 — Usar IA sem vazar dados</h2>
+<p><b>Resumo para PDF (cerca de uma página)</b></p>
+<p>Usar IA no trabalho ou em casa pode parecer só “fazer uma pergunta”. Na prática, cada prompt, anexo, captura de tela ou histórico de conversa pode carregar dados pessoais, dados de clientes, números internos ou trechos de documentos que não deveriam sair do seu controle. Vazamento, neste curso, não é só invasão. Também é o envio voluntário de informação demais para um ambiente cuja regra de guarda, acesso e reuso você ainda não leu.</p>
+<p>O primeiro cuidado é classificar o que você está prestes a colar. Nome, CPF, telefone, e-mail, endereço, dados de saúde, informações financeiras identificáveis, contratos, senhas, chaves de acesso e planilhas com pessoas reais pedem pausa. Se a tarefa puder ser feita com dados fictícios, agregados ou anonimizados, prefira esse caminho. Anonimização, na LGPD (Lei 13.709/2018, art. 5º), é a utilização de meios técnicos razoáveis e disponíveis no momento do tratamento para que um dado perca a possibilidade de associação, direta ou indireta, a um indivíduo. Tirar só o nome muitas vezes não basta, porque o restante do texto ainda identifica alguém.</p>
+<p>O segundo cuidado é ler o contexto da ferramenta. Conta pessoal e conta corporativa não são a mesma coisa. Histórico ligado, compartilhamento de conversa, plugins, conectores e envio de arquivos mudam o risco. Não assuma o que o fornecedor faz com o seu texto. Leia os termos do serviço; as regras variam por produto e por plano.</p>
+<p>Hábitos úteis incluem: escrever o objetivo do prompt antes de colar o material; remover identificadores; evitar senhas e tokens; não misturar conversa pessoal com base de clientes; revisar o que a IA devolveu antes de reenviar o texto a outro sistema; e apagar ou arquivar conversas conforme a regra da sua organização, quando essa regra existir. Em equipe, combine uma lista curta do que é proibido colar e do que só pode ir para ferramenta aprovada.</p>
+<p>Exemplo de sala de aula: pedir à IA para “melhorar este e-mail” usando um modelo com nomes inventados é diferente de colar a caixa de entrada real de um cliente. O primeiro exercício treina redação. O segundo pode expor dados pessoais e conteúdo confidencial.</p>
+<p>Ao fim deste módulo, a pergunta prática é simples: este dado precisa estar neste prompt, nesta ferramenta e neste momento? Se a resposta for não, reduza, substitua ou pare. A próxima etapa do curso coloca esses hábitos ao lado da LGPD, para que o cuidado deixe de ser só intuição e passe a ter vocabulário jurídico básico.</p></div><article class="lesson" id="m1-a1-o-que-vaza-quando-voce-usa-ia">
+        <h3>Aula 1 — O que vaza quando você usa IA</h3>
+        <details><summary>Roteiro de áudio para leitura em voz alta</summary><pre class="script">Olá. Seja bem-vindo à primeira aula do curso IA privada na prática. Eu vou falar com você como se estivéssemos numa conversa calma, sem pressa, porque o tema pede atenção e não alarde. Nesta aula, a pergunta é simples e, ao mesmo tempo, fácil de subestimar: o que vaza quando você usa inteligência artificial?
+
+Muita gente imagina vazamento só como cena de filme: alguém invade um sistema, copia um banco de dados e some. Isso existe, e segurança da informação trata disso com seriedade. Só que, no uso cotidiano de IA, o caminho mais comum de exposição é outro. É você, ou alguém da sua equipe, colando no campo de conversa um texto que carrega mais informação do que a tarefa precisava. Às vezes é um e-mail inteiro. Às vezes é uma planilha. Às vezes é um print de tela com nome, telefone e valor. Às vezes é um áudio transcrito. O dado sai do lugar em que estava sob uma regra conhecida e entra num ambiente cuja regra você ainda não leu com calma.
+
+Vamos combinar o vocabulário desta aula. Quando eu disser vazamento, eu não estou acusando ninguém de má-fé. Estou descrevendo qualquer situação em que um dado deixa o controle esperado. Pode ser envio indevido, guarda em histórico que você esqueceu, compartilhamento de link, cópia para outro aplicativo, ou uso posterior que você não previu. A intenção pode ter sido boa: ganhar tempo, melhorar um texto, resumir uma reunião. A intenção boa não apaga o fato de o dado ter circulado.
+
+Pense no seu próprio fluxo, sem se julgar. Você abre uma ferramenta de IA. Escreve um pedido. Talvez anexe um arquivo. A ferramenta devolve uma resposta. Você copia a resposta para um e-mail, um documento ou um sistema interno. Em cada um desses passos há uma porta. O prompt é uma porta. O anexo é uma porta. O histórico da conversa é uma porta. O botão de compartilhar é uma porta. O conector com agenda, drive ou caixa de e-mail é uma porta. Se você só olha para a qualidade da resposta, você deixa de ver as portas.
+
+Agora vamos falar do que costuma vazar, em categorias, mas eu vou explicar cada uma em prosa, porque no áudio uma lista solta não gruda. A primeira categoria é o dado pessoal. Nome completo, CPF, RG, telefone, e-mail, endereço, placa de veículo, identificador de cliente, foto de documento. Mesmo quando o texto parece “só um atendimento”, se dá para chegar a uma pessoa, há dado pessoal. A segunda categoria é o dado que a lei trata com cuidado extra, o dado pessoal sensível, como informação de saúde, vida sexual, convicção religiosa, opinião política, origem racial ou étnica, dado genético ou biométrico, quando ligado a uma pessoa. A terceira categoria é o dado confidencial da organização: preço ainda não publicado, estratégia, contrato, código interno, lista de fornecedores, incidente em andamento. A quarta categoria é o segredo operacional: senha, código de autenticação, chave de API, token, link privado de recuperação de conta. Essa última categoria não deveria entrar em prompt nenhum, em ferramenta nenhuma, nem “só para testar”.
+
+Você pode estar pensando: mas eu só pedi para a IA melhorar a redação. Sim, e melhorar redação é um uso legítimo. O ponto não é parar de usar IA. O ponto é separar a tarefa do material bruto. Se você quer melhorar um e-mail, muitas vezes basta um modelo com nomes inventados e valores fictícios. Se você quer resumir uma reunião, talvez baste o resumo sem a lista de participantes e sem os trechos em que alguém falou de saúde ou de salário. A qualidade do pedido não depende de expor a pessoa real.
+
+Vou usar um exemplo de sala de aula, claramente hipotético, para não inventar um caso real. Imagine uma pessoa do atendimento que recebeu a seguinte mensagem fictícia: “Oi, meu nome é Ana Exemplo, CPF 000.000.000-00, fiz um pedido e o produto chegou com defeito. Segue o print.” Se essa pessoa cola a mensagem inteira numa ferramenta qualquer e pede “escreva uma resposta educada”, o prompt passou a carregar nome, documento, detalhe do pedido e, no print, talvez endereço ou telefone. A resposta educada poderia ter sido pedida assim: “Escreva uma resposta educada para um cliente que recebeu produto com defeito e pede troca. Não invente prazo. Peça o número do pedido por um canal oficial.” O exercício de redação continua. A exposição diminui.
+
+Outro exemplo de sala de aula: um gestor quer um resumo de feedbacks da equipe. Ele tem anotações com nomes e comentários sobre desempenho. Se ele cola tudo e pede “me diga quem está desmotivado”, a ferramenta recebe juízos sobre pessoas identificáveis. Um caminho mais cuidadoso é trabalhar com temas, sem nomes, e deixar a conversa sobre pessoas para o processo interno adequado, com acesso restrito. A IA pode ajudar a organizar temas. Ela não precisa receber o dossiê completo para isso.
+
+Há também o vazamento que acontece depois da resposta. A IA devolve um texto. Você cola esse texto num grupo amplo. Ou exporta a conversa. Ou deixa a aba aberta num computador compartilhado. Ou usa a mesma conta pessoal no trabalho e em casa, misturando conversas. O dado não vazou só no envio. Ele continuou circulando porque o ciclo não foi fechado. Por isso esta aula insiste em olhar o fluxo inteiro, e não só o momento do prompt.
+
+Vamos falar de anexos, porque eles enganam. Um PDF “limpo” na aparência pode ter metadados, comentários, histórico de revisão ou páginas que você não rolou. Uma planilha pode ter abas ocultas. Um print pode mostrar a barra do sistema, o nome de outro cliente numa notificação, ou um QR code. Antes de anexar, abra o arquivo como se outra pessoa fosse auditá-lo. Se você não faria isso com um anexo de e-mail para um destinatário externo, não faça com a IA só porque a interface parece íntima.
+
+A interface íntima é parte do problema de percepção. A conversa com IA parece um caderno particular. Você escreve, ela responde, e a sensação é de diálogo fechado. Só que, dependendo do produto e do plano, pode haver guarda de histórico, revisão humana prevista nos termos, uso para melhorar o serviço, ou simplesmente armazenamento em infraestrutura que você não escolheu. Eu não vou dizer aqui o que cada fornecedor faz. Isso seria irresponsável, porque as regras mudam e diferem. O que eu posso dizer, e vou repetir ao longo do curso, é isto: leia os termos do serviço; as regras variam por produto e por plano. Enquanto você não leu, trate o ambiente como externo.
+
+Conta pessoal e conta da empresa também não são equivalentes. Na conta pessoal, você é quem aceitou os termos, muitas vezes sem negociar nada. Na conta corporativa, pode haver contrato, administrador, política de retenção e registro de uso. Pode. Não é automático. Por isso, se a sua empresa ainda não definiu ferramenta aprovada, o cuidado mínimo é não colocar dado de cliente ou dado interno sensível em conta pessoal “porque é mais rápido”. Velocidade sem regra vira hábito, e hábito vira exposição repetida.
+
+Há um tipo de vazamento menos óbvio: o cruzamento. Você não colou o CPF, mas colou o cargo raro, a cidade pequena, a data do evento e o detalhe do contrato. Sozinho, cada pedaço parece inofensivo. Juntos, identificam. Em proteção de dados, a pergunta não é só “eu tirei o nome?”. A pergunta é “ainda dá para saber de quem se trata?”. Se a resposta for sim, o cuidado continua.
+
+Também vale falar do que a IA devolve. Às vezes a resposta repete o dado que você enviou, agora formatado. Se você encaminha essa resposta sem revisar, o dado segue viagem com cara de texto novo. Às vezes a resposta inventa um detalhe plausível. Isso não é vazamento do seu dado, mas é outro risco: você pode reenviar uma informação falsa como se fosse fato. Nesta aula o foco é exposição de dados, mas a revisão da resposta faz parte do mesmo hábito de atenção.
+
+E o histórico? Muita gente trata o histórico como memória útil, e ele pode ser. Só que memória útil para você também é memória disponível para quem acessar sua conta, seu computador ou um link compartilhado. Se a conversa teve dado pessoal, o histórico vira um arquivo. Arquivo pede regra: quem vê, por quanto tempo fica, como se apaga. Se você não sabe responder, não coloque no histórico o que você não colocaria numa pasta sem senha.
+
+Vamos praticar uma pergunta de bolso, que você pode repetir antes de enviar qualquer coisa. Primeiro: qual é a tarefa, em uma frase? Segundo: qual é o mínimo de informação para essa tarefa? Terceiro: este ambiente foi aprovado para este tipo de dado? Quarto: se esta conversa fosse lida por outra pessoa amanhã, eu ainda estaria confortável? Se alguma resposta travar, pause. Pausar não é atraso. Pausar é parte do trabalho.
+
+Alguém pode dizer: “mas todo mundo cola tudo”. Mesmo que isso fosse verdade no seu entorno, e eu não tenho número para afirmar isso, o fato de um hábito ser comum não o torna seguro. Em operações, o que protege não é a média do comportamento. É a regra clara e o exemplo de quem lidera. Se você é a pessoa que organiza o time, o seu prompt também educa. Se você cola a base inteira, a equipe aprende que a política, quando existir, é enfeite.
+
+Outro ponto: dados de terceiros. Você pode achar que o dado é “seu” porque está no seu computador. Muitas vezes o dado é de um cliente, de um paciente em fluxo administrativo, de um candidato, de um fornecedor pessoa física, de um colega. Você é só o caminho. Usar IA com dado de terceiro exige ainda mais cuidado, porque a pessoa não estava na conversa e talvez nem saiba que o texto dela foi colado em outro ambiente. Transparência e necessidade, ideias que a gente aprofunda no módulo de LGPD, começam aqui, no gesto simples de não reenviar o que não é seu para um lugar novo sem critério.
+
+Vamos falar de fotos e áudios. Uma foto de crachá, de receita, de exame, de quadro branco com nomes, de tela de sistema. Um áudio de reunião em que alguém cita um cliente. A transcrição automática transforma fala em texto pesquisável. Texto pesquisável é fácil de copiar. Se a reunião tinha conteúdo confidencial, a transcrição também tem. Não trate áudio como se fosse menos dado do que planilha. Às vezes é mais, porque a fala solta o que o documento formal teria omitido.
+
+Há ainda o risco do “só desta vez”. O primeiro envio indevido costuma vir acompanhado de urgência. O prazo apertou, o cliente cobrou, o relatório precisa sair. Urgência é exatamente o momento em que a regra precisa estar pronta, porque ninguém inventa critério bom no susto. Por isso o curso começa por hábitos, e não por ferramenta. Ferramenta ajuda. Hábito segura o intervalo entre a vontade de enviar e o clique.
+
+Se você trabalha sozinho, o “time” é você amanhã. O você de amanhã vai abrir o histórico, vai reaproveitar um prompt, vai mostrar a tela numa chamada. Escreva prompts que o você de amanhã consiga defender. Se você trabalha em empresa, pense no colega que herda a conta, no estagiário que pede um exemplo, no fornecedor que recebe um print. O dado viaja por pessoas, não só por servidores.
+
+Eu quero deixar claro o que esta aula não está dizendo. Ela não está dizendo que toda ferramenta de IA vaza. Ela não está dizendo que você deve abandonar IA. Ela não está dizendo que existe um produto mágico em que nada precisa ser lido. Ela está dizendo que o uso de IA é um tratamento de informação, e que informação de pessoa ou de negócio pede critério. Nos próximos módulos a gente vai dar nome jurídico a parte desse critério, comparar ambientes e falar de modelos locais. Hoje, o ganho é de percepção.
+
+Recapitulando, em conversa, o que você precisa levar desta aula. Vazamento, aqui, é perda de controle esperado sobre um dado, e isso inclui o envio voluntário de informação demais. O fluxo tem várias portas: prompt, anexo, histórico, compartilhamento, conector, computador e reenvio da resposta. Os conteúdos que mais pedem pausa são dados pessoais, dados sensíveis, confidenciais da organização e segredos como senhas e chaves. A tarefa quase sempre pode ser descrita com menos identificação. Termos de serviço precisam ser lidos, porque as regras variam por produto e por plano. Conta pessoal e conta corporativa não se confundem. E a pergunta de bolso — tarefa, mínimo necessário, ambiente aprovado, conforto se outra pessoa ler — cabe em qualquer rotina.
+
+Na próxima aula, a gente sai do diagnóstico e entra nos hábitos. Vou mostrar, passo a passo falado, como redigir prompts com menos exposição, como preparar arquivos, como separar conta e contexto, e como combinar uma regra simples quando você não trabalha sozinho. Por agora, se puder, observe um uso seu de IA ainda hoje e pergunte: o que eu enviei que a tarefa não precisava? Essa observação vale mais do que decorar definição.
+
+Obrigado por ouvir. Eu te espero na aula dois do módulo um.</pre></details>
+        <details><summary>Slides da aula</summary><div class="slides"><p><b>Nota de identidade visual:</b> fundo escuro, destaque em azul, texto curto. Ritmo visual estilo NotebookLM, depois personalizado com a marca Trustio.</p>
+<h3>Slide 1 — O que vaza quando você usa IA</h3>
+<ul>
+<li>Curso: IA privada na prática</li>
+<li>Módulo 1, aula 1</li>
+<li>Foco: exposição de dados no uso cotidiano</li>
+<li>Objetivo: ver o fluxo inteiro, não só a resposta</li>
+</ul>
+<h3>Slide 2 — Vazamento além da invasão</h3>
+<ul>
+<li>Não é só ataque externo</li>
+<li>Também é perda de controle esperado</li>
+<li>Inclui envio voluntário de informação demais</li>
+<li>Intenção boa não apaga a circulação do dado</li>
+</ul>
+<h3>Slide 3 — As portas do fluxo</h3>
+<ul>
+<li>Prompt</li>
+<li>Anexo e print</li>
+<li>Histórico e compartilhamento</li>
+<li>Conectores, computador e reenvio</li>
+</ul>
+<h3>Slide 4 — O que pede pausa</h3>
+<ul>
+<li>Dados pessoais</li>
+<li>Dados pessoais sensíveis</li>
+<li>Informação confidencial da organização</li>
+<li>Senhas, tokens e chaves</li>
+</ul>
+<h3>Slide 5 — A tarefa não exige o dossiê</h3>
+<ul>
+<li>Descreva o objetivo</li>
+<li>Troque nomes reais por fictícios</li>
+<li>Remova identificadores</li>
+<li>Mantenha só o necessário</li>
+</ul>
+<h3>Slide 6 — Exemplo de sala de aula</h3>
+<ul>
+<li>Hipotético: atendimento com produto com defeito</li>
+<li>Evite colar CPF, print e endereço</li>
+<li>Peça a redação com dados genéricos</li>
+<li>Encaminhe o cliente ao canal oficial</li>
+</ul>
+<h3>Slide 7 — Anexos enganam</h3>
+<ul>
+<li>Metadados e abas ocultas</li>
+<li>Comentários e histórico de revisão</li>
+<li>Notificações no print</li>
+<li>Abra o arquivo antes de enviar</li>
+</ul>
+<h3>Slide 8 — Termos e contas</h3>
+<ul>
+<li>Leia os termos do serviço</li>
+<li>Regras variam por produto e por plano</li>
+<li>Conta pessoal ≠ conta corporativa</li>
+<li>Sem leitura, trate o ambiente como externo</li>
+</ul>
+<h3>Slide 9 — Cruzamento de dados</h3>
+<ul>
+<li>Tirar o nome pode não bastar</li>
+<li>Cargo, cidade e data podem identificar</li>
+<li>Pergunte se ainda dá para saber quem é</li>
+<li>Histórico também é arquivo</li>
+</ul>
+<h3>Slide 10 — Pergunta de bolso</h3>
+<ul>
+<li>Qual é a tarefa?</li>
+<li>Qual é o mínimo de informação?</li>
+<li>O ambiente foi aprovado para isso?</li>
+<li>Eu ficaria confortável se outra pessoa lesse?</li>
+</ul>
+<h3>Slide 11 — Recado da aula</h3>
+<ul>
+<li>Usar IA continua possível</li>
+<li>Critério vem antes do clique</li>
+<li>Urgência não substitui regra</li>
+<li>Próxima aula: hábitos práticos</li>
+</ul></div></details>
+        <p class="small"><a class="link" href="/content/academy/ia-privada-na-pratica/m1-a1-o-que-vaza-quando-voce-usa-ia.md">Abrir o arquivo-fonte</a></p>
+      </article><article class="lesson" id="m1-a2-habitos-para-nao-expor-dados">
+        <h3>Aula 2 — Hábitos para não expor dados</h3>
+        <details><summary>Roteiro de áudio para leitura em voz alta</summary><pre class="script">Olá de novo. Esta é a segunda aula do módulo um, e a gente continua no curso IA privada na prática. Na aula anterior, você viu o que pode vazar quando usa IA: não só por invasão, mas pelo próprio fluxo de prompt, anexo, histórico, compartilhamento e reenvio. Hoje o assunto é hábito. Hábito é o que sobra quando a pressa chega. Política bonita que ninguém lembra na hora do clique não protege. Um conjunto pequeno de gestos repetidos, sim, muda o risco do dia a dia.
+
+Eu vou falar com você em segunda pessoa, como nas outras aulas, porque esses gestos são seus antes de serem da empresa. Mesmo que exista um time de segurança ou um jurídico, a primeira barreira ainda é a pessoa que decide o que cola no campo de conversa.
+
+O primeiro hábito é nomear a tarefa antes de abrir o material. Parece óbvio e quase ninguém faz. Em vez de pensar “vou jogar isso na IA”, diga em voz baixa: “eu quero um rascunho de resposta”, ou “eu quero uma lista de perguntas para a reunião”, ou “eu quero transformar este parágrafo em linguagem mais simples”. Quando a tarefa tem nome, fica mais fácil ver o que é excesso. Se a tarefa é simplificar um parágrafo, você não precisa da planilha de clientes. Se a tarefa é gerar perguntas para uma reunião, você não precisa da ata completa com nomes e valores.
+
+O segundo hábito é reduzir antes de enviar. Reduzir não é enfeitar. É tirar identificadores, recortar o trecho necessário e substituir o que for pessoal por marcadores. Em vez de “Maria Souza, CPF tal, mora em tal rua”, use “a cliente”, “o titular”, “a pessoa atendida”. Em vez de valores reais de um contrato específico, use faixas ou números fictícios, se a tarefa for só de estrutura. Guarde o original no sistema interno. Mande para a IA a versão de trabalho.
+
+Aqui entra uma ideia que o módulo de LGPD vai aprofundar: anonimização. Na lei, anonimização é o uso de meios técnicos razoáveis e disponíveis no momento do tratamento para que um dado perca a possibilidade de associação, direta ou indireta, a um indivíduo. No hábito cotidiano, você não precisa virar especialista em técnica de anonimização para começar. Você precisa desconfiar da falsa anonimização. Tirar o nome e deixar o restante intacto muitas vezes ainda identifica. Se o texto fala da única gerente de uma unidade pequena, da data exata e de um evento raro, o nome pode ser dispensável para alguém reconhecer a pessoa. Quando a identificação ainda for possível, trate o texto como dado pessoal, não como texto “limpo”.
+
+O terceiro hábito é nunca enviar segredo. Senha, código de aplicativo autenticador, chave de API, token, resposta de pergunta de segurança, link mágico de login. Não existe prompt legítimo que precise da sua senha. Se uma ferramenta pedir senha de outro sistema para “conectar”, pare e verifique se essa conexão foi aprovada pela sua organização e se o caminho é o oficial. Colar chave em conversa é um dos erros mais caros, porque a chave abre porta, não só descreve um fato.
+
+O quarto hábito é separar contextos. Conta pessoal para assunto pessoal. Conta de trabalho, quando existir e for aprovada, para assunto de trabalho. Não misture a conversa em que você pede receita de bolo com a conversa em que discute um chamado de cliente. Mistura gera reaproveitamento errado de histórico e aumenta a chance de alguém ver o que não deveria numa tela compartilhada. Se a empresa ainda não oferece ferramenta aprovada, isso não autoriza o uso informal com dado de cliente. Autoriza, no máximo, tarefas com material público ou fictício, até haver regra.
+
+O quinto hábito é ler o ambiente, não só a interface. Antes de usar uma ferramenta com qualquer dado que não seja público, procure os termos do serviço, a política de privacidade e, se houver, a página de controles de dados. Procure respostas para perguntas concretas. O histórico fica salvo? Dá para desligar? Há revisão humana? O conteúdo pode ser usado para melhorar o serviço ou treinar modelo? Onde a conta e o histórico ficam? Quem administra a conta? Eu não vou responder isso por cada marca, porque seria chute. Leia os termos do serviço; as regras variam por produto e por plano. Se você não achar a resposta, trate como incerteza, e incerteza pede menos dado, não mais.
+
+O sexto hábito é preparar arquivo como se fosse sair da empresa. Remova metadados quando souber fazer isso. Apague abas que a tarefa não usa. Confira se o print não mostra outro sistema. Prefira colar um trecho a anexar o documento inteiro. Se precisar mesmo do arquivo, pergunte se a ferramenta aprovada aceita aquele tipo de anexo e se o anexo fica retido. Arquivo grande demais costuma ser sinal de preguiça de recorte, não de necessidade.
+
+O sétimo hábito é revisar a resposta antes de reenviar. A IA pode repetir o dado que você mandou. Pode inventar um número. Pode suavizar um risco. Pode criar um prazo que ninguém autorizou. Revisar é parte da proteção de dados e também da qualidade do trabalho. Se a resposta contém dado pessoal, ela herda o cuidado do original. Não encaminhe para um grupo amplo só porque “agora está bem escrito”.
+
+O oitavo hábito é fechar o ciclo. Terminou a tarefa? Copie o resultado para o sistema oficial. Se a conversa não precisa ficar, apague conforme a regra disponível. Se precisa ficar, saiba onde ficou e quem acessa. Não deixe dez conversas com pedaços de atendimento espalhadas numa conta sem dono claro. Organização de histórico é higiene, não perfeccionismo.
+
+Vamos montar um exemplo de sala de aula, hipotético, do começo ao fim. Você precisa pedir à IA um modelo de comunicado interno sobre mudança de horário de um treinamento. O material bruto é um e-mail com nomes da equipe, ramais e um comentário sobre a saúde de uma pessoa que pediu ajuste. A tarefa nomeada é: “escrever um comunicado curto, tom cordial, sem dados de saúde, informando novo horário e canal de dúvida”. A redução é: tirar nomes, ramais e o comentário de saúde. O ambiente: só ferramenta aprovada, ou, se não houver, não usar dado interno; neste caso o comunicado pode ser escrito com informação genérica. A revisão: conferir se a IA não inventou data. O fechamento: publicar no canal oficial, não no histórico da conversa. Perceba que o hábito não impediu o uso da IA. Impediu o excesso.
+
+Outro exemplo de sala de aula: você quer estudar como escrever propostas comerciais. Em vez de colar a proposta real do cliente, você cria uma empresa fictícia, um escopo fictício e pede crítica de clareza. O aprendizado de redação acontece. O contrato real permanece no repositório interno. Quando você voltar ao documento verdadeiro, aplica o que aprendeu, sem ter exposto o cliente no exercício.
+
+Há hábitos de equipe, mesmo que você ainda não seja gestor. Combine uma frase curta que todo mundo entenda. Por exemplo: “dado de cliente não entra em conta pessoal”. Ou: “senha não entra em IA”. Frase curta circula. Manual de quarenta páginas, no começo, costuma não circular. Depois a política pode crescer. No módulo cinco a gente fala de adoção empresarial com mais estrutura. Agora, o combinado mínimo já reduz improviso.
+
+Se alguém da equipe mostrar um prompt com dado demais, o tom importa. Constranger em público ensina a esconder, não a corrigir. O hábito saudável é interromper o fluxo, pedir para apagar o que for possível, registrar conforme o procedimento interno se existir, e ajustar a regra. Culpa sem procedimento só produz silêncio. E silêncio, em proteção de dados, é ruim, porque o incidente continua sem tratamento.
+
+Vamos falar de celular. Muita gente usa IA no telefone, com teclado que sugere texto, com captura de tela fácil, com notificação na tela bloqueada. O hábito no celular é o mesmo, com um cuidado extra de ambiente físico. Não dite dado de cliente em voz alta num espaço compartilhado. Não deixe a conversa aberta. Não use rede ou aparelho emprestado para conta de trabalho. O risco não é só digital. É também quem está ao lado.
+
+Há o hábito de desconfiar de atalhos. Extensão de navegador, plugin, “resumidor automático” que lê a página inteira, aplicativo que pede acesso à caixa de e-mail. Cada atalho pode ampliar o que sai do seu controle. Antes de instalar, pergunte quem fez, o que o aplicativo lê, e se a empresa permite. Conveniência sem inventário vira porta lateral. Você pode ter cuidado no prompt e, mesmo assim, um conector ler a caixa inteira.
+
+Também existe o hábito de não usar IA para decidir sozinho sobre pessoa. Se o texto envolve crédito, saúde, seleção de candidato, punição, benefício ou qualquer efeito relevante na vida de alguém, a IA pode no máximo apoiar rascunho ou organização, e ainda assim com regra. A decisão e a responsabilidade não se transferem para a ferramenta. Isso conversa com o princípio de não discriminação que veremos na LGPD, mas o hábito prático já vale: não cole o dossiê de uma pessoa para pedir um veredito.
+
+Quando você não souber se um dado pode ir, a regra provisória é tratar como se não pudesse. Pedir orientação atrasa minutos. Expor dado de cliente pode custar confiança, retrabalho e problema jurídico. O curso não dramatiza com estatística inventada. Ele só reconhece que dado pessoal não é material de teste.
+
+Há ainda um hábito de linguagem que parece menor e não é. Quando você escreve o prompt, evite pedir à IA que “use todos os dados abaixo” se você ainda não revisou o que está abaixo. Prefira instruções fechadas: “use apenas o trecho entre aspas”, “não repita nomes”, “não invente números”, “se faltar informação, diga que falta”. Instrução fechada reduz a chance de a resposta espalhar o dado e também reduz a chance de você aceitar um texto bonito e errado. O hábito de pedir com limite é irmão do hábito de enviar com limite.
+
+Outro gesto útil é criar modelos pessoais de prompt sem dado real. Um modelo para resposta de atendimento. Um modelo para resumo de reunião. Um modelo para revisão de texto. Você guarda esses modelos num arquivo seu, já com marcadores no lugar de nomes. Na hora da pressa, você preenche o mínimo e envia. Isso é mais seguro do que improvisar um prompt novo a cada chamado, porque o improviso costuma puxar o material bruto inteiro para dentro da conversa.
+
+Se você grava tela ou compartilha a área de trabalho numa chamada, inclua isso no hábito. Antes de compartilhar, feche conversas de IA, feche planilhas e feche o histórico. Muita exposição acontece sem novo envio: alguém vê o que já estava aberto. O mesmo vale para projetor em sala e para computador de recepção. O dado que já vazou para a tela continua sendo dado.
+
+Por fim, combine um momento curto de revisão semanal, mesmo sozinho. Não precisa de ritual longo. Cinco minutos para olhar se você usou conta pessoal no trabalho, se ficou conversa com dado no histórico, se algum conector novo foi instalado, se algum prompt da semana poderia ter sido menor. Revisão pequena impede que o hábito se desgaste. Hábito sem revisão vira lembrança de um curso, não prática.
+
+Vou propor um exercício, sem coletar nada de você. Pegue mentalmente o último uso de IA que você fez. Nomeie a tarefa. Liste, só na sua cabeça, o que foi enviado. Marque o que era necessário e o que era carona. Se houve carona, reescreva o prompt em versão reduzida. Esse exercício, repetido algumas vezes, treina o olho. Depois de um tempo, a redução acontece antes do envio, não depois do susto.
+
+Tem um hábito que parece pequeno e muda o dia. Antes de abrir a ferramenta, escreva a tarefa numa frase só, fora do chat. Por exemplo: “preciso de um e-mail curto pedindo o documento que falta”. Essa frase mostra se o pedido exige nome, CPF, valor ou histórico. Se a frase se sustenta sem esses dados, o prompt também pode se sustentar sem eles. Se a frase só faz sentido com o dado real, aí você decide se o ambiente foi aprovado para aquele dado. A decisão vem antes do clique, não depois do arrependimento.
+
+Outro hábito é separar rascunho e envio. A IA pode ajudar no rascunho. O envio continua sendo um ato seu. Entre os dois, existe uma leitura. Nessa leitura você procura dado que não precisava estar ali, promessa que você não faria e informação que o destinatário não deveria receber. Pressa junta as duas etapas. Hábito separa.
+
+Recapitulando. Hábito começa por nomear a tarefa. Depois vem reduzir o material, desconfiar de falsa anonimização e nunca enviar senha ou chave. Separe conta pessoal e trabalho. Leia termos, porque as regras variam por produto e por plano. Prepare anexos, revise a resposta e feche o ciclo do histórico. Em equipe, combine frases curtas e corrija sem humilhar. No celular e nos conectores, o cuidado continua. E, na dúvida, não envie.
+
+Com isso fecha o módulo um. Você já tem percepção de vazamento e um conjunto de hábitos. No módulo dois, a gente coloca esses hábitos ao lado da LGPD: definições, princípios, hipóteses de tratamento, consentimento, dados sensíveis, direitos do titular e medidas de segurança. Não para você virar advogado, mas para o cuidado ganhar vocabulário e deixar de depender só de intuição.
+
+Obrigado por ouvir. Eu te espero na primeira aula do módulo dois.</pre></details>
+        <details><summary>Slides da aula</summary><div class="slides"><p><b>Nota de identidade visual:</b> fundo escuro, destaque em azul, texto curto. Ritmo visual estilo NotebookLM, depois personalizado com a marca Trustio.</p>
+<h3>Slide 1 — Hábitos para não expor dados</h3>
+<ul>
+<li>Módulo 1, aula 2</li>
+<li>Da percepção para a rotina</li>
+<li>Poucos gestos repetidos</li>
+<li>A pressa não pode ser a regra</li>
+</ul>
+<h3>Slide 2 — Nomeie a tarefa</h3>
+<ul>
+<li>Diga o objetivo em uma frase</li>
+<li>Separe tarefa e material bruto</li>
+<li>Evite “jogar tudo na IA”</li>
+<li>O nome da tarefa revela o excesso</li>
+</ul>
+<h3>Slide 3 — Reduza antes de enviar</h3>
+<ul>
+<li>Tire identificadores</li>
+<li>Use marcadores no lugar de nomes</li>
+<li>Recorte o trecho necessário</li>
+<li>Guarde o original no sistema interno</li>
+</ul>
+<h3>Slide 4 — Falsa anonimização</h3>
+<ul>
+<li>Tirar o nome pode não bastar</li>
+<li>Contexto ainda identifica</li>
+<li>Anonimização exige perda de associação</li>
+<li>Na dúvida, trate como dado pessoal</li>
+</ul>
+<h3>Slide 5 — Segredos ficam de fora</h3>
+<ul>
+<li>Senhas</li>
+<li>Códigos de autenticação</li>
+<li>Chaves e tokens</li>
+<li>Links mágicos de acesso</li>
+</ul>
+<h3>Slide 6 — Separe contextos</h3>
+<ul>
+<li>Conta pessoal e conta de trabalho</li>
+<li>Não misture históricos</li>
+<li>Sem ferramenta aprovada, não use dado de cliente</li>
+<li>Material público ou fictício para treino</li>
+</ul>
+<h3>Slide 7 — Leia o ambiente</h3>
+<ul>
+<li>Termos do serviço</li>
+<li>Política de privacidade</li>
+<li>Controles de histórico</li>
+<li>Regras variam por produto e por plano</li>
+</ul>
+<h3>Slide 8 — Arquivo e print</h3>
+<ul>
+<li>Prefira trecho a documento inteiro</li>
+<li>Confira abas e metadados</li>
+<li>Olhe o que o print revela</li>
+<li>Anexo também fica em algum lugar</li>
+</ul>
+<h3>Slide 9 — Revise e feche o ciclo</h3>
+<ul>
+<li>A resposta pode repetir o dado</li>
+<li>A resposta pode inventar fato</li>
+<li>Copie o resultado ao sistema oficial</li>
+<li>Apague ou guarde com regra</li>
+</ul>
+<h3>Slide 10 — Exemplo de sala de aula</h3>
+<ul>
+<li>Comunicado interno hipotético</li>
+<li>Sem nomes, ramais ou dado de saúde</li>
+<li>Revisar data e canal de dúvida</li>
+<li>Publicar no canal oficial</li>
+</ul>
+<h3>Slide 11 — Hábitos de equipe</h3>
+<ul>
+<li>Frases curtas e claras</li>
+<li>Corrija sem humilhar</li>
+<li>Cuidado com celular e conectores</li>
+<li>Na dúvida, não envie</li>
+</ul>
+<h3>Slide 12 — Fechamento do módulo 1</h3>
+<ul>
+<li>Percepção e hábito</li>
+<li>Próximo módulo: LGPD na prática</li>
+<li>Vocabulário para o cuidado</li>
+<li>Sem substituir orientação jurídica</li>
+</ul></div></details>
+        <p class="small"><a class="link" href="/content/academy/ia-privada-na-pratica/m1-a2-habitos-para-nao-expor-dados.md">Abrir o arquivo-fonte</a></p>
+      </article></div></section><section class="s"><div class="wrap"><div class="shead"><span class="kicker">Módulo 2</span><h2>Resumo em PDF</h2></div><div class="resumo"><h2>Módulo 2 — LGPD na prática</h2>
+<p><b>Resumo para PDF (cerca de uma página)</b></p>
+<p>A Lei Geral de Proteção de Dados Pessoais, Lei 13.709/2018, organiza o tratamento de dados pessoais no Brasil. Este módulo não é parecer jurídico. Ele oferece vocabulário para você reconhecer quando o uso de IA deixa de ser “só um texto” e passa a ser tratamento de dado pessoal.</p>
+<p>O art. 5º traz definições úteis. Dado pessoal é informação relacionada a pessoa natural identificada ou identificável. Dado pessoal sensível inclui, entre outros, origem racial ou étnica, convicção religiosa, opinião política, saúde, vida sexual, dado genético ou biométrico, quando vinculado a uma pessoa natural. Tratamento é toda operação com dados pessoais, como coleta, uso, acesso, armazenamento e eliminação. Controlador é quem toma as decisões sobre o tratamento. Operador realiza o tratamento em nome do controlador. Consentimento é manifestação livre, informada e inequívoca pela qual o titular concorda com o tratamento para uma finalidade determinada. Anonimização busca impedir a associação do dado a um indivíduo.</p>
+<p>O art. 6º lista princípios: finalidade, adequação, necessidade, livre acesso, qualidade dos dados, transparência, segurança, prevenção, não discriminação, responsabilização e prestação de contas. No uso de IA, esses princípios pedem perguntas concretas. Para que estou usando este dado? O prompt precisa de tudo isso? A pessoa saberia que esse uso acontece? Há medida de segurança compatível com o risco?</p>
+<p>O art. 7º apresenta hipóteses de tratamento de dados pessoais, como consentimento, cumprimento de obrigação legal, execução de contrato e legítimo interesse, entre outras previstas na lei. O art. 8º trata do consentimento. O art. 11 trata de dados sensíveis, com regras próprias. Nem todo uso de IA se apoia em consentimento, e consentimento não autoriza qualquer finalidade. O art. 18 lista direitos do titular, como confirmação de tratamento, acesso, correção e outros previstos na lei. O art. 46 determina que agentes de tratamento adotem medidas de segurança, técnicas e administrativas, aptas a proteger os dados pessoais.</p>
+<p>Na prática com IA, isso significa mapear se há dado pessoal no fluxo, reduzir o que não for necessário, evitar dado sensível em ferramenta não aprovada, registrar a finalidade e saber a quem o titular pode pedir informação. Outros artigos, prazos e detalhes de fiscalização devem ser conferidos na lei e com profissional habilitado: quando este curso não cita um artigo com segurança, marca [VERIFICAR].</p>
+<p>A LGPD não proíbe IA. Ela exige que o tratamento de dados pessoais tenha base, finalidade, necessidade e cuidado. O próximo módulo compara ambientes de IA para você escolher com mais critério.</p></div><article class="lesson" id="m2-a1-conceitos-da-lgpd-no-dia-a-dia">
+        <h3>Aula 1 — Conceitos da LGPD no dia a dia</h3>
+        <details><summary>Roteiro de áudio para leitura em voz alta</summary><pre class="script">Olá. Bem-vindo ao módulo dois do curso IA privada na prática. O tema deste módulo é LGPD na prática. Nesta primeira aula, a gente vai construir vocabulário. Não para você sair daqui como advogado, e eu preciso dizer isso com clareza: este curso é educativo e não substitui orientação jurídica. O objetivo é outro. É você reconhecer, no uso de IA, quando um texto deixa de ser “só um texto” e passa a envolver dado pessoal, com regras que a lei brasileira organiza.
+
+A lei de que falamos é a Lei Geral de Proteção de Dados Pessoais, a Lei 13.709, de 2018. Quando eu citar artigo, vou citar só o que este material trata como seguro. Se em algum momento aparecer um detalhe que precise de conferência, você vai ouvir a marca [VERIFICAR]. Isso é proposital. Melhor marcar dúvida do que inventar artigo, prazo ou obrigação.
+
+Vamos começar pelo art. 5º, que traz definições. A primeira definição que muda o seu dia a dia é dado pessoal: informação relacionada a pessoa natural identificada ou identificável. Pessoa natural é gente, não é a empresa como pessoa jurídica. Identificada é quando o nome ou outro identificador já aponta quem é. Identificável é quando, mesmo sem o nome, o conjunto de informações permite chegar à pessoa. Por isso, no módulo um, eu insisti que tirar o nome pode não bastar. Se o restante do prompt ainda permite identificar, o dado continua pessoal.
+
+A segunda definição é dado pessoal sensível. O art. 5º inclui, nesse grupo, dado sobre origem racial ou étnica, convicção religiosa, opinião política, filiação a sindicato ou a organização de caráter religioso, filosófico ou político, dado referente à saúde ou à vida sexual, dado genético ou biométrico, quando vinculado a uma pessoa natural. No uso de IA, isso aparece mais do que parece. Um pedido de atestado, uma conversa de RH sobre afastamento, um formulário com religião, um áudio em que alguém fala de diagnóstico, uma foto usada para reconhecimento. Se você cola isso num prompt, não está lidando com texto comum.
+
+A terceira definição é tratamento. Tratamento, na lei, é toda operação realizada com dados pessoais, como as que se referem a coleta, produção, recepção, classificação, utilização, acesso, reprodução, transmissão, distribuição, processamento, arquivamento, armazenamento, eliminação, avaliação ou controle da informação, modificação, comunicação, transferência, difusão ou extração. Eu li essa ideia de forma ampla de propósito. Colar um dado num prompt é utilização. Guardar a conversa é armazenamento. Encaminhar a resposta é comunicação. Apagar é eliminação. Ou seja: o ciclo que você já viu no módulo um cabe dentro da palavra tratamento.
+
+A quarta e a quinta definições ajudam a entender papéis. Controlador é a quem competem as decisões referentes ao tratamento de dados pessoais. Operador é quem realiza o tratamento em nome do controlador. Numa empresa, em muitos fluxos, a própria empresa decide por que e como usa o dado do cliente; ela tende a aparecer como controladora desse fluxo. Um fornecedor que processa o dado seguindo instruções pode atuar como operador. Eu digo “tende” e “pode” porque o papel concreto depende do caso, do contrato e da realidade do tratamento. Não transforme essa aula em carimbo automático. O que importa agora é perceber que alguém decide e alguém executa, e que a IA entra nesse desenho quando processa dado pessoal.
+
+A sexta definição é consentimento: manifestação livre, informada e inequívoca pela qual o titular concorda com o tratamento de seus dados pessoais para uma finalidade determinada. Guarde três palavras: livre, informada, finalidade determinada. Consentimento não é um clique genérico que autoriza qualquer uso futuro, inclusive usos que a pessoa não imaginou. Na próxima aula a gente volta ao consentimento com o art. 8º. Hoje, fique com a definição.
+
+A sétima definição, muito útil para IA, é anonimização: utilização de meios técnicos razoáveis e disponíveis no momento do tratamento, por meio dos quais um dado perde a possibilidade de associação, direta ou indireta, a um indivíduo. Se a associação ainda é possível, o dado não está anonimizado. Pseudônimo, apelido interno ou código de cliente podem reduzir exposição, mas se a chave de volta à pessoa existe em algum lugar, o cuidado continua. Não chame de anônimo o que só foi disfarçado.
+
+O art. 5º também fala de titular: pessoa natural a quem se referem os dados pessoais. Quando você cola o atendimento de um cliente, o titular é o cliente, não você. Quando você cola a planilha de colaboradores, os titulares são os colaboradores. Essa troca de perspectiva é ética e prática. O dado não é “seu” só porque passou pela sua mão.
+
+Agora vamos ao art. 6º, que lista princípios. Princípio, aqui, é bússola. Mesmo quando você ainda não sabe qual hipótese legal se aplica, os princípios dizem se o uso está bem orientado. O primeiro é finalidade: o tratamento deve ter propósitos legítimos, específicos, explícitos e informados ao titular, sem possibilidade de tratamento posterior de forma incompatível com essas finalidades. Traduzindo para IA: para que você está usando aquele dado na ferramenta? “Porque a IA ajuda” não é finalidade específica.
+
+O segundo princípio é adequação: compatibilidade do tratamento com as finalidades informadas ao titular, de acordo com o contexto do tratamento. O terceiro é necessidade: limitação do tratamento ao mínimo necessário para a realização de suas finalidades, com abrangência dos dados pertinentes, proporcionais e não excessivos em relação às finalidades. Necessidade é o princípio que mais conversa com o hábito de reduzir o prompt. Se a tarefa se cumpre com menos dado, o excesso não se justifica só porque a ferramenta aceita colar.
+
+O quarto princípio é livre acesso: garantia, aos titulares, de consulta facilitada e gratuita sobre a forma e a duração do tratamento, bem como sobre a integralidade de seus dados pessoais. O quinto é qualidade dos dados: garantia, aos titulares, de exatidão, clareza, relevância e atualização dos dados, de acordo com a necessidade e para o cumprimento da finalidade. Isso importa quando a IA resume, reescreve ou classifica. Um resumo inexato pode circular como se fosse o dado original.
+
+O sexto princípio é transparência: garantia, aos titulares, de informações claras, precisas e facilmente acessíveis sobre a realização do tratamento e os respectivos agentes de tratamento, observados os segredos comercial e industrial. Se a empresa usa IA num fluxo com dado de cliente, a pergunta de transparência aparece: a pessoa consegue entender, de forma clara, o que acontece com o dado? O detalhe de como informar depende do caso e deve ser tratado com orientação adequada. A aula só planta a pergunta.
+
+O sétimo princípio é segurança: utilização de medidas técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou difusão. O oitavo é prevenção: adoção de medidas para prevenir a ocorrência de danos em virtude do tratamento de dados pessoais. Segurança e prevenção conversam com senha, acesso, ferramenta aprovada, computador compartilhado e política de uso.
+
+O nono princípio é não discriminação: impossibilidade de realização do tratamento para fins discriminatórios ilícitos ou abusivos. Isso importa quando alguém quer usar IA para filtrar pessoas com base em características sensíveis ou para produzir decisão injusta. O décimo é responsabilização e prestação de contas: demonstração, pelo agente, da adoção de medidas eficazes e capazes de comprovar a observância e o cumprimento das normas de proteção de dados pessoais e, inclusive, da eficácia dessas medidas. Em linguagem de operação: não basta dizer “a gente toma cuidado”. É preciso conseguir mostrar o cuidado.
+
+Vamos amarrar definições e princípios num exemplo de sala de aula, hipotético. Uma clínica administrativa, fictícia, quer usar IA para melhorar o texto de lembretes de consulta. Se o prompt leva nome, telefone e motivo clínico, há dado pessoal e, conforme o motivo, pode haver dado sensível de saúde. A finalidade poderia ser “redigir lembrete claro”. A necessidade talvez se cumpra com um modelo de mensagem sem dado real. A segurança pede ferramenta e acesso adequados. A transparência pede que o uso, se envolver dado real, não seja um segredo improvisado. O exemplo não descreve uma clínica verdadeira. Ele só mostra como o vocabulário organiza a decisão.
+
+Outro exemplo de sala de aula: um estudante usa IA para revisar o próprio currículo. O currículo tem dados pessoais dele. O titular é ele mesmo. Ainda assim, há tratamento quando ele envia o arquivo a um serviço. O risco pode ser menor do que enviar dado de terceiros, mas não é zero, porque o arquivo pode conter telefone, endereço e links. Mesmo no uso pessoal, reduzir exposição continua fazendo sentido.
+
+Você pode perguntar: a LGPD proíbe IA? Não. A lei trata de dados pessoais. Se o uso de IA não envolve dado pessoal, o centro da conversa muda, embora confidencialidade de negócio ainda possa importar por outras regras e por contrato. Se envolve dado pessoal, a LGPD entra na conversa. O erro comum é achar que, porque a ferramenta é nova, a lei antiga de proteção de dados não se aplica. O que muda é o meio. O dado da pessoa continua sendo dado da pessoa.
+
+Outro erro comum é achar que só o jurídico “faz LGPD”. O jurídico orienta. A operação trata o dado. Quem cola o prompt está no tratamento. Por isso este curso fala com pessoas e empresas, não só com especialistas. A prestação de contas começa no gesto cotidiano e sobe para política, contrato e registro, conforme o tamanho do risco.
+
+Há conceitos que você vai ouvir no mercado e que esta aula não vai detalhar com artigo, para não inventar. Relatório de impacto, encarregado, transferência internacional, bases específicas de poder público, regras de crianças e adolescentes: quando o seu caso tocar nisso, marque [VERIFICAR] e busque a lei e orientação profissional. Saber que o tema existe já evita a arrogância de achar que cinco definições resolvem tudo.
+
+Também quero separar dado pessoal de dado da empresa. Um número de faturamento agregado, sem pessoa identificável, pode não ser dado pessoal e ainda assim ser confidencial. A LGPD não é a única razão para não colar. Contrato, dever de sigilo e política interna também contam. O curso foca em dado pessoal e em IA privada, mas o hábito de não expor o que é confidencial vale para os dois mundos.
+
+Vamos voltar um instante ao princípio da qualidade dos dados, porque ele aparece quando a IA reescreve cadastro, resume prontuário administrativo ou classifica chamado. Se a ferramenta troca um telefone, omite uma restrição ou inventa um status, o dado que segue no processo pode deixar de ser claro e atualizado. Qualidade não é só problema do banco original. É também problema do texto derivado que a equipe passa a tratar como verdade. Por isso, quando houver dado pessoal, a resposta da IA não deve substituir o registro oficial sem revisão humana.
+
+O princípio do livre acesso também pede tradução prática. Se o titular tem direito de consultar a forma e a duração do tratamento, a organização precisa saber dizer, em linguagem compreensível, se usa IA naquele fluxo, por quanto tempo guarda o que precisa guardar e onde a pessoa pede informação. Você não precisa decorar um texto de aviso nesta aula. Precisa perceber que “a gente usa uma ferramenta aí” não é informação clara.
+
+Há uma tentação de tratar a LGPD como lista de proibições. Ela também é lista de deveres positivos: informar, limitar, proteger, prevenir, prestar contas. No uso de IA, o dever positivo aparece quando você escolhe o mínimo de dado, quando recusa um conector desnecessário e quando registra a finalidade antes de ampliar o uso. Cumprir princípio é fazer, não só evitar o pior erro.
+
+Se você é pessoa física usando IA só para estudo, ainda assim o vocabulário ajuda. Você passa a reconhecer quando o arquivo que vai enviar é seu, quando é de outra pessoa, e quando a ferramenta está pedindo mais acesso do que a tarefa exige. Consciência de titular e de tratamento começa antes do crachá corporativo.
+
+Recapitulando. A LGPD, Lei 13.709/2018, organiza o tratamento de dados pessoais. No art. 5º, você viu dado pessoal, dado pessoal sensível, tratamento, controlador, operador, consentimento, anonimização e titular. No art. 6º, você viu os princípios, com destaque prático para finalidade, necessidade, transparência, segurança, prevenção, não discriminação e prestação de contas. Usar IA com dado de pessoa é tratamento. Reduzir o prompt não é frescura: é necessidade. E este material não substitui advogado.
+
+Na próxima aula, a gente avança para hipóteses de tratamento, consentimento, dados sensíveis, direitos do titular e medidas de segurança. Aí o vocabulário vira pergunta de trabalho: com que base, com que cuidado, e o que a pessoa pode pedir.
+
+Obrigado por ouvir. Eu te espero na aula dois do módulo dois.</pre></details>
+        <details><summary>Slides da aula</summary><div class="slides"><p><b>Nota de identidade visual:</b> fundo escuro, destaque em azul, texto curto. Ritmo visual estilo NotebookLM, depois personalizado com a marca Trustio.</p>
+<h3>Slide 1 — Conceitos da LGPD no dia a dia</h3>
+<ul>
+<li>Módulo 2, aula 1</li>
+<li>Lei 13.709/2018</li>
+<li>Curso educativo, não parecer jurídico</li>
+<li>Vocabulário para o uso de IA</li>
+</ul>
+<h3>Slide 2 — Dado pessoal</h3>
+<ul>
+<li>Pessoa natural identificada</li>
+<li>Ou identificável</li>
+<li>Tirar o nome pode não bastar</li>
+<li>Art. 5º</li>
+</ul>
+<h3>Slide 3 — Dado pessoal sensível</h3>
+<ul>
+<li>Saúde e vida sexual</li>
+<li>Origem racial ou étnica</li>
+<li>Religião e opinião política</li>
+<li>Genético ou biométrico, vinculado à pessoa</li>
+</ul>
+<h3>Slide 4 — Tratamento</h3>
+<ul>
+<li>Uso, acesso, guarda, envio</li>
+<li>Colar no prompt também conta</li>
+<li>Histórico é armazenamento</li>
+<li>Apagar também é tratamento</li>
+</ul>
+<h3>Slide 5 — Papéis</h3>
+<ul>
+<li>Titular: a pessoa do dado</li>
+<li>Controlador: decide o tratamento</li>
+<li>Operador: trata em nome do controlador</li>
+<li>O papel concreto depende do caso</li>
+</ul>
+<h3>Slide 6 — Consentimento e anonimização</h3>
+<ul>
+<li>Livre, informado, finalidade determinada</li>
+<li>Anonimizar é perder associação</li>
+<li>Disfarce não é anonimato</li>
+<li>Art. 5º</li>
+</ul>
+<h3>Slide 7 — Finalidade e necessidade</h3>
+<ul>
+<li>Propósito específico</li>
+<li>Mínimo necessário</li>
+<li>Prompt enxuto</li>
+<li>Excesso não se justifica pela ferramenta</li>
+</ul>
+<h3>Slide 8 — Transparência e qualidade</h3>
+<ul>
+<li>Informação clara ao titular</li>
+<li>Dado exato e relevante</li>
+<li>Resumo da IA pode distorcer</li>
+<li>Segredo comercial não apaga dever de clareza</li>
+</ul>
+<h3>Slide 9 — Segurança e prevenção</h3>
+<ul>
+<li>Medidas técnicas e administrativas</li>
+<li>Evitar acesso indevido</li>
+<li>Prevenir dano</li>
+<li>Conta, senha e ferramenta importam</li>
+</ul>
+<h3>Slide 10 — Não discriminação e contas</h3>
+<ul>
+<li>Não usar dado para abuso</li>
+<li>Decisão sobre pessoa pede cuidado</li>
+<li>Demonstrar o que foi feito</li>
+<li>“A gente toma cuidado” não basta</li>
+</ul>
+<h3>Slide 11 — Exemplo de sala de aula</h3>
+<ul>
+<li>Lembrete de consulta hipotético</li>
+<li>Sem motivo clínico no prompt</li>
+<li>Modelo de mensagem primeiro</li>
+<li>Dado real só com regra adequada</li>
+</ul>
+<h3>Slide 12 — O que fica para depois</h3>
+<ul>
+<li>Outros temas: [VERIFICAR]</li>
+<li>Próxima aula: bases, direitos, segurança</li>
+<li>LGPD não proíbe IA</li>
+<li>IA com dado pessoal entra na lei</li>
+</ul></div></details>
+        <p class="small"><a class="link" href="/content/academy/ia-privada-na-pratica/m2-a1-conceitos-da-lgpd-no-dia-a-dia.md">Abrir o arquivo-fonte</a></p>
+      </article><article class="lesson" id="m2-a2-direitos-bases-e-seguranca">
+        <h3>Aula 2 — Direitos, bases legais e segurança</h3>
+        <details><summary>Roteiro de áudio para leitura em voz alta</summary><pre class="script">Olá. Esta é a segunda aula do módulo dois, LGPD na prática, no curso IA privada na prática. Na aula anterior, você ganhou vocabulário: dado pessoal, dado sensível, tratamento, controlador, operador, consentimento, anonimização, titular e os princípios do art. 6º. Hoje a conversa fica mais operacional. A gente vai falar de hipóteses de tratamento, de consentimento com um pouco mais de cuidado, de dados sensíveis, de direitos do titular e de medidas de segurança. De novo: isto é educação, não parecer jurídico. Quando o caso for concreto e o risco for alto, a empresa precisa de orientação profissional.
+
+Vamos começar pelo art. 7º. Ele apresenta hipóteses em que o tratamento de dados pessoais pode ocorrer. Entre elas estão o consentimento do titular; o cumprimento de obrigação legal ou regulatória pelo controlador; o tratamento pela administração pública, nas condições da lei; a realização de estudos por órgão de pesquisa, com anonimização sempre que possível; a execução de contrato ou de procedimentos preliminares relacionados a contrato do qual seja parte o titular; o exercício regular de direitos em processo; a proteção da vida ou da incolumidade física; a tutela da saúde, em procedimento realizado por profissionais de saúde, serviços de saúde ou autoridade sanitária; o legítimo interesse do controlador ou de terceiro, nas condições da lei; e a proteção do crédito. Eu não vou transformar cada hipótese numa aula de direito. O ponto prático é este: consentimento é uma hipótese, não a única, e também não é um passe livre.
+
+Isso desfaz dois mitos comuns. O primeiro mito: “se eu não pedi consentimento, então não posso fazer nada”. A lei prevê outras hipóteses, conforme o caso. O segundo mito: “se eu pedi consentimento, posso fazer qualquer coisa com o dado, inclusive mandar para qualquer IA”. Não. Consentimento se liga a finalidade determinada, e os princípios continuam valendo. Além disso, consentimento mal colhido não se conserta com um parágrafo escondido.
+
+O art. 8º trata do consentimento. Ele deve ser fornecido por escrito ou por outro meio que demonstre a manifestação de vontade do titular. Se for por escrito, deve constar de cláusula destacada das demais cláusulas contratuais. O ônus da prova de que o consentimento foi obtido em conformidade com a lei cabe ao controlador. É vedado o tratamento se houver vício de consentimento. O consentimento pode ser revogado a qualquer momento, mediante manifestação expressa do titular, por procedimento gratuito e facilitado. Há ainda regras sobre alteração de finalidade e sobre compartilhamento que exigem informação e, em certos casos, consentimento específico. O que eu quero que você leve para o uso de IA é o seguinte: se a empresa se apoia em consentimento, precisa conseguir demonstrar esse consentimento, e a pessoa precisa ter caminho real para revogar. Colar dado em ferramenta nova, com finalidade nova, não se resolve com um consentimento antigo e genérico sem análise.
+
+Agora, dados sensíveis. O art. 11 traz regras próprias para o tratamento de dado pessoal sensível. Em linhas gerais, esse tratamento ocorre em hipóteses específicas, como consentimento específico e destacado para finalidades específicas, ou outras hipóteses legais sem consentimento, nas condições do artigo, por exemplo cumprimento de obrigação legal, entre outras previstas. Eu não vou listar de memória cada alínea se isso puder gerar erro de detalhe; o que é seguro dizer é que dado sensível não segue o mesmo caminho frouxo de um dado cadastral comum, e que o art. 11 deve ser lido com atenção quando o fluxo envolver saúde, biometria, religião, opinião política e os demais tipos já vistos. Na prática de IA, a regra de bolso, enquanto não houver análise adequada, é: dado sensível não entra em ferramenta não aprovada, e de preferência não entra em prompt nenhum se a tarefa puder ser feita sem ele.
+
+Vamos ao art. 18, direitos do titular. A lei assegura ao titular, entre outros, o direito de obter do controlador, em relação aos seus dados: confirmação da existência de tratamento; acesso aos dados; correção de dados incompletos, inexatos ou desatualizados; anonimização, bloqueio ou eliminação de dados desnecessários, excessivos ou tratados em desconformidade; portabilidade, observados segredos comercial e industrial; eliminação dos dados pessoais tratados com consentimento, com exceções legais; informação das entidades públicas e privadas com as quais o controlador realizou uso compartilhado de dados; informação sobre a possibilidade de não fornecer consentimento e sobre as consequências da negativa; e revogação do consentimento. Há também o direito de peticionar em relação aos seus dados contra o controlador perante a autoridade nacional, e de opor-se a tratamento em certas hipóteses. O detalhe de prazos e procedimentos de atendimento deve ser conferido na regulamentação e com orientação: [VERIFICAR].
+
+Por que direitos do titular importam para quem usa IA? Porque o dado pode ter sido copiado para um prompt, um histórico, um anexo e uma resposta reenviada. Se o titular pede acesso ou correção, a empresa precisa saber onde o dado circulou. Se ninguém sabe quais ferramentas foram usadas, a prestação de contas falha. IA informal, em conta pessoal, cria sombra: o dado existe num lugar que o processo oficial de atendimento ao titular talvez nem enxergue. Por isso inventário de uso, que veremos no módulo cinco, não é burocracia vazia. É condição para responder direito.
+
+O art. 46 diz que os agentes de tratamento devem adotar medidas de segurança, técnicas e administrativas, aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou qualquer forma de tratamento inadequado ou ilícito. Agentes de tratamento, nesse contexto, incluem controlador e operador. Medida técnica pode ser controle de acesso, criptografia quando aplicável, registro, ambiente aprovado. Medida administrativa pode ser política, treinamento, revisão de permissão, regra de mesa limpa, procedimento de incidente. A lei não entrega, neste artigo, uma lista fechada de produtos. Ela exige aptidão das medidas em relação ao risco. Usar IA sem regra, com dado pessoal, dificilmente conversa bem com esse dever.
+
+Vamos juntar isso num exemplo de sala de aula, hipotético. Uma escola fictícia quer usar IA para responder famílias. As mensagens trazem nome de aluno, turma e, às vezes, informação de saúde. Há dado pessoal e pode haver dado sensível. A escola precisa saber quem é controlador desse fluxo, qual a finalidade, se a ferramenta é adequada, quem acessa o histórico e como atenderia um pedido de correção. Pedir consentimento genérico no grupo de mensagens e depois colar tudo numa conta pessoal de um funcionário é um desenho frágil. Um desenho mais cuidadoso começa por respostas modelo sem dado real, ferramenta aprovada, acesso restrito e proibição de dado de saúde no prompt, salvo fluxo específico analisado.
+
+Outro exemplo de sala de aula: um profissional autônomo atende clientes e usa IA para revisar contratos. O contrato tem nome, documento e valores. Ele é, em muitos casos, quem decide o tratamento daquele dado de cliente. Precisa de finalidade, necessidade e segurança. Pode usar IA para melhorar cláusulas de um modelo fictício. Para o contrato real, precisa ler os termos da ferramenta e decidir se aquele ambiente é aceitável. Leia os termos do serviço; as regras variam por produto e por plano. Se ele não consegue explicar onde o arquivo ficou, ainda não está pronto para enviar o arquivo real.
+
+Há um ponto sobre legítimo interesse que merece cautela. O art. 7º prevê essa hipótese, mas ela não é um carimbo para qualquer conveniência. A lei traz condições, e a análise concreta deve ser feita com cuidado: [VERIFICAR] os detalhes do art. 10 e de orientações aplicáveis antes de apoiar um fluxo novo só nessa ideia. Nesta aula, eu só quero evitar que alguém saia dizendo “é legítimo interesse, então posso colar a base inteira na IA”. Não pode ser essa a conclusão automática.
+
+Também quero falar de operador e ferramenta. Quando a empresa contrata um serviço que processa dados em seu nome, o contrato e as instruções importam. A empresa não deixa de ter responsabilidade só porque terceirizou o processamento. O desenho exato de responsabilidade entre controlador e operador tem regras na lei que merecem leitura completa: [VERIFICAR] os artigos específicos antes de redigir cláusula ou tomar decisão contratual. O que a operação precisa fazer já é escolher fornecedor com termos claros, limitar o dado enviado e registrar a finalidade.
+
+Segurança, no dia a dia com IA, inclui o que parece pequeno. Computador com bloqueio de tela. Conta com autenticação reforçada quando disponível. Proibição de compartilhar login. Cuidado com extensão de navegador. Revisão de quem ainda tem acesso depois de mudar de função. Descarte de conversa que não precisa existir. Treinamento curto e repetido. Nada disso é glamour de tecnologia. É o art. 46 descendo para a mesa de trabalho.
+
+E se algo der errado? Se alguém colou dado demais, o primeiro passo é parar o fluxo e conter o que for possível: apagar conversa quando a ferramenta permitir, revogar acesso, avisar o responsável interno. Não esconda. A empresa deve ter procedimento. Deveres específicos de comunicação de incidente, prazos e destinatários precisam ser conferidos na lei e na regulamentação: [VERIFICAR]. Esta aula não inventa prazo. Ela insiste em não improvisar silêncio.
+
+Direitos do titular também pedem linguagem simples no atendimento. Se uma pessoa pergunta se seus dados foram usados com IA, a resposta não deve ser deboche nem enrolação. Transparência é princípio. O canal de atendimento precisa saber para onde encaminhar. Se a equipe de atendimento não sabe que a IA faz parte do fluxo, a empresa ainda não fechou o ciclo.
+
+Vou deixar uma sequência de perguntas para você usar quando um fluxo novo com IA aparecer. Há dado pessoal? Há dado sensível? Qual é a finalidade? Qual hipótese do art. 7º, ou do art. 11 se for sensível, está sendo considerada, com análise adequada? O dado enviado é o mínimo necessário? A ferramenta foi lida nos termos e aprovada para esse risco? Quem acessa o histórico? Como a empresa atenderia um direito do art. 18? Quais medidas do art. 46 estão de pé? Se várias respostas forem “não sei”, o fluxo ainda não está pronto para dado real.
+
+Quero insistir num detalhe do consentimento que costuma se perder na pressa de implantar ferramenta. Consentimento informado pede que a pessoa entenda o que está autorizando. Se o aviso fala só em “melhorar a experiência” e, na prática, o dado vai para um fluxo novo com IA, a informação pode estar curta demais. Eu não vou redigir o aviso da sua empresa. Vou só dizer que aviso genérico e uso específico precisam ser confrontados, com orientação quando o fluxo for relevante. Consentimento não é carimbo de interface.
+
+Sobre correção de dados, o art. 18 conversa com um erro típico de IA. A ferramenta pode ter gerado um resumo inexato que alguém copiou para o cadastro. Corrigir só o cadastro original e deixar o resumo errado circulando em conversas e documentos derivados mantém o problema vivo. Quando houver pedido de correção, a operação precisa pensar nos lugares em que o dado foi reproduzido, inclusive textos gerados. Isso é trabalhoso, e é exatamente por isso que enviar menos dado desde o início facilita o cumprimento depois.
+
+Medida administrativa também inclui gente nova no time. Treinamento de integração não pode ignorar IA se a equipe já usa IA. A pessoa recém-chegada costuma copiar o hábito que vê, não o PDF que ninguém abriu. Se o hábito visível é colar a caixa de entrada inteira, o art. 46 fica no papel. Se o hábito visível é reduzir, perguntar e usar só ferramenta aprovada, a medida começa a existir de verdade.
+
+E um recado para quem trabalha sozinho: você também adota medidas. Autenticação na conta, cuidado com o computador, leitura de termos, recusa de enviar documento de cliente para ambiente que você não entendeu. O tamanho da operação muda a formalidade. Não muda a lógica de proteger o dado de outra pessoa que confiou em você.
+
+Recapitulando. O art. 7º mostra que há várias hipóteses de tratamento, e consentimento é só uma delas. O art. 8º exige consentimento demonstrável, livre de vício, e prevê revogação facilitada. O art. 11 trata dados sensíveis com regra própria. O art. 18 lista direitos do titular, e a empresa só atende bem se souber onde o dado circulou, inclusive em IA. O art. 46 exige medidas de segurança técnicas e administrativas. Incidente pede contenção e procedimento, com detalhes a [VERIFICAR]. E nenhuma dessas citações transforma você em parecerista.
+
+Com isso fecha o módulo dois. Você já une hábito e vocabulário jurídico básico. No módulo três, a gente compara IA pública de uso geral, IA privada no sentido prático de mais controle, e a questão da hospedagem no Brasil. A lei continua no fundo da conversa, mas a pergunta passa a ser de ambiente: onde o dado entra, quem controla, e o que os termos realmente dizem.
+
+Obrigado por ouvir. Eu te espero na primeira aula do módulo três.</pre></details>
+        <details><summary>Slides da aula</summary><div class="slides"><p><b>Nota de identidade visual:</b> fundo escuro, destaque em azul, texto curto. Ritmo visual estilo NotebookLM, depois personalizado com a marca Trustio.</p>
+<h3>Slide 1 — Direitos, bases e segurança</h3>
+<ul>
+<li>Módulo 2, aula 2</li>
+<li>Da definição para a operação</li>
+<li>Educação, não parecer jurídico</li>
+<li>Perguntas para fluxo novo</li>
+</ul>
+<h3>Slide 2 — Art. 7º: hipóteses</h3>
+<ul>
+<li>Consentimento é uma hipótese</li>
+<li>Há outras bases na lei</li>
+<li>Cada caso pede análise</li>
+<li>Base legal não autoriza excesso</li>
+</ul>
+<h3>Slide 3 — Dois mitos</h3>
+<ul>
+<li>“Sem consentimento, nada pode”</li>
+<li>“Com consentimento, tudo pode”</li>
+<li>Finalidade continua valendo</li>
+<li>Princípios continuam valendo</li>
+</ul>
+<h3>Slide 4 — Art. 8º: consentimento</h3>
+<ul>
+<li>Manifestação de vontade</li>
+<li>Prova cabe ao controlador</li>
+<li>Vício impede o tratamento</li>
+<li>Revogação facilitada</li>
+</ul>
+<h3>Slide 5 — Art. 11: dados sensíveis</h3>
+<ul>
+<li>Regra própria</li>
+<li>Saúde, biometria e outros</li>
+<li>Não é fluxo frouxo</li>
+<li>Fora de ferramenta não aprovada</li>
+</ul>
+<h3>Slide 6 — Art. 18: direitos</h3>
+<ul>
+<li>Confirmação e acesso</li>
+<li>Correção</li>
+<li>Eliminação em hipóteses legais</li>
+<li>Informação e revogação</li>
+</ul>
+<h3>Slide 7 — IA e direitos</h3>
+<ul>
+<li>O dado pode estar no histórico</li>
+<li>Conta pessoal cria sombra</li>
+<li>Inventário ajuda a responder</li>
+<li>Atendimento precisa saber o fluxo</li>
+</ul>
+<h3>Slide 8 — Art. 46: segurança</h3>
+<ul>
+<li>Medidas técnicas</li>
+<li>Medidas administrativas</li>
+<li>Aptas ao risco</li>
+<li>Controlador e operador</li>
+</ul>
+<h3>Slide 9 — Exemplo de sala de aula</h3>
+<ul>
+<li>Escola fictícia e mensagens</li>
+<li>Dado de aluno e possível saúde</li>
+<li>Evitar conta pessoal</li>
+<li>Resposta modelo sem dado real</li>
+</ul>
+<h3>Slide 10 — Cautelas</h3>
+<ul>
+<li>Legítimo interesse não é carimbo</li>
+<li>Contrato com fornecedor importa</li>
+<li>Incidente: conter e não esconder</li>
+<li>Prazos: [VERIFICAR]</li>
+</ul>
+<h3>Slide 11 — Sequência de perguntas</h3>
+<ul>
+<li>Há dado pessoal ou sensível?</li>
+<li>Qual a finalidade e a base?</li>
+<li>O envio é o mínimo?</li>
+<li>Direitos e segurança estão cobertos?</li>
+</ul>
+<h3>Slide 12 — Fechamento do módulo 2</h3>
+<ul>
+<li>Hábito + vocabulário</li>
+<li>Próximo módulo: ambientes de IA</li>
+<li>Ler termos do serviço</li>
+<li>Regras variam por produto e plano</li>
+</ul></div></details>
+        <p class="small"><a class="link" href="/content/academy/ia-privada-na-pratica/m2-a2-direitos-bases-e-seguranca.md">Abrir o arquivo-fonte</a></p>
+      </article></div></section><section class="s"><div class="wrap"><div class="shead"><span class="kicker">Módulo 3</span><h2>Resumo em PDF</h2></div><div class="resumo"><h2>Módulo 3 — IA pública, IA privada e hospedagem no Brasil</h2>
+<p><b>Resumo para PDF (cerca de uma página)</b></p>
+<p>“IA pública” e “IA privada”, neste curso, são atalhos de conversa, não categorias jurídicas fechadas. IA pública de uso geral costuma ser um serviço aberto a qualquer pessoa com conta, muitas vezes com plano gratuito ou individual, interface simples e pouca configuração de governança. IA privada, no sentido prático adotado aqui, aponta para um uso com mais controle: conta corporativa, contrato, restrição de acesso, regras de retenção, ambiente dedicado ou ferramenta escolhida pela organização. Hospedagem no Brasil refere-se a onde conta, histórico ou processamento ficam, conforme o que o fornecedor declara e o que o contrato diz. São eixos diferentes. Um serviço pode ser pago e ainda assim não ser privado. Um serviço pode estar no Brasil e ainda assim exigir leitura de termos.</p>
+<p>A diferença que importa no dia a dia é operacional. Quem acessa a conversa? O histórico fica ligado à sua conta? Há opção de não retenção? A organização consegue auditar o uso? Os dados saem do ambiente combinado quando você anexa um arquivo ou liga um conector? Onde o fornecedor diz que guarda conta e histórico? Nada disso se resolve pelo visual da tela. Leia os termos do serviço; as regras variam por produto e por plano.</p>
+<p>Hospedagem no Brasil pode facilitar alinhamento com expectativas de clientes, contratos e operação local. Isso não dispensa LGPD, segurança nem análise de transferência internacional quando ela existir. Regras específicas de transferência internacional devem ser conferidas na lei: [VERIFICAR]. Não conclua que “está no Brasil” significa “está automaticamente em conformidade”.</p>
+<p>A Trustio se apresenta como empresa brasileira que oferece IA privada. O site público diz que conta e histórico ficam no Brasil e que as conversas não são usadas para treinar modelos. Neste curso, isso entra como posicionamento público da empresa, não como garantia jurídica. Qualquer organização, inclusive ao avaliar a Trustio ou outro fornecedor, deve ler termos, contrato e documentação vigente.</p>
+<p>Critérios úteis de escolha incluem: finalidade do uso, tipo de dado, quem é o controlador, necessidade de histórico, exigência de contrato, local declarado de guarda, controles de acesso, possibilidade de exclusão, suporte e clareza dos termos. Para rascunho com dados fictícios, uma ferramenta de uso geral pode bastar. Para atendimento com dado de cliente, a barra sobe.</p>
+<p>O módulo seguinte mostra outra opção de controle: rodar o modelo no próprio computador ou em máquina da organização.</p></div><article class="lesson" id="m3-a1-ia-publica-e-ia-privada">
+        <h3>Aula 1 — IA pública e IA privada</h3>
+        <details><summary>Roteiro de áudio para leitura em voz alta</summary><pre class="script">Olá. Bem-vindo ao módulo três do curso IA privada na prática. Até aqui você viu o que vaza no uso cotidiano, quais hábitos reduzem exposição e como a LGPD oferece vocabulário para tratar dado pessoal. Agora a pergunta muda de lugar. Não é só “o que eu colo?”, é também “em que tipo de ambiente eu colo?”. Nesta aula, a gente compara o que este curso chama de IA pública de uso geral e IA privada. Eu já aviso: esses nomes são atalhos de conversa, não categorias jurídicas fechadas. Servem para você pensar com mais precisão, não para carimbar produto.
+
+Quando eu digo IA pública, neste curso, estou falando daquele uso aberto a qualquer pessoa que cria uma conta, muitas vezes com plano gratuito ou individual, interface simples e pouca configuração de governança. Você entra, escreve, recebe resposta. A barreira de entrada é baixa, e isso explica a popularidade. IA pública, nesse sentido, não significa que o conteúdo da sua conversa fique publicado na internet para todo mundo ver. Significa que o serviço é de uso geral, oferecido ao público, e que você, como pessoa, aceita termos padrão sem negociar um desenho sob medida.
+
+Quando eu digo IA privada, neste curso, estou falando de um uso com mais controle pela pessoa ou pela organização. Pode ser conta corporativa com administrador. Pode ser contrato com regras de retenção. Pode ser ambiente dedicado. Pode ser ferramenta escolhida e aprovada pela empresa. Pode ser, no módulo seguinte, um modelo rodando em máquina sob seu controle. Privada, aqui, aponta para governança e restrição de acesso, não para um selo mágico. Um serviço pago não é automaticamente privado. Uma tela bonita não é automaticamente privada. Um login com e-mail da empresa não é automaticamente privado, se a conta foi criada no plano individual e ninguém leu os termos.
+
+Essa distinção importa porque o risco não mora só no texto do prompt. Mora no conjunto: quem acessa, o que fica guardado, por quanto tempo, se há administrador, se há contrato, se a organização consegue auditar, se o histórico se mistura com uso pessoal, se conectores ampliam o alcance. Duas pessoas podem colar o mesmo parágrafo em dois ambientes diferentes e produzir exposições diferentes. Por isso o módulo um falou de hábito, e este módulo fala de escolha de ambiente. Os dois cuidados se somam.
+
+Vamos percorrer critérios práticos, em prosa. O primeiro critério é identidade da conta. Você sabe quem é o titular da conta? É você, pessoa física, ou a organização? Há administrador que pode ver uso? Há possibilidade de desligar histórico? Conta compartilhada, com a mesma senha para várias pessoas, é um problema em qualquer dos dois mundos. Privacidade sem controle de acesso é teatro.
+
+O segundo critério é retenção. A conversa fica salva? Por quanto tempo? Dá para apagar? O anexo fica junto? Backup do fornecedor entra nessa conta? Se você não encontra a resposta, não preencha a lacuna com otimismo. Leia os termos do serviço; as regras variam por produto e por plano. Às vezes o plano gratuito e o plano empresarial do mesmo nome comercial têm regras diferentes. Por isso eu nunca digo, neste curso, que uma marca inteira treina ou não treina com os seus prompts. O que eu digo é para você ler o produto e o plano que você realmente usa.
+
+O terceiro critério é finalidade do fornecedor. O texto enviado pode ser usado para operar o serviço, para segurança, para revisão, para melhoria, para treinamento de modelo? Cada uma dessas palavras precisa ser lida no documento, não no anúncio. Anúncio resume. Termo delimita, ou pelo menos deveria delimitar. Se o termo for vago, a vagueza é informação: você ainda não tem clareza suficiente para dado sensível.
+
+O quarto critério é contrato e papel. Numa empresa, pode ser necessário contrato que descreva o serviço, a confidencialidade, o tratamento de dados e as instruções. O desenho jurídico exato depende do caso: [VERIFICAR] com orientação antes de assinar ou de tratar o clique em “aceito” como contrato corporativo suficiente. Na operação, o mínimo é não tratar conta pessoal como se fosse ambiente institucional.
+
+O quinto critério é superfície de integração. A ferramenta lê seu drive? Sua caixa de e-mail? Seu calendário? Seu navegador inteiro? Cada integração pode ser útil e, ao mesmo tempo, ampliar o que sai do seu controle. IA privada mal configurada, com conector amplo demais, pode expor mais do que um uso público cuidadoso e mínimo. Controle não é só o nome do plano. É a configuração real.
+
+O sexto critério é quem responde quando algo dá errado. No uso público individual, você fala com um suporte genérico, se falar. No uso organizacional, precisa existir dono interno: alguém que desliga acesso, que orienta a equipe, que guarda a decisão de aprovar a ferramenta. Sem dono, a ferramenta “da empresa” vira terra de ninguém.
+
+Vou usar um exemplo de sala de aula, hipotético. Duas pessoas precisam reescrever um comunicado interno sem dado pessoal. A primeira usa uma ferramenta de uso geral, cola só o rascunho fictício e não anexa arquivo. O risco desse exercício é baixo, porque o material é inventado. A segunda pessoa, na mesma semana, cola a planilha real de clientes numa conta pessoal, porque “a ferramenta é a mesma que eu uso em casa”. O problema não é a existência da ferramenta de uso geral. O problema é o tipo de dado e a ausência de ambiente aprovado. O mesmo produto pode ser aceitável para um treino com texto fictício e inaceitável para base de clientes, conforme termos, plano e política interna.
+
+Outro exemplo de sala de aula: uma empresa contrata um plano corporativo e acha que o assunto acabou. Ninguém configura retenção. Ninguém restringe quem cria conector. A equipe continua usando também as contas pessoais, porque o plano corporativo “é mais lento de abrir”. O rótulo privado ficou no contrato, e o uso real continuou público e informal. Adoção de IA privada começa na escolha e continua na prática. Esta aula cobre a escolha. O módulo cinco cobre a prática organizacional.
+
+Há uma confusão comum entre “privado” e “local”. Local, no próximo módulo, significa rodar o modelo em máquina sob seu controle. Privado, nesta aula, é mais amplo: inclui serviços remotos com controles reforçados. Um serviço remoto pode ser a escolha certa quando a organização precisa de capacidade, suporte e administração central. Um modelo local pode ser a escolha certa quando o dado não deve sair da máquina. Não há vencedor universal. Há adequação ao risco e à tarefa.
+
+Também há confusão entre “privado” e “gratuito versus pago”. Pagar pode comprar recursos, suporte ou termos diferentes. Pode. Não compre a conclusão sem ler. Da mesma forma, gratuito não é sinônimo de inseguro em qualquer tarefa. Para estudar um conceito com pergunta genérica, o risco é outro. O curso não demoniza ferramenta de uso geral. Ele impede que você use qualquer ferramenta para qualquer dado.
+
+Vamos falar de expectativa de confidencialidade. Quando você conversa com um colega numa sala fechada, há uma expectativa social de reserva, ainda que imperfeita. Quando você cola o mesmo conteúdo numa IA, a expectativa precisa ser substituída por leitura. A interface conversacional imita intimidade. Intimidade de interface não é cláusula de confidencialidade. Se você não leu, não presuma.
+
+Em equipes, a escolha de ambiente precisa ser comunicada com lista curta. Ferramentas aprovadas. Ferramentas proibidas para dado de cliente. Tipos de tarefa permitidos em cada uma. Sem essa lista, cada pessoa faz a própria pesquisa no meio do expediente e decide pelo costume. Costume não é avaliação de risco.
+
+Se você é profissional autônomo, a lógica se mantém em escala menor. Você é quem escolhe o ambiente para o dado do seu cliente. Leia os termos. Separe conta de estudo e conta de trabalho, se fizer sentido. Não use o mesmo histórico para rascunho público e para documento confidencial. E, se o cliente perguntar onde o material dele é processado, você precisa ter uma resposta honesta, não um “acho que fica tudo bem”.
+
+A Trustio, neste curso, aparece com um recorte estreito e verdadeiro ao que foi autorizado dizer. A Trustio é uma empresa brasileira que oferece IA privada. O site público diz que conta e histórico ficam no Brasil e que as conversas não são usadas para treinar modelos. Isso entra aqui como posicionamento público da empresa, não como garantia jurídica, e não como substituto da sua leitura de termos e contrato vigentes. Qualquer fornecedor, inclusive a Trustio, deve ser avaliado pelo que está documentado no momento do uso. Posicionamento ajuda a entender a proposta. Documento e configuração sustentam a decisão.
+
+Eu quero evitar um discurso de medo. IA pública de uso geral pode ser excelente para aprender, rascunhar com dados fictícios, traduzir um parágrafo público, estudar um tema. O problema começa quando o dado real de outra pessoa entra nesse ambiente sem critério. IA privada também não autoriza descuido. Você ainda reduz o prompt, ainda não envia senha, ainda revisa a resposta. Ambiente melhor não apaga hábito ruim.
+
+Há um teste simples de maturidade. Pergunte a si mesmo, ou à sua equipe: se um cliente pedisse para ver onde a conversa dele foi processada, vocês saberiam apontar a ferramenta, o plano e a regra de guarda? Se a resposta for não, vocês ainda estão no uso informal, mesmo que a ferramenta seja famosa ou cara.
+
+Outro teste: a ferramenta aprovada está realmente sendo usada, ou só está no slide da reunião? Aprovação sem adoção gera sombra. A sombra é o uso paralelo em conta pessoal. Combater sombra pede ferramenta utilizável, treinamento curto e regra clara, não só proibição. Proibição sem alternativa realista costuma empurrar o uso para o escondido.
+
+Há um cuidado de linguagem na hora de apresentar a escolha para a equipe. Evite dizer “esta IA é cem por cento segura” ou “nesta IA nada nunca sai”. Frase absoluta envelhece mal e contradiz o dever de ler termos. Prefira frase verificável: “esta ferramenta foi aprovada para estas tarefas, neste plano, depois da leitura destes documentos, e mesmo assim o dado enviado deve ser o mínimo”. Segurança se demonstra com medida e limite, não com slogan.
+
+Também vale separar avaliação de ferramenta e avaliação de tarefa. A mesma equipe pode usar um ambiente para chuva de ideias com tema público e outro ambiente para documento interno. Isso não é frescura. É proporcionalidade. O princípio da necessidade, que você viu na LGPD, conversa com essa proporcionalidade: o meio deve caber no risco. Usar o ambiente mais aberto para o dado mais fechado é o desenho invertido.
+
+Se você estiver comparando duas ferramentas, escreva as respostas lado a lado, mesmo que em papel. Titular da conta, retenção, exclusão, uso do conteúdo pelo fornecedor, integrações, administrador, contrato, suporte. O que ficar em branco permanece em branco. Não complete lacuna com reputação de mercado. Reputação não é cláusula. E não complete lacuna com a experiência de um colega em outro plano. Plano diferente pode ser produto diferente, na prática dos termos.
+
+Um último cuidado desta aula é o tempo. A ferramenta que você leu no mês passado pode ter mudado o termo, o plano ou o padrão de histórico. Releia quando houver mudança anunciada e também quando a tarefa mudar de risco. Passar de rascunho fictício para atendimento real é mudança de risco, mesmo que a tela seja a mesma. Ambiente adequado para uma tarefa não herda adequação automática para a tarefa seguinte.
+
+Recapitulando. IA pública e IA privada, neste curso, são atalhos: uso geral com termos padrão versus uso com mais controle e governança. Pago não é sinônimo de privado. Login corporativo não é sinônimo de privado. Os critérios práticos são identidade da conta, retenção, finalidade do fornecedor, contrato, integrações e dono interno. Leia os termos do serviço; as regras variam por produto e por plano. Material fictício e base de clientes não pedem o mesmo ambiente. Posicionamento de fornecedor, inclusive o da Trustio, não substitui documento vigente. E ambiente melhor não dispensa hábito.
+
+Na próxima aula, a gente acrescenta o eixo da hospedagem no Brasil: o que significa dizer que conta e histórico ficam no país, o que isso ajuda, e o que isso não resolve sozinho.
+
+Obrigado por ouvir. Eu te espero na aula dois do módulo três.</pre></details>
+        <details><summary>Slides da aula</summary><div class="slides"><p><b>Nota de identidade visual:</b> fundo escuro, destaque em azul, texto curto. Ritmo visual estilo NotebookLM, depois personalizado com a marca Trustio.</p>
+<h3>Slide 1 — IA pública e IA privada</h3>
+<ul>
+<li>Módulo 3, aula 1</li>
+<li>Atalhos de conversa, não selos jurídicos</li>
+<li>A pergunta: em que ambiente eu colo?</li>
+<li>Hábito e ambiente se somam</li>
+</ul>
+<h3>Slide 2 — IA pública neste curso</h3>
+<ul>
+<li>Uso geral, conta individual</li>
+<li>Termos padrão</li>
+<li>Barreira de entrada baixa</li>
+<li>Não significa conversa publicada na internet</li>
+</ul>
+<h3>Slide 3 — IA privada neste curso</h3>
+<ul>
+<li>Mais controle e governança</li>
+<li>Conta corporativa, contrato ou ambiente dedicado</li>
+<li>Pode incluir modelo local</li>
+<li>Pago não é automaticamente privado</li>
+</ul>
+<h3>Slide 4 — Critérios de conta</h3>
+<ul>
+<li>Quem é o titular</li>
+<li>Há administrador?</li>
+<li>Histórico pode ser controlado?</li>
+<li>Senha compartilhada é falha</li>
+</ul>
+<h3>Slide 5 — Retenção e termos</h3>
+<ul>
+<li>O que fica salvo</li>
+<li>Por quanto tempo</li>
+<li>Dá para apagar?</li>
+<li>Regras variam por produto e por plano</li>
+</ul>
+<h3>Slide 6 — Finalidade do fornecedor</h3>
+<ul>
+<li>Operar o serviço</li>
+<li>Segurança e revisão</li>
+<li>Melhoria ou treinamento</li>
+<li>Ler o documento, não o anúncio</li>
+</ul>
+<h3>Slide 7 — Integrações</h3>
+<ul>
+<li>Drive, e-mail, calendário</li>
+<li>Conector amplia o alcance</li>
+<li>Configuração real importa</li>
+<li>Privado mal configurado também expõe</li>
+</ul>
+<h3>Slide 8 — Exemplo de sala de aula</h3>
+<ul>
+<li>Texto fictício: risco menor</li>
+<li>Planilha real em conta pessoal: risco maior</li>
+<li>O dado muda a exigência</li>
+<li>A ferramenta sozinha não decide</li>
+</ul>
+<h3>Slide 9 — Confusões comuns</h3>
+<ul>
+<li>Privado não é só local</li>
+<li>Pago não é prova</li>
+<li>Interface íntima não é cláusula</li>
+<li>Aprovação sem uso gera sombra</li>
+</ul>
+<h3>Slide 10 — Trustio neste curso</h3>
+<ul>
+<li>Empresa brasileira de IA privada</li>
+<li>Posicionamento público do site</li>
+<li>Conta e histórico no Brasil, segundo o site</li>
+<li>Não é garantia jurídica</li>
+</ul>
+<h3>Slide 11 — Testes de maturidade</h3>
+<ul>
+<li>Vocês sabem onde o dado foi processado?</li>
+<li>A ferramenta aprovada é a usada?</li>
+<li>Há dono interno?</li>
+<li>Há lista curta de regras?</li>
+</ul>
+<h3>Slide 12 — Próximo passo</h3>
+<ul>
+<li>Ambiente não dispensa hábito</li>
+<li>Próxima aula: hospedagem no Brasil</li>
+<li>Ler termos vigentes</li>
+<li>Decidir pelo risco da tarefa</li>
+</ul></div></details>
+        <p class="small"><a class="link" href="/content/academy/ia-privada-na-pratica/m3-a1-ia-publica-e-ia-privada.md">Abrir o arquivo-fonte</a></p>
+      </article><article class="lesson" id="m3-a2-hospedagem-no-brasil">
+        <h3>Aula 2 — Hospedagem no Brasil</h3>
+        <details><summary>Roteiro de áudio para leitura em voz alta</summary><pre class="script">Olá. Esta é a segunda aula do módulo três, no curso IA privada na prática. Na aula anterior, você separou IA pública de uso geral e IA privada como atalhos de governança. Hoje entra outro eixo, que muita gente mistura com o primeiro: hospedagem no Brasil. Eu vou repetir isso porque a mistura gera decisão ruim. Um serviço pode ser privado e não estar hospedado no Brasil. Um serviço pode declarar hospedagem no Brasil e ainda assim ter termos fracos, conta mal administrada ou uso interno descuidado. Localização e controle são perguntas diferentes. As duas importam. Nenhuma substitui a outra.
+
+O que significa hospedagem, em linguagem simples? Significa onde ficam, conforme o fornecedor declara, peças do serviço: a conta, o histórico, os arquivos enviados, os registros, às vezes o processamento do modelo. Nem sempre tudo fica no mesmo lugar. A interface pode estar em português, o atendimento pode ser local, e o processamento pode ocorrer em outra jurisdição. Por isso a pergunta útil não é “o site parece brasileiro?”. A pergunta útil é “o que exatamente fica no Brasil, segundo a documentação vigente?”. Conta? Histórico? Backup? Suporte? Processamento? Logs? Se a documentação não separa essas peças, você ainda não tem o mapa.
+
+Por que empresas e pessoas se importam com isso? Há razões práticas. Contratos com clientes podem pedir guarda em determinado território. Equipes jurídicas e de compras podem preferir fornecedor com operação e documentação alinhadas ao Brasil. Titulares e parceiros podem perguntar onde o dado fica. Fuso, idioma de suporte e proximidade institucional também entram na conversa de operação. Nada disso é estatística. É critério de compra e de confiança. E há a LGPD, que organiza o tratamento de dados pessoais no Brasil. Estar atento ao local de guarda ajuda a conversa de conformidade. Não encerra essa conversa.
+
+Eu preciso ser explícito sobre o que esta aula não vai fazer. Ela não vai citar de memória artigos de transferência internacional, cláusulas padrão ou decisões de autoridade. Se o seu fluxo envia dado pessoal para fora do país, ou para fornecedor com infraestrutura distribuída, as regras específicas devem ser conferidas na lei e com orientação profissional: [VERIFICAR]. O que eu posso dizer com segurança é que “está no Brasil” não é fórmula mágica de conformidade, e “está fora” não é, por si só, a única pergunta que existe. Finalidade, necessidade, segurança, transparência e direitos do titular continuam valendo, onde quer que o dado esteja.
+
+Vamos desmontar slogans. Primeiro slogan: “a interface está em português, então os dados ficam no Brasil”. Idioma não é localização de servidor. Segundo slogan: “a empresa é brasileira, então tudo fica no Brasil”. Empresa brasileira pode usar infraestrutura em vários lugares, e empresa estrangeira pode oferecer região no Brasil. A nacionalidade da marca não substitui a declaração técnica e contratual. Terceiro slogan: “se fica no Brasil, a LGPD está automaticamente cumprida”. Não. A lei pede mais do que CEP de servidor. Pede base, princípio, direito, segurança. Quarto slogan: “se fica fora, é automaticamente ilegal”. Essa conclusão também é apressada e precisa de análise, não de reflexo. O curso não autoriza nenhuma das duas pressas.
+
+Como ler uma declaração de hospedagem? Procure documento, não só página de marketing. Veja se a frase diz “conta e histórico” ou se diz “todos os dados, inclusive processamento e backup”. Veja a data. Veja se vale para o plano que você usa. Veja se há exceção para suporte, segurança ou subprocessador. Subprocessador é outro fornecedor que o serviço usa para alguma parte da operação. Se houver lista, leia. Se não houver, pergunte. Leia os termos do serviço; as regras variam por produto e por plano. Uma frase de página inicial pode estar correta e, ainda assim, incompleta para a sua decisão.
+
+A Trustio, no recorte permitido deste curso, é uma empresa brasileira que oferece IA privada. O site público diz que conta e histórico ficam no Brasil e que as conversas não são usadas para treinar modelos. Eu apresento isso como posicionamento público da empresa, não como garantia jurídica. Se você ou a sua organização avaliarem a Trustio, façam o que fariam com qualquer fornecedor: leiam termos, contrato e documentação vigentes, confirmem o que a frase cobre e o que não cobre, e confrontem com o tipo de dado e com a política interna. Posicionamento é ponto de partida. Diligência é o caminho.
+
+Vamos a um exemplo de sala de aula, hipotético. Uma empresa fictícia de serviços quer uma IA para rascunhar respostas a clientes. O jurídico interno pede que conta e histórico fiquem no Brasil. A equipe encontra três opções. A primeira tem interface em português e não diz onde guarda nada. A segunda diz que oferece região no Brasil, mas o plano gratuito da equipe não inclui essa região. A terceira declara conta e histórico no Brasil no plano corporativo, com termos legíveis. A decisão cuidadosa não escolhe pela primeira impressão. Descarta a primeira por falta de informação, confere se a segunda realmente se aplica ao plano pretendido, e lê a terceira por inteiro, inclusive retenção, treinamento de modelo, subprocessadores e exclusão. O exemplo não cita marca real de propósito. O método é o que importa.
+
+Outro exemplo de sala de aula: um profissional autônomo atende clientes no Brasil e usa uma ferramenta porque “todo mundo usa”. Um cliente pergunta onde ficam os arquivos enviados. O profissional não sabe. Nesse momento, o problema já não é só técnico. É de transparência e de confiança. Mesmo que a resposta honesta seja “eu ainda estou verificando”, isso é melhor do que inventar localização. Inventar localização para acalmar cliente é um erro ético e pode virar problema contratual.
+
+Hospedagem no Brasil também não resolve acesso indevido. Se a senha é fraca, se o login é compartilhado, se o computador está aberto, se um ex-colaborador ainda entra, o dado pode estar no país e mesmo assim exposto. O art. 46 da LGPD fala de medidas de segurança técnicas e administrativas. Localização não substitui essas medidas. Da mesma forma, criptografia, quando existir, não substitui a pergunta de quem tem a chave e quem administra a conta.
+
+Há o tema de suporte e acesso humano. Mesmo com guarda declarada no Brasil, pode haver equipe de suporte, revisão de abuso ou operação de segurança que acesse dados em certas condições previstas nos termos. Você precisa saber se isso existe e em que hipótese. Não presuma que “hospedado aqui” significa “ninguém do fornecedor jamais acessa”. Também não presuma o contrário. Leia. Se o termo permitir acesso em hipóteses de segurança, avalie se isso é aceitável para o seu tipo de dado.
+
+Backup e retenção alongam a geografia do dado. Você apaga uma conversa na interface e o backup pode seguir um ciclo próprio, descrito ou não com clareza. Pergunte quanto tempo o apagamento leva para se completar e se o backup segue a mesma regra de local. Se a documentação silencia, registre a dúvida. Dúvida não preenchida não deve ser vendida internamente como certeza.
+
+Para pessoa física, a hospedagem no Brasil pode ser um critério de preferência, especialmente se você envia documentos pessoais. Ainda assim, o hábito do módulo um continua: envie menos, não envie senha, revise a resposta. Para empresa, o critério deve entrar na lista de compras junto com contrato, controle de acesso, auditoria, exclusão e treinamento. Comprar só pelo mapa e ignorar o uso interno é meia adoção.
+
+Vamos falar de comunicação interna. Se a empresa escolher um fornecedor porque conta e histórico ficam no Brasil, essa frase precisa chegar à equipe com limite. Não vire “pode colar qualquer coisa, porque fica no Brasil”. A equipe precisa ouvir a frase completa: a ferramenta foi aprovada para tais tarefas, com tais tipos de dado, e mesmo assim o prompt deve ser mínimo. Localização reduz algumas preocupações. Não transforma dado sensível em dado banal.
+
+E se a documentação mudar? Termos mudam. Região de hospedagem pode mudar. Subprocessador pode mudar. A escolha não é eterna. No módulo cinco a gente fala de revisão periódica. Nesta aula, fique com a ideia de que a leitura de hoje não vale para sempre. Guarde o link e a data da documentação que embasou a decisão.
+
+Há ainda a diferença entre residência do usuário e hospedagem do serviço. Você estar no Brasil não significa que o serviço guarda o dado no Brasil. O serviço declarar região no Brasil não significa que todo subprocessador está no Brasil. Cada frase precisa do seu sujeito. Quando alguém disser “fica no Brasil”, pergunte: o que fica, em qual plano, segundo qual documento, desde quando?
+
+Vamos alongar um pouco o método de leitura, porque muita decisão ruim nasce de uma leitura apressada de uma única frase. Abra a política de privacidade e os termos do plano que você realmente usa, não os do plano que aparece no anúncio. Procure as palavras conta, histórico, retenção, exclusão, região, país, transferência, subprocessador, suporte e treinamento. Anote o que o documento afirma e o que ele não afirma. Se a página de marketing for mais larga do que o termo, fique com o termo. Se o termo for mais largo do que a página de marketing, fique com o termo também. Marketing atrai. Termo obriga, na medida em que for claro e vigente.
+
+Outro ponto é o ciclo de vida do arquivo. Você envia um PDF, a ferramenta extrai texto, gera resposta e talvez guarde o original. Cada etapa pode ter regra diferente. O original pode ficar num armazenamento, o texto extraído noutro, o registro de uso noutro. Quando a documentação falar em hospedagem, pergunte se a frase cobre só a conversa visível ou também esses derivados. Derivado de dado pessoal continua sendo dado pessoal se ainda identificar alguém. Apagar a conversa e deixar o arquivo original retido não fecha o ciclo.
+
+Em compras corporativas, peça a resposta por escrito quando a decisão for relevante. Conversa comercial ajuda a entender o produto. Não substitui documento. Se o vendedor disser “fica tudo no Brasil” e o contrato silenciar, a frase oral não deve virar premissa da política interna. Guarde a proposta, o contrato e a captura datada da documentação. Isso conversa com o princípio de responsabilização e prestação de contas: a empresa precisa conseguir mostrar em que se baseou.
+
+Para pessoa física, o mesmo cuidado cabe em escala menor. Se você vai enviar documento pessoal, leia antes. Se não entender, não envie o documento real. Use pergunta genérica ou adie. Você não precisa de um departamento de compras para recusar um envio mal explicado. Recusar é uma medida de segurança simples e legítima.
+
+Há também o cuidado de não transformar hospedagem em disputa de identidade. O objetivo não é torcer por um mapa. É reduzir incerteza sobre o caminho do dado. Se um fornecedor estrangeiro documenta com clareza a região, a retenção e o contrato, essa clareza entra na avaliação. Se um fornecedor local documenta mal, a falta de clareza também entra. Preferência por operação no Brasil pode existir e ser legítima. Ela não autoriza pular a leitura.
+
+Quando a equipe técnica disser “os dados ficam na região X”, peça a tradução para operação. Quem administra a conta? O histórico do usuário comum pode ser exportado? O administrador vê o conteúdo ou só metadados? A exclusão feita pelo usuário apaga o quê? Essas perguntas ligam hospedagem a governança. Sem elas, o mapa fica bonito e o uso continua opaco.
+
+Por fim, lembre que hospedagem no Brasil não muda o hábito de minimização. Mesmo no ambiente preferido, você envia o mínimo, não envia senha, revisa a resposta e fecha o ciclo. O melhor mapa do mundo não conserta um prompt que levou a base inteira sem necessidade. Localização é uma camada. Minimização é outra. As duas precisam estar de pé ao mesmo tempo.
+
+Recapitulando. Hospedagem no Brasil é um eixo diferente de IA privada. Significa perguntar onde conta, histórico, arquivo, backup e processamento ficam, conforme documentação. Idioma, nacionalidade da marca e marketing não substituem essa leitura. Estar no Brasil não cumpre a LGPD sozinho. Transferência internacional e detalhes correlatos devem ser [VERIFICAR] quando o fluxo exigir. A Trustio declara publicamente que conta e histórico ficam no Brasil e que conversas não treinam modelos; isso é posicionamento, não garantia jurídica. Segurança de acesso continua obrigatória. E a equipe não deve ouvir “fica no Brasil” como licença para excesso.
+
+Com isso fecha o módulo três. Você já escolhe ambiente com mais critério. No módulo quatro, a gente entra em modelos locais: o que significa rodar IA no próprio computador ou em máquina da organização, quais ferramentas existem como exemplo, e quais cuidados permanecem mesmo quando o prompt não vai a um chat remoto.
+
+Obrigado por ouvir. Eu te espero na primeira aula do módulo quatro.</pre></details>
+        <details><summary>Slides da aula</summary><div class="slides"><p><b>Nota de identidade visual:</b> fundo escuro, destaque em azul, texto curto. Ritmo visual estilo NotebookLM, depois personalizado com a marca Trustio.</p>
+<h3>Slide 1 — Hospedagem no Brasil</h3>
+<ul>
+<li>Módulo 3, aula 2</li>
+<li>Eixo diferente de “IA privada”</li>
+<li>Localização e controle se somam</li>
+<li>Nenhum dos dois basta sozinho</li>
+</ul>
+<h3>Slide 2 — O que perguntar</h3>
+<ul>
+<li>Onde fica a conta?</li>
+<li>Onde fica o histórico?</li>
+<li>Onde ficam arquivo e backup?</li>
+<li>Onde ocorre o processamento?</li>
+</ul>
+<h3>Slide 3 — Por que isso importa</h3>
+<ul>
+<li>Contratos e compras</li>
+<li>Pergunta de clientes e parceiros</li>
+<li>Conversa de conformidade</li>
+<li>Critério prático, sem estatística</li>
+</ul>
+<h3>Slide 4 — O que a hospedagem não faz</h3>
+<ul>
+<li>Não cumpre a LGPD sozinha</li>
+<li>Não substitui segurança</li>
+<li>Não autoriza prompt excessivo</li>
+<li>Transferência internacional: [VERIFICAR]</li>
+</ul>
+<h3>Slide 5 — Slogans que enganam</h3>
+<ul>
+<li>Interface em português</li>
+<li>Marca brasileira</li>
+<li>“Está no Brasil, então está tudo certo”</li>
+<li>“Está fora, então é automaticamente ilegal”</li>
+</ul>
+<h3>Slide 6 — Como ler a declaração</h3>
+<ul>
+<li>Documento, não só marketing</li>
+<li>Plano contratado</li>
+<li>Data da documentação</li>
+<li>Subprocessadores e exceções</li>
+</ul>
+<h3>Slide 7 — Trustio neste curso</h3>
+<ul>
+<li>Empresa brasileira de IA privada</li>
+<li>Site: conta e histórico no Brasil</li>
+<li>Site: conversas não treinam modelos</li>
+<li>Posicionamento público, não garantia jurídica</li>
+</ul>
+<h3>Slide 8 — Exemplo de sala de aula</h3>
+<ul>
+<li>Três opções fictícias</li>
+<li>Descartar falta de informação</li>
+<li>Conferir se o plano inclui a região</li>
+<li>Ler retenção, exclusão e termos</li>
+</ul>
+<h3>Slide 9 — Acesso e backup</h3>
+<ul>
+<li>Senha e login compartilhado</li>
+<li>Suporte e hipóteses de acesso</li>
+<li>Apagar na tela pode não bastar</li>
+<li>Art. 46 continua valendo</li>
+</ul>
+<h3>Slide 10 — Comunicação interna</h3>
+<ul>
+<li>Não diga “pode colar tudo”</li>
+<li>Diga tarefas e dados permitidos</li>
+<li>Prompt mínimo continua</li>
+<li>Localização não banaliza dado sensível</li>
+</ul>
+<h3>Slide 11 — Frase com sujeito</h3>
+<ul>
+<li>O que fica no Brasil?</li>
+<li>Em qual plano?</li>
+<li>Segundo qual documento?</li>
+<li>Desde quando?</li>
+</ul>
+<h3>Slide 12 — Fechamento do módulo 3</h3>
+<ul>
+<li>Ambiente e hospedagem</li>
+<li>Próximo módulo: modelos locais</li>
+<li>Relê documentação quando mudar</li>
+<li>Decisão com mapa, não com slogan</li>
+</ul></div></details>
+        <p class="small"><a class="link" href="/content/academy/ia-privada-na-pratica/m3-a2-hospedagem-no-brasil.md">Abrir o arquivo-fonte</a></p>
+      </article></div></section><section class="s"><div class="wrap"><div class="shead"><span class="kicker">Módulo 4</span><h2>Resumo em PDF</h2></div><div class="resumo"><h2>Módulo 4 — Rodar modelos locais</h2>
+<p><b>Resumo para PDF (cerca de uma página)</b></p>
+<p>Rodar um modelo local significa executar o modelo de IA no seu computador ou em uma máquina sob controle da sua organização, em vez de enviar cada prompt a um serviço remoto de conversa. Isso pode reduzir a exposição a terceiros, porque o texto não precisa sair daquele ambiente para obter uma resposta. Não significa risco zero. O computador pode estar comprometido, o disco pode não estar criptografado, outras pessoas podem usar a mesma máquina, backups podem copiar conversas e a própria resposta ainda pode ser colada depois em um e-mail ou sistema externo.</p>
+<p>Ferramentas como Ollama, LM Studio e llama.cpp existem como exemplos de formas pelas quais pessoas rodam modelos localmente. Elas não são as únicas, e este curso não compara desempenho, qualidade de resposta nem requisitos mínimos de hardware com números. A capacidade de rodar um modelo depende do modelo escolhido, do tamanho dos arquivos, da memória disponível e da configuração da máquina. Teste no seu equipamento; não trate um exemplo de internet como garantia.</p>
+<p>Modelos locais também pedem manutenção. É preciso obter o arquivo do modelo de fonte confiável, entender a licença de uso, atualizar a ferramenta, controlar quem instala o quê e decidir se a máquina ficará só offline ou se ainda acessará a internet para outras tarefas. Um modelo local desatualizado ou baixado de origem duvidosa pode trazer risco de segurança, mesmo sem enviar o prompt a um serviço de chat.</p>
+<p>Na prática, o fluxo cuidadoso é: definir a tarefa, escolher um modelo cuja licença permita aquele uso, preparar dados com o mínimo necessário, executar no ambiente combinado, revisar a resposta e só então levar o resultado a outro sistema. Se a tarefa exigir conhecimento atualizado da internet, um modelo local sem busca pode simplesmente não ter a informação. Qualidade varia. Não invente expectativa de que “local” é sempre melhor ou sempre pior.</p>
+<p>Para pessoas, o modelo local pode servir a rascunhos, estudo e tratamento de textos que você não quer colar em um chat remoto. Para empresas, ele pode ser uma peça de um desenho maior, com política, inventário de máquinas, controle de acesso e revisão. Continua valendo a LGPD quando houver dado pessoal: finalidade, necessidade, segurança e demais princípios do art. 6º, além das medidas do art. 46.</p>
+<p>O último módulo junta hábitos, lei, escolha de ambiente e operação em um caminho de adoção empresarial.</p></div><article class="lesson" id="m4-a1-o-que-e-rodar-modelo-local">
+        <h3>Aula 1 — O que é rodar um modelo local</h3>
+        <details><summary>Roteiro de áudio para leitura em voz alta</summary><pre class="script">Olá. Bem-vindo ao módulo quatro do curso IA privada na prática. Nos módulos anteriores, você aprendeu a reduzir o que envia, a usar o vocabulário da LGPD e a escolher ambiente com mais critério, inclusive perguntando onde conta e histórico ficam. Agora a gente entra numa opção que muda o desenho técnico: rodar um modelo local. Eu vou explicar com calma, sem exigir que você instale nada para acompanhar o áudio. Se você nunca abriu um terminal, esta aula ainda é para você. O objetivo é entender o que muda, o que não muda, e quando essa opção faz sentido.
+
+Rodar um modelo local significa executar o modelo de inteligência artificial no seu computador, ou em uma máquina sob controle da sua organização, em vez de enviar cada prompt a um serviço remoto de conversa. No uso remoto, o texto sai do seu aparelho, viaja até a infraestrutura do fornecedor, o modelo responde de lá, e a resposta volta. No uso local, o modelo está disponível na máquina, e a conversa pode acontecer sem esse envio a um chat externo. Essa é a ideia central. Ela é poderosa e, ao mesmo tempo, fácil de exagerar.
+
+O exagero mais comum é este: “se é local, então é totalmente seguro”. Não é. O prompt pode não ir a um fornecedor de chat e, ainda assim, ficar gravado no disco, entrar num backup, aparecer num histórico do aplicativo, ser visto por outra pessoa que usa o mesmo computador, ou vazar se a máquina estiver comprometida. Local reduz um tipo de exposição: a exposição a um serviço remoto de conversa. Não apaga os outros tipos. Segurança continua sendo conjunto de medidas, como o art. 46 da LGPD pede quando há dado pessoal: medidas técnicas e administrativas aptas a proteger o dado.
+
+Outro exagero é achar que modelo local é sempre melhor, ou sempre pior, do que serviço em nuvem. Qualidade de resposta depende do modelo, da tarefa, da configuração e do contexto. Este curso não traz número de desempenho, ranking ou comparação de qualidade. Se alguém te mostrar um placar milagroso, trate como afirmação a verificar, não como fato deste material. Há tarefas em que um modelo local atende bem um rascunho. Há tarefas em que ele não tem informação atualizada, erra com confiança ou simplesmente não cabe na máquina. Adequação vem antes de torcida.
+
+Vamos falar do que você precisa, em termos conceituais, sem receita de instalação. Primeiro, um computador ou servidor capaz de executar o modelo escolhido. Modelos diferentes pedem recursos diferentes. Este curso não inventa requisito mínimo de memória, placa ou processador. A única frase honesta é: teste no equipamento real, com o modelo real, e veja se a execução é viável. Segundo, o arquivo do modelo, obtido de fonte confiável, com licença que permita o uso pretendido. Terceiro, um programa que carregue esse modelo e receba o seu texto. Quarto, uma decisão sobre rede: a máquina ficará isolada, ou continuará conectada para outras tarefas? Quinto, uma regra sobre quem pode usar e onde as conversas ficam salvas.
+
+Ferramentas como Ollama, LM Studio e llama.cpp existem como exemplos de formas pelas quais pessoas rodam modelos localmente. Eu cito esses nomes só como exemplos conhecidos de caminho, não como recomendação exclusiva, não como ranking e não como garantia de que vão funcionar no seu computador. Há outras ferramentas. Há interfaces gráficas e há uso por linha de comando. O que importa nesta aula é o conceito: existe software que permite carregar um modelo na máquina e conversar com ele localmente.
+
+Por que alguém escolheria isso? Uma razão é reduzir o envio de texto a terceiros. Se você precisa trabalhar um rascunho com informação que não quer colar num chat remoto, o modelo local pode ser um ambiente mais alinhado, desde que a máquina esteja sob controle adequado. Outra razão é disponibilidade sem depender da conta de um serviço externo, dentro dos limites do equipamento. Outra é aprendizado: entender que “a IA” não é só um site. Há modelo, há programa, há máquina, há licença. Essa compreensão ajuda a desfazer magia e a fazer pergunta melhor a qualquer fornecedor.
+
+Por que alguém não escolheria isso, ou não escolheria só isso? Porque manter modelo local dá trabalho. É preciso atualizar ferramenta, cuidar da origem dos arquivos, controlar acesso, pensar em backup, e aceitar limites de capacidade. Uma empresa com muitas pessoas talvez precise de servidor interno, administração e suporte. Isso já é projeto, não só instalação no notebook de alguém. Além disso, se a tarefa exige busca na internet em tempo real, um modelo local sem essa busca não vai inventar atualidade com segurança. Ele pode até inventar, e esse é o problema: resposta fluente não é prova de fato.
+
+Vamos a um exemplo de sala de aula, hipotético. Uma pessoa precisa revisar a clareza de um procedimento interno que cita nomes de colaboradores. No chat remoto não aprovado, ela não deve colar o procedimento real. Ela pode, primeiro, criar uma versão com cargos no lugar de nomes e usar a ferramenta aprovada, se houver. Se a organização tiver um ambiente local controlado, ela pode avaliar esse caminho para o texto interno, ainda assim com acesso restrito e sem transformar o notebook pessoal desprotegido em “servidor da empresa”. O exemplo mostra alternativas. Não mostra um único caminho obrigatório.
+
+Outro exemplo de sala de aula: um estudante quer resumir artigos públicos para estudar. O material é público. Um modelo local pode servir, e um serviço remoto também pode servir, conforme a preferência e os termos. O risco de dado pessoal é baixo se o artigo não traz dado de pessoa e se o estudante não cola, junto, a própria documentação pessoal. Local não é obrigatório para tudo. É uma opção de controle, útil sobretudo quando o conteúdo pede menos circulação.
+
+Licença merece um parágrafo próprio. Modelo local não significa modelo sem regra de uso. Alguns modelos permitem uso amplo. Outros restringem uso comercial ou pedem condições. Antes de usar no trabalho, leia a licença do modelo e os termos da ferramenta. Se a licença não estiver clara, não trate o arquivo como livre só porque foi fácil de baixar. Facilidade de download não é autorização.
+
+Origem do arquivo também merece parágrafo. Baixar modelo de fonte duvidosa pode trazer risco de segurança para a máquina. Prefira fonte reconhecida pelo projeto ou pela ferramenta que você usa, e desconfie de arquivo reempacotado sem procedência. Este curso não ensina a burlar proteção, não ensina a obter modelo de forma indevida e não incentiva download de origem obscura. O caminho responsável é fonte clara, licença clara e máquina atualizada.
+
+Há a questão do histórico local. Muitos aplicativos guardam conversas para sua conveniência. Conveniência local ainda é guarda. Se a conversa teve dado pessoal, o arquivo de histórico é um repositório. Ele precisa de pasta adequada, disco com proteção compatível com o risco, e regra de exclusão. Se várias pessoas usam a máquina, o histórico de uma não deve ficar aberto para as outras. Computador compartilhado sem contas separadas é um péssimo “ambiente privado”.
+
+Rede e atualização formam outro par. Uma máquina local conectada à internet continua exposta a riscos comuns de computador: phishing, programa malicioso, extensão abusiva. Rodar modelo local não vacina o sistema. Ao mesmo tempo, atualizar a ferramenta pode exigir rede. A organização precisa decidir o desenho com quem entende de segurança, em vez de improvisar isolamento pela metade. Isolar o prompt e deixar o sistema abandonado não é estratégia completa.
+
+LGPD continua no quadro quando houver dado pessoal. Rodar localmente não muda o fato de haver tratamento. A finalidade continua. A necessidade continua. Os direitos do titular continuam. Se um cliente pedir acesso ou correção, o dado que ficou só no computador de um colaborador também precisa ser encontrável pelo processo da empresa. Local sem inventário vira sombra, igual à conta pessoal informal. O módulo cinco volta a isso.
+
+Eu quero falar com quem tem medo de “não ser técnico”. Você não precisa virar administrador de sistemas para entender esta aula. Você precisa saber fazer as perguntas: o modelo roda na minha máquina ou num serviço? De onde veio o arquivo? Qual a licença? Quem acessa o computador? Onde fica o histórico? A máquina está protegida? Se a empresa for adotar, quem administra? Essas perguntas já separam curiosidade de adoção responsável.
+
+Também quero falar com quem é técnico e pode subestimar o lado humano. Instalar o modelo é só o começo. Se a equipe não souber o que pode colocar no prompt, o ambiente local vira um lugar privado para cometer o mesmo excesso, agora sem o fornecedor remoto no meio, mas ainda com risco interno. Treinamento e regra continuam. Tecnologia local não substitui cultura de mínimo necessário.
+
+Vamos detalhar o caminho do arquivo do modelo, porque ele assusta menos quando fica concreto. O modelo, para o computador, é um conjunto grande de arquivos. Esses arquivos ocupam espaço em disco. Carregar o modelo ocupa memória enquanto ele está em uso. Se a máquina não tiver recurso suficiente, a execução pode ficar lenta, falhar ou nem começar. Eu não vou dizer quanto espaço ou memória “o” modelo pede, porque isso muda conforme o modelo e a forma de execução. O hábito correto é consultar a documentação da ferramenta e do modelo, testar, e não prometer à equipe uma experiência que o equipamento ainda não mostrou.
+
+Há diferença entre baixar o modelo uma vez e conversar depois sem rede, e manter a ferramenta sempre buscando atualização ou complemento online. Algumas configurações podem enviar telemetria, verificar versão ou baixar componente. De novo: leia a documentação da ferramenta que você usa. Não presuma que “local” significa “nenhum byte jamais sai”, a menos que você tenha verificado o modo de operação. Essa verificação é parte do cuidado, não um detalhe de especialista distante.
+
+Outro ponto é o prompt de sistema e as instruções salvas. Algumas interfaces locais permitem gravar instruções permanentes, como “responda sempre em português” ou “use este procedimento interno”. Se o procedimento interno tiver dado pessoal ou regra confidencial, essa instrução salva também é guarda. Revise o que fica persistido, não só o que você digita na hora. O mesmo vale para conversas fixadas, favoritos e exportações em texto. Tudo o que permanece é arquivo.
+
+Em notebook corporativo, pergunte se a política de software permite instalar a ferramenta. Instalar por conta própria, mesmo com boa intenção de privacidade, pode violar regra de segurança e criar ambiente fora do inventário. Privacidade improvisada contra a política de máquina não é maturidade. Se a ferramenta local for desejável, o caminho é pedir avaliação, não esconder a instalação.
+
+Para quem usa computador pessoal, o cuidado é o inverso complementar: não transforme o computador da família em repositório de trabalho confidencial só porque o modelo roda local. Conta de usuário separada, bloqueio de tela e disco protegido continuam sendo o mínimo razoável. Filho, visita ou colega de casa não devem abrir o histórico de atendimento de cliente.
+
+Há um ganho pedagógico em ver a resposta local errar. Quando o modelo inventa um artigo de lei ou um número, você percebe que privacidade de ambiente não é qualidade de conteúdo. Por isso, mesmo no uso local, a revisão humana permanece. Se a tarefa for citar LGPD, confira o artigo no texto oficial. Se a tarefa for número, confira na fonte. Modelo local também alucina. Privado não significa verdadeiro.
+
+Se a organização pensar em servidor interno, o desenho cresce: quem atualiza, quem monitora, quem faz backup, quem revoga acesso, o que acontece se o disco falhar. Esta aula não desenha essa arquitetura. Ela só impede que “vamos rodar local” seja dito como se fosse um botão. Botão é o começo da conversa técnica, não o fim da conversa de governança.
+
+E um recado de expectativa: você pode terminar este módulo sem instalar nada e ainda assim ter aprendido o essencial. Saber quando o local ajuda, quando ele não resolve, e quais perguntas fazer já protege mais do que uma instalação apressada num computador sem regra. Instalação, se vier, deve vir depois da regra.
+
+Recapitulando. Modelo local é modelo executado em máquina sob seu controle, sem enviar cada prompt a um chat remoto. Isso reduz uma exposição e não zera risco. Qualidade e hardware não são prometidos aqui com números. Ollama, LM Studio e llama.cpp são exemplos de ferramentas, não ranking. Licença, origem do arquivo, histórico, acesso à máquina e proteção do sistema continuam importando. Dado pessoal continua sendo dado pessoal. E local sem regra não é governança.
+
+Na próxima aula, a gente desce para o uso cuidadoso: como pensar o fluxo de trabalho com modelo local, o que observar na prática, quais limites aceitar e como não transformar a ferramenta local em desculpa para pular política.
+
+Obrigado por ouvir. Eu te espero na aula dois do módulo quatro.</pre></details>
+        <details><summary>Slides da aula</summary><div class="slides"><p><b>Nota de identidade visual:</b> fundo escuro, destaque em azul, texto curto. Ritmo visual estilo NotebookLM, depois personalizado com a marca Trustio.</p>
+<h3>Slide 1 — O que é rodar um modelo local</h3>
+<ul>
+<li>Módulo 4, aula 1</li>
+<li>Modelo na sua máquina</li>
+<li>Sem enviar cada prompt a um chat remoto</li>
+<li>Conceito antes de instalação</li>
+</ul>
+<h3>Slide 2 — Remoto e local</h3>
+<ul>
+<li>Remoto: o texto sai ao fornecedor</li>
+<li>Local: o modelo está no ambiente controlado</li>
+<li>A viagem do dado muda</li>
+<li>O cuidado não desaparece</li>
+</ul>
+<h3>Slide 3 — O que local não garante</h3>
+<ul>
+<li>Disco e backup</li>
+<li>Histórico do aplicativo</li>
+<li>Máquina compartilhada</li>
+<li>Computador comprometido</li>
+</ul>
+<h3>Slide 4 — Sem placar inventado</h3>
+<ul>
+<li>Qualidade depende do modelo e da tarefa</li>
+<li>Este curso não traz ranking</li>
+<li>Hardware se testa no equipamento real</li>
+<li>Resposta fluente não é prova de fato</li>
+</ul>
+<h3>Slide 5 — Peças do uso local</h3>
+<ul>
+<li>Máquina capaz</li>
+<li>Arquivo do modelo</li>
+<li>Programa para executar</li>
+<li>Regra de acesso e de rede</li>
+</ul>
+<h3>Slide 6 — Exemplos de ferramentas</h3>
+<ul>
+<li>Ollama</li>
+<li>LM Studio</li>
+<li>llama.cpp</li>
+<li>Exemplos, não ranking nem garantia</li>
+</ul>
+<h3>Slide 7 — Quando faz sentido</h3>
+<ul>
+<li>Reduzir envio a terceiros</li>
+<li>Trabalhar texto que pede mais controle</li>
+<li>Entender as peças da IA</li>
+<li>Não é obrigatório para toda tarefa</li>
+</ul>
+<h3>Slide 8 — Quando pesa</h3>
+<ul>
+<li>Manutenção e atualização</li>
+<li>Limite da máquina</li>
+<li>Falta de busca atualizada</li>
+<li>Empresa grande precisa de administração</li>
+</ul>
+<h3>Slide 9 — Licença e origem</h3>
+<ul>
+<li>Download fácil não é licença</li>
+<li>Ler condições de uso</li>
+<li>Preferir fonte confiável</li>
+<li>Não obter modelo de forma indevida</li>
+</ul>
+<h3>Slide 10 — Histórico local</h3>
+<ul>
+<li>Conveniência ainda é guarda</li>
+<li>Pasta e disco importam</li>
+<li>Contas separadas</li>
+<li>Computador compartilhado não é cofre</li>
+</ul>
+<h3>Slide 11 — LGPD continua</h3>
+<ul>
+<li>Tratamento local ainda é tratamento</li>
+<li>Finalidade e necessidade</li>
+<li>Direitos do titular</li>
+<li>Inventário evita sombra</li>
+</ul>
+<h3>Slide 12 — Próxima aula</h3>
+<ul>
+<li>Perguntas antes de adotar</li>
+<li>Cultura de mínimo necessário</li>
+<li>Fluxo cuidadoso de trabalho</li>
+<li>Local não pula política</li>
+</ul></div></details>
+        <p class="small"><a class="link" href="/content/academy/ia-privada-na-pratica/m4-a1-o-que-e-rodar-modelo-local.md">Abrir o arquivo-fonte</a></p>
+      </article><article class="lesson" id="m4-a2-ferramentas-e-cuidados">
+        <h3>Aula 2 — Ferramentas e cuidados no uso local</h3>
+        <details><summary>Roteiro de áudio para leitura em voz alta</summary><pre class="script">Olá. Esta é a segunda aula do módulo quatro, no curso IA privada na prática. Na aula anterior, você entendeu o que é rodar um modelo local: executar o modelo em máquina sob seu controle, sem enviar cada prompt a um chat remoto. Você também viu que isso reduz uma exposição e não zera risco. Hoje a conversa é de uso. Como pensar o fluxo, o que observar nas ferramentas, quais cuidados repetir e como não transformar o local numa desculpa para abandonar regra.
+
+Eu não vou fazer tutorial de instalação passo a passo. Tutorial envelhece, muda conforme sistema operacional, e este curso não promete suporte técnico. O que eu vou fazer é te dar um roteiro de cuidado que continua válido mesmo quando o botão da interface mudar de lugar. Se você for instalar, siga a documentação oficial da ferramenta, leia a licença e, em empresa, peça autorização quando a política de software exigir.
+
+Comece pelo objetivo. Escreva, antes de qualquer download, a tarefa que o modelo local deve cumprir. Revisar clareza de texto interno. Resumir documento que não deve ir a chat remoto. Estudar um tema com material público. Gerar rascunho de procedimento com dados fictícios. Objetivo claro evita instalar por moda. Moda gera ferramenta abandonada, arquivo esquecido e histórico sem dono. Ferramenta abandonada com conversa antiga é risco parado no disco.
+
+Depois, escolha o caminho de execução com honestidade sobre o seu perfil. Há pessoas que preferem interface gráfica, com janela, botão e lista de modelos. Há pessoas que preferem linha de comando. Ferramentas como Ollama, LM Studio e llama.cpp existem como exemplos desses caminhos. LM Studio costuma ser lembrado por interface gráfica. Ollama costuma ser lembrado por facilitar baixar e executar modelos com comandos simples. llama.cpp costuma ser lembrado como projeto ligado à execução eficiente de certos modelos em máquina local. Eu descrevo isso em tom de exemplo, sem ranking, sem número de velocidade e sem promessa de que o seu computador vai rodar bem. Confira a documentação atual de cada projeto. Este áudio não substitui essa leitura.
+
+Em seguida, escolha o modelo com três perguntas. A licença permite o meu uso, inclusive comercial se for o caso? A fonte do arquivo é confiável? A tarefa cabe no que esse modelo faz, sem eu inventar expectativa? Se a tarefa exige conhecimento de um fato recente, um modelo local sem busca pode não ter esse fato. Se a tarefa exige citar lei, você confere no texto oficial, porque o modelo pode errar artigo. Se a tarefa exige cálculo crítico, você confere a conta. Local não dispensa verificação.
+
+Agora, o fluxo de trabalho, em prosa. Você prepara o material com o mínimo necessário, como no módulo um. Você abre a ferramenta local. Você cola ou carrega só o trecho preciso. Você pede a tarefa com limite: não invente dado, não acrescente nome, diga quando não souber. Você lê a resposta com desconfiança saudável. Você copia o resultado útil para o sistema oficial. Você decide se a conversa local precisa permanecer. Se não precisa, apaga conforme a ferramenta permitir e confere se ficou exportação solta na pasta de downloads. Esse fechamento é o mesmo hábito do uso remoto, aplicado ao disco.
+
+Vamos falar de pastas. Crie um lugar claro para modelos, outro para documentos de trabalho e outro, se necessário, para exportações. Não deixe modelo, contrato e conversa misturados na área de trabalho. Mistura dificulta backup seletivo e aumenta a chance de enviar o arquivo errado depois. Se a empresa tiver regra de pastas, siga a regra da empresa. Se não tiver, pelo menos não espalhe.
+
+Fale agora de atualização. Ferramenta local também tem falha e correção. Adiar atualização para sempre pode manter problema conhecido. Atualizar sem ler nota nenhuma também pode mudar comportamento. O meio-termo é atualizar com atenção, em momento em que você possa testar uma tarefa simples depois. Em empresa, atualização deve ter responsável. “Todo mundo atualiza quando lembrar” não é processo.
+
+Cuidado com plugins e complementos. A comunidade em volta de ferramentas locais é criativa, e isso é bom. Também é um caminho para instalar código de origem pouco clara. Cada complemento é software. Software pede fonte, permissão e necessidade. Se o complemento pede acesso amplo ao disco ou à rede, pare e pergunte por quê. Privacidade local pode ser perdida por um complemento, não pelo modelo em si.
+
+Cuidado com compartilhamento de tela e de máquina. Você pode estar com o modelo local e, ainda assim, mostrar a conversa numa chamada. Pode exportar o histórico e mandar por mensagem. Pode deixar o notebook aberto. O dado que não foi ao fornecedor remoto ainda pode ir ao colega errado, ao grupo errado ou à pessoa que passou na mesa. Ambiente local protege um trecho do caminho. O resto do caminho continua humano.
+
+Vamos a um exemplo de sala de aula, hipotético. Uma pessoa de operações quer padronizar respostas internas sobre um sistema. Ela tem um manual com nomes de administradores e telefones. No fluxo cuidadoso, ela gera uma cópia do manual sem telefones e sem nomes, só com cargos e passos. Roda o modelo local para sugerir uma versão mais clara. Confere cada passo no sistema real, porque o modelo pode inverter uma ordem. Publica a versão aprovada no repositório oficial. Apaga a conversa de teste se ela não for necessária. O modelo ajudou na redação. A conferência humana manteve a verdade. A redução do manual diminuiu exposição mesmo dentro da máquina.
+
+Outro exemplo de sala de aula: alguém baixa vários modelos “para comparar” e esquece. Meses depois, o disco está cheio, ninguém sabe a licença de cada arquivo, e um colega copia a pasta inteira para outro computador. O problema não foi a existência de modelo local. Foi falta de inventário. Inventário simples resolve: nome do modelo, fonte, licença, data, quem instalou, em qual máquina. Sem isso, a organização não sabe o que está rodando.
+
+Há limites que você deve aceitar em voz alta, para não frustrar a equipe. Modelo local pode ser mais lento. Pode recusar tarefa longa. Pode não entender um documento complexo. Pode responder bem num dia de teste e mal numa variação da tarefa. Pode não ter o mesmo recurso de anexo que um serviço remoto. Aceitar limite é maturidade. Forçar o modelo local a fazer tudo, inclusive o que ele faz mal, empurra a equipe de volta ao uso informal de outra ferramenta, agora escondido.
+
+Se a resposta local for insuficiente, a saída correta não é colar o dado real na primeira ferramenta aberta. A saída correta é reduzir ainda mais, pedir ajuda, usar a ferramenta aprovada se ela cobrir aquela tarefa, ou simplesmente fazer o trabalho sem IA. IA é meio. Não é obrigação. Essa frase vale para local e para remoto.
+
+Em empresa, modelo local precisa entrar na mesma política das outras ferramentas. Lista de máquinas autorizadas. Lista de pessoas autorizadas. Tipos de dado permitidos. Proibição de senha no prompt, que continua valendo. Regra de retenção do histórico. Procedimento se a máquina for perdida ou roubada. Se o notebook com conversas locais some, o incidente não deixa de existir só porque não havia nuvem. Perda de dispositivo é perda de acesso potencial ao que estava no dispositivo.
+
+O art. 46 da LGPD, quando houver dado pessoal, continua pedindo medidas aptas a proteger o dado. Disco sem proteção, login compartilhado e pasta aberta dificilmente conversam com esse dever. O art. 6º, princípio da segurança e da prevenção, também. E se o titular exercer direito do art. 18, a empresa precisa saber se aquele dado passou por conversa local. Por isso o inventário e a política não são enfeite de gente grande. São o que torna o local administrável.
+
+Para autônomo, a escala muda e a lógica fica. Você é o inventário. Você é a política. Você decide se o computador de trabalho está separado, se o disco está protegido, se o cliente sabe o necessário sobre o seu método, e se você confere a resposta antes de entregar. Autonomia não é desculpa para descuido com dado de outra pessoa.
+
+Quero falar de um risco de falsa tranquilidade depois da instalação. A pessoa instala, vê a conversa funcionar sem abrir o site remoto, e conclui que o problema de privacidade acabou. Aí começa a colar tudo, inclusive o que nem precisava, inclusive dado sensível, inclusive senha “porque agora é local”. Esse é o momento em que o curso precisa estar na memória. Senha não entra em prompt, local ou remoto. Dado sensível continua pedindo regra. Mínimo necessário continua. Revisão continua.
+
+Outro risco é o modelo local conectado a outras ferramentas por conta própria: leitor de pasta inteira, indexador de documentos, agente que executa ação no computador. Quanto mais o sistema local ganha permissão, mais ele se parece com um operador interno poderoso. Permissão ampla pede avaliação ampla. Não ligue leitura da pasta de clientes só porque a demonstração era impressionante.
+
+Se você for comparar respostas entre modelo local e serviço remoto, faça a comparação com material fictício. Não use a base real como laboratório. Laboratório com dado real é tratamento real. Essa frase sozinha evita muito improviso de “só um teste”.
+
+Vamos falar de documentos longos. A tentação é jogar o arquivo inteiro no modelo local porque “agora pode”. Mesmo localmente, arquivo inteiro aumenta o que fica no histórico e dificulta a revisão. Prefira capítulos, seções ou trechos. Se a ferramenta local tiver limite de contexto, um arquivo longo pode ser cortado sem você perceber, e a resposta pode ignorar a parte final. Isso é limite técnico, não mistério. Por isso, depois de resumir, confira se o resumo cobriu o trecho que importava. Resumo incompleto publicado como completo vira erro operacional.
+
+Outro cuidado é a língua e o tom. Você pode pedir resposta em português do Brasil, tom claro, sem jargão desnecessário. Isso ajuda a equipe. Não ajuda a transformar resposta em política oficial sem revisão. Texto gerado pode soar institucional e ainda assim estar errado. O carimbo de “aprovado” continua humano.
+
+Se várias pessoas forem usar a mesma máquina local, crie contas separadas no sistema operacional e, se a ferramenta permitir, históricos separados. Combinar “depois a gente apaga” não funciona quando ninguém lembra o que era de quem. Separação de conta é medida simples e concreta.
+
+Quando o modelo local for usado para código interno ou configuração de sistema, o cuidado sobe. Código pode conter chave, endereço interno, nome de cliente em comentário. Revise antes de colar, mesmo na máquina local. E nunca peça ao modelo para “testar” uma chave real. Chave real não é material de teste em ambiente nenhum.
+
+Há também o cuidado com impressão e exportação. Exportar a conversa para PDF e imprimir cria mais uma cópia. Se imprimir, trate o papel como documento interno: não deixe na impressora, não leve para casa sem regra, descarte de forma adequada. O mundo físico continua existindo depois da conversa digital.
+
+Se a ferramenta local oferecer modo de conversa por voz, lembre que voz em sala compartilhada expõe o conteúdo a quem ouve. Ditado de dado de cliente em voz alta é vazamento para o ambiente físico. Prefira texto quando houver outras pessoas por perto.
+
+Por fim, documente o que você fez no piloto pessoal ou de equipe. Qual ferramenta, qual modelo, qual fonte, qual licença, qual tipo de tarefa funcionou, qual não funcionou. Essa nota evita recomeçar do zero e ajuda a empresa a decidir se o local entra na lista aprovada. Nota honesta, sem número inventado de desempenho, já é governança em miniatura.
+
+Recapitulando. Uso local começa pelo objetivo, não pelo download. Ferramentas como Ollama, LM Studio e llama.cpp são exemplos, a conferir na documentação atual. Licença, fonte, limite do modelo e verificação da resposta continuam. O fluxo é reduzir, pedir com limite, revisar, levar ao sistema oficial e fechar o histórico. Pastas, atualização, complementos, tela compartilhada e inventário fazem parte do cuidado. Empresa precisa de política e procedimento de perda de máquina. E instalar local não autoriza colar senha nem dado excessivo.
+
+Com isso fecha o módulo quatro. Você já tem uma opção a mais de ambiente. No módulo cinco, a gente junta tudo no nível da empresa: inventário, política, escolha de ferramenta, treinamento, incidente e revisão. Adoção segura é processo, não só ferramenta.
+
+Obrigado por ouvir. Eu te espero na primeira aula do módulo cinco.</pre></details>
+        <details><summary>Slides da aula</summary><div class="slides"><p><b>Nota de identidade visual:</b> fundo escuro, destaque em azul, texto curto. Ritmo visual estilo NotebookLM, depois personalizado com a marca Trustio.</p>
+<h3>Slide 1 — Ferramentas e cuidados no uso local</h3>
+<ul>
+<li>Módulo 4, aula 2</li>
+<li>Uso, não tutorial de botão</li>
+<li>Documentação oficial na instalação</li>
+<li>Regra antes da moda</li>
+</ul>
+<h3>Slide 2 — Comece pelo objetivo</h3>
+<ul>
+<li>Qual tarefa o modelo deve cumprir?</li>
+<li>Evite instalar por moda</li>
+<li>Ferramenta abandonada também é risco</li>
+<li>Histórico sem dono fica no disco</li>
+</ul>
+<h3>Slide 3 — Exemplos de caminho</h3>
+<ul>
+<li>Ollama</li>
+<li>LM Studio</li>
+<li>llama.cpp</li>
+<li>Sem ranking e sem promessa de hardware</li>
+</ul>
+<h3>Slide 4 — Escolha do modelo</h3>
+<ul>
+<li>Licença permite o uso?</li>
+<li>A fonte é confiável?</li>
+<li>A tarefa cabe no modelo?</li>
+<li>Fato e lei se conferem na fonte</li>
+</ul>
+<h3>Slide 5 — Fluxo cuidadoso</h3>
+<ul>
+<li>Reduza o material</li>
+<li>Peça com limite</li>
+<li>Revise a resposta</li>
+<li>Leve ao sistema oficial e feche o histórico</li>
+</ul>
+<h3>Slide 6 — Pastas e atualização</h3>
+<ul>
+<li>Separe modelo, trabalho e exportação</li>
+<li>Atualize com responsável</li>
+<li>Teste depois de atualizar</li>
+<li>Evite complemento de origem obscura</li>
+</ul>
+<h3>Slide 7 — O caminho humano</h3>
+<ul>
+<li>Compartilhamento de tela</li>
+<li>Exportação por mensagem</li>
+<li>Notebook aberto</li>
+<li>Local não protege o reenvio</li>
+</ul>
+<h3>Slide 8 — Exemplo de sala de aula</h3>
+<ul>
+<li>Manual sem nomes e telefones</li>
+<li>Modelo local sugere clareza</li>
+<li>Conferência no sistema real</li>
+<li>Publicação no repositório oficial</li>
+</ul>
+<h3>Slide 9 — Inventário mínimo</h3>
+<ul>
+<li>Nome do modelo</li>
+<li>Fonte e licença</li>
+<li>Data e responsável</li>
+<li>Máquina em que roda</li>
+</ul>
+<h3>Slide 10 — Limites aceitáveis</h3>
+<ul>
+<li>Pode ser mais lento</li>
+<li>Pode falhar em tarefa longa</li>
+<li>Não force o local a fazer tudo</li>
+<li>Sem IA também é opção</li>
+</ul>
+<h3>Slide 11 — Empresa e perda de máquina</h3>
+<ul>
+<li>Política igual às outras ferramentas</li>
+<li>Pessoas e máquinas autorizadas</li>
+<li>Notebook perdido é incidente</li>
+<li>Direitos do titular pedem rastreio</li>
+</ul>
+<h3>Slide 12 — Fechamento do módulo 4</h3>
+<ul>
+<li>Local não autoriza excesso</li>
+<li>Senha continua fora do prompt</li>
+<li>Comparação só com dado fictício</li>
+<li>Próximo módulo: adoção na empresa</li>
+</ul></div></details>
+        <p class="small"><a class="link" href="/content/academy/ia-privada-na-pratica/m4-a2-ferramentas-e-cuidados.md">Abrir o arquivo-fonte</a></p>
+      </article></div></section><section class="s"><div class="wrap"><div class="shead"><span class="kicker">Módulo 5</span><h2>Resumo em PDF</h2></div><div class="resumo"><h2>Módulo 5 — Adoção segura de IA privada na empresa</h2>
+<p><b>Resumo para PDF (cerca de uma página)</b></p>
+<p>Adotar IA privada com segurança começa antes da ferramenta. A empresa precisa saber quem já usa IA, para quais tarefas, com quais dados e em quais contas. Sem esse inventário, a política vira texto genérico e o uso informal continua. O mapeamento pode ser simples: área, tarefa, tipo de dado, ferramenta atual, se há dado pessoal e se o uso foi aprovado.</p>
+<p>Em seguida, classifique o que pode entrar em um prompt. Uma regra mínima separa dados fictícios ou públicos, dados internos de baixo risco, dados pessoais de clientes ou colaboradores e dados sensíveis ou altamente confidenciais. Quanto maior o risco, mais restrito deve ser o ambiente. Dado sensível, nos termos do art. 11 da LGPD, não deve ir para ferramenta não aprovada. Senhas, chaves e segredos de sistema ficam fora de qualquer prompt.</p>
+<p>A escolha da ferramenta vem depois do risco, não antes. Leia os termos do serviço; as regras variam por produto e por plano. Verifique conta corporativa, retenção, acesso, exclusão, local declarado de guarda e se há contrato adequado ao papel da empresa como controladora ou operadora, conforme o caso. A Trustio se posiciona publicamente como empresa brasileira de IA privada; o site diz que conta e histórico ficam no Brasil e que conversas não treinam modelos. Trate isso como posicionamento a conferir na documentação vigente, não como garantia jurídica automática.</p>
+<p>A implantação pede dono interno, lista de ferramentas aprovadas, orientação escrita em linguagem clara, treinamento curto e canal para dúvida. O art. 46 da LGPD exige medidas de segurança técnicas e administrativas. Política sem prática não cumpre esse espírito. Também é preciso combinar o que fazer quando alguém colar dado demais: interromper, registrar o incidente conforme o procedimento interno e corrigir o fluxo. Prazos e deveres específicos de comunicação de incidente devem ser conferidos: [VERIFICAR].</p>
+<p>Governança não é reunião infinita. É revisão periódica: a ferramenta ainda é a mesma? Os termos mudaram? Surgiu conector novo? A equipe está usando conta pessoal? Os direitos do titular, no art. 18, conseguem ser atendidos se um dado pessoal passou por um fluxo com IA? O princípio da responsabilização e prestação de contas, no art. 6º, pede que a empresa consiga explicar o que faz.</p>
+<p>O certificado deste curso, se você for aprovado no quiz, é certificado de curso livre e não é reconhecido pelo MEC. Ele marca estudo, não conformidade legal. A adoção segura continua sendo trabalho da organização, com profissionais quando o risco exigir.</p></div><article class="lesson" id="m5-a1-diagnostico-e-politica-de-uso">
+        <h3>Aula 1 — Diagnóstico e política de uso</h3>
+        <details><summary>Roteiro de áudio para leitura em voz alta</summary><pre class="script">Olá. Bem-vindo ao módulo cinco, o último do curso IA privada na prática. Até aqui você construiu cuidado pessoal: ver o que vaza, criar hábitos, usar o vocabulário da LGPD, distinguir ambientes, perguntar sobre hospedagem e entender modelos locais. Agora a pergunta é de empresa. Como uma organização adota IA privada com segurança, sem fingir que um comunicado resolve o uso real? Nesta aula, o foco é diagnóstico e política. Na próxima, implantação, treinamento, incidente e revisão.
+
+Adoção segura começa antes da ferramenta. Se a empresa escolhe um produto na segunda e escreve a política na sexta, o uso informal já terá criado caminho. Se a empresa proíbe tudo sem olhar o que as pessoas já fazem, o uso informal também continua, só que escondido. O primeiro movimento maduro é enxergar. Diagnóstico não é auditoria teatral. É um inventário honesto do que já acontece.
+
+Como fazer esse inventário sem transformar a semana numa burocracia infinita? Comece por áreas e tarefas, não por marcas. Atendimento usa IA para rascunhar resposta? Comercial usa para proposta? RH usa para descrição de vaga? Financeiro usa para explicar planilha? Operações usa para resumir chamado? Para cada uso, anote quem faz, com que frequência aproximada se souber, qual ferramenta, se a conta é pessoal ou da empresa, que tipo de dado entra, e se existe aprovação. Não invente número de usuários. Não invente percentual. Se você não mediu, escreva “não medido”. Honestidade de diagnóstico vale mais do que painel bonito.
+
+O inventário precisa incluir sombra. Sombra é o uso que ninguém declarou: extensão de navegador, aplicativo no celular, conta pessoal, modelo local instalado sem aviso, transcrição automática de reunião. Se o diagnóstico só ouvir quem já está confortável em admitir, ele sai incompleto. Por isso o tom da coleta importa. Se a empresa começar punindo quem responde, as respostas somem. Nesta fase, o objetivo é mapa, não caça. Correção vem depois, com regra clara e alternativa viável.
+
+Classifique o dado que aparece no inventário. Uma classificação mínima, suficiente para começar, separa quatro faixas. Primeira: material público ou fictício. Segunda: informação interna de baixo risco, sem dado pessoal. Terceira: dado pessoal de cliente, colaborador, candidato ou fornecedor pessoa física. Quarta: dado pessoal sensível, segredo de sistema e informação altamente confidencial. A faixa não precisa ser perfeita no primeiro dia. Precisa ser compreensível. Quanto maior o risco, mais restrito o ambiente e mais explícita a aprovação.
+
+Aqui a LGPD volta como bússola, não como enfeite. Se há dado pessoal, há tratamento. O art. 5º ajuda a reconhecer o que é dado pessoal e o que é sensível. O art. 6º pede finalidade, necessidade, transparência, segurança, prevenção e prestação de contas, entre outros princípios. O art. 7º e, se for o caso, o art. 11 lembram que o tratamento precisa de hipótese adequada. O art. 18 lembra que o titular tem direitos, e a empresa só atende se souber onde o dado circulou. O art. 46 pede medidas de segurança técnicas e administrativas. Política de IA que ignora esses pontos vira texto de gaveta.
+
+Com o mapa na mão, a política pode nascer curta. Política curta é mais lida. Ela deve dizer, em linguagem de operação, quais ferramentas estão aprovadas, para quais tarefas, com quais faixas de dado. Deve dizer o que é proibido em qualquer ferramenta: senha, token, chave, código de autenticação. Deve dizer que dado de cliente não entra em conta pessoal. Deve dizer que dado sensível não entra em ferramenta não aprovada e, de preferência, não entra em prompt se a tarefa puder ser feita sem ele. Deve dizer onde pedir dúvida. Deve dizer o que fazer se alguém colar dado demais. Deve dizer que termos de fornecedor precisam ser lidos e que as regras variam por produto e por plano.
+
+Evite política que só diz “use com responsabilidade”. Responsabilidade sem exemplo não muda clique. Prefira frases observáveis. “Não cole planilha de clientes.” “Use marcador no lugar de nome.” “Não ligue conector de e-mail sem aprovação.” “Não instale ferramenta local fora da lista.” Frase observável pode ser treinada e verificada. Frase abstrata só pode ser citada.
+
+A política também precisa de dono. Alguém, ou um grupo pequeno, aprova ferramenta, atualiza a lista e responde dúvida. Sem dono, cada área inventa a própria regra. Em empresa pequena, o dono pode ser a própria pessoa que opera e decide, desde que isso esteja claro. Em empresa maior, pode haver segurança, jurídico, operações e liderança. O desenho varia. A ausência de dono não varia: ela sempre atrapalha.
+
+Vamos a um exemplo de sala de aula, hipotético. Uma empresa fictícia de serviços descobre, no inventário, que o atendimento cola mensagens reais em três ferramentas diferentes, todas em conta pessoal, e que o comercial usa IA só para revisar texto de proposta com nomes trocados. A política inicial não precisa resolver o universo. Ela pode aprovar, depois de leitura de termos, um ambiente para rascunho com dado reduzido, proibir conta pessoal para dado de cliente, exigir revisão humana antes do envio ao cliente, e abrir um canal de dúvida. O comercial já está perto da regra. O atendimento precisa de alternativa e treinamento. O exemplo mostra prioridade. Não mostra uma empresa real.
+
+Outro exemplo de sala de aula: a liderança quer “IA em tudo” até o fim do mês. O diagnóstico mostra que não há inventário, não há ferramenta aprovada e não há regra de dado sensível. Nesse caso, a pressa é o risco. Melhor um piloto estreito, com tarefa definida e dado mínimo, do que uma liberação ampla. Piloto não é medo. É método. Ampliar depois, com o que se aprendeu, é mais seguro do que recolher um uso espalhado.
+
+A escolha da ferramenta, que a próxima aula aprofunda, já começa aqui como critério, não como paixão de marca. A empresa pergunta: esta ferramenta cabe nas tarefas do inventário? Os termos do plano corporativo estão claros? Há administrador? Há retenção configurável? Onde a documentação diz que conta e histórico ficam? Há contrato adequado? Leia os termos do serviço; as regras variam por produto e por plano. A Trustio, no recorte deste curso, é empresa brasileira que oferece IA privada; o site público diz que conta e histórico ficam no Brasil e que conversas não são usadas para treinar modelos. Isso é posicionamento a conferir na documentação vigente, como se faria com qualquer fornecedor, não garantia jurídica automática.
+
+Política também fala de papéis. Quem usa. Quem aprova. Quem administra conta. Quem atende pedido de titular. Quem recebe aviso de incidente. Se esses papéis não existirem no papel, eles vão existir no improviso, e improviso em proteção de dados costuma chegar tarde. Não é preciso criar departamento novo numa empresa pequena. É preciso nomear responsabilidade.
+
+Há um ponto de transparência interna. A equipe precisa saber que a empresa pode registrar uso da ferramenta corporativa, se isso estiver nos termos e na política, e precisa saber o que não deve fazer. Vigilância sem regra clara gera desconfiança. Regra clara sem nenhum acompanhamento gera sombra. O equilíbrio é dizer o que é monitorado, por quê, e quem acessa, sem transformar o trabalho em suspeita permanente. O detalhe jurídico de monitoramento de colaborador deve ser conferido com orientação: [VERIFICAR]. A aula só impede o extremo do silêncio e o extremo do excesso.
+
+Inclua na política o uso de modelo local, se ele for permitido. Máquina autorizada, pessoa autorizada, origem do modelo, licença, proibição de dado fora da faixa aprovada, regra de histórico. Se modelo local não for permitido ainda, diga isso. Silêncio vira instalação caseira.
+
+Inclua celular e reunião. Transcrição automática, assistente de chamada, gravação. Muita exposição nasce fora do chat clássico. Se a política só fala de “prompt”, a equipe vai achar que o resto está liberado. Nomeie os canais.
+
+E inclua o direito de parar. Qualquer pessoa deve poder recusar um pedido interno do tipo “cola essa base aí e vê o que a IA fala”. Recusar excesso não é falta de colaboração. É cumprimento da política. Liderança que pune a recusa destrói a política no primeiro dia.
+
+Vamos detalhar como conduzir a conversa de diagnóstico com a equipe, porque o método de coleta muda a qualidade do mapa. Em vez de perguntar “você usa IA de forma irregular?”, pergunte “em quais tarefas a IA já ajuda ou já foi tentada?”. A primeira pergunta convida à defesa. A segunda convida ao relato. Peça exemplos de tarefa, não confissão. Anote ferramenta, tipo de conta e tipo de dado. Se a pessoa não lembrar o nome da ferramenta, anote “não identificado” e siga. Diagnóstico incompleto e honesto ainda é melhor do que diagnóstico inventado.
+
+Separe uso desejado de uso atual. A equipe pode querer IA para uma tarefa e ainda não ter ferramenta adequada. Esse desejo entra no mapa como demanda, não como autorização. Demanda ajuda a priorizar o piloto. Autorização só vem depois da leitura de termos e da classificação do dado. Misturar desejo com permissão é um erro comum de reunião de inovação.
+
+Inclua fornecedores e prestadores no diagnóstico, quando eles operam em nome da empresa. Se um terceiro atende clientes e usa IA com esses dados, o fluxo continua sendo da operação, mesmo que a mão seja externa. O contrato e a instrução precisam ser olhados. O detalhe jurídico dessa relação deve ser conferido: [VERIFICAR]. Na operação, o mínimo é saber se o terceiro usa IA e com quais dados.
+
+A política deve ter data e versão. Sem versão, ninguém sabe qual texto vale. Quando a lista de ferramentas mudar, a versão muda e a equipe é avisada. Política eterna e invisível não governa. Política datada pode ser revista.
+
+Escreva também o que a política não é. Ela não é autorização para tratar qualquer dado. Ela não é parecer de conformidade. Ela não substitui contrato com cliente. Ela não autoriza decisão automática sobre pessoa. Dizer o limite do documento evita que a equipe leia a política como cheque em branco.
+
+Se houver estagiário, temporário ou prestador com acesso curto, a regra vale igual. Acesso curto não é acesso leve. Muitas exposições acontecem justamente em quem chegou agora e copiou o atalho que viu. Por isso a política precisa ser entregue no primeiro dia, com o mesmo exemplo concreto do treinamento.
+
+Pense no canal de dúvida com prazo interno razoável, sem inventar prazo legal. Se a dúvida fica dias sem resposta, a pessoa decide sozinha. Dono da política que não responde fabrica sombra. Mesmo um “por enquanto, não use dado real nessa tarefa” já é resposta útil.
+
+Por fim, teste a política com uma pessoa que não participou da escrita. Peça para ela dizer, com as próprias palavras, o que pode e o que não pode. Se ela não conseguir, o texto ainda está abstrato. Clareza se verifica na boca de quem vai cumprir, não só na satisfação de quem escreveu.
+
+Guarde o inventário junto da política, com data. Daqui a alguns meses, a empresa vai precisar comparar o mapa antigo com o uso atual. Sem o mapa antigo, a revisão vira impressão. Com o mapa, dá para ver se a sombra diminuiu, se surgiu ferramenta nova e se alguma área ficou de fora do treinamento. Diagnóstico não é evento único. É a primeira foto de um acompanhamento.
+
+Se o inventário mostrar que ninguém usa IA ainda, a política continua útil. Ela define o caminho antes do primeiro uso espalhado. É mais fácil nascer com regra do que recolher hábito depois. Mesmo numa empresa que está só avaliando, escreva a faixa de dados e a proibição de senha. Essas duas frases já evitam o erro mais caro do começo.
+
+Recapitulando. Adoção segura começa por inventário honesto, inclusive do uso sombra. Classifique dados em faixas compreensíveis. Use a LGPD como bússola: dado pessoal, princípios, hipóteses, direitos e segurança. Escreva política curta, com frases observáveis, dono nomeado e canal de dúvida. Não comece pela ferramenta. Não libere tudo por pressa. Leia termos, porque as regras variam por produto e por plano. Inclua celular, reunião e modelo local. E proteja quem recusa colar dado demais.
+
+Na próxima aula, a gente fala de implantação: piloto, treinamento, rotina de incidente, atendimento a titular e revisão periódica. Política sem implantação é cartaz. Implantação sem política é improviso.
+
+Obrigado por ouvir. Eu te espero na última aula do curso.</pre></details>
+        <details><summary>Slides da aula</summary><div class="slides"><p><b>Nota de identidade visual:</b> fundo escuro, destaque em azul, texto curto. Ritmo visual estilo NotebookLM, depois personalizado com a marca Trustio.</p>
+<h3>Slide 1 — Diagnóstico e política de uso</h3>
+<ul>
+<li>Módulo 5, aula 1</li>
+<li>Adoção começa antes da ferramenta</li>
+<li>Ver o uso real</li>
+<li>Evitar proibição vazia e liberação cega</li>
+</ul>
+<h3>Slide 2 — Inventário por tarefa</h3>
+<ul>
+<li>Área e tarefa</li>
+<li>Ferramenta e tipo de conta</li>
+<li>Tipo de dado</li>
+<li>Se não mediu, escreva “não medido”</li>
+</ul>
+<h3>Slide 3 — Uso sombra</h3>
+<ul>
+<li>Conta pessoal</li>
+<li>Extensão e celular</li>
+<li>Transcrição de reunião</li>
+<li>Modelo local sem aviso</li>
+</ul>
+<h3>Slide 4 — Faixas de dado</h3>
+<ul>
+<li>Público ou fictício</li>
+<li>Interno de baixo risco</li>
+<li>Dado pessoal</li>
+<li>Sensível, segredo e altamente confidencial</li>
+</ul>
+<h3>Slide 5 — LGPD como bússola</h3>
+<ul>
+<li>Arts. 5º e 6º</li>
+<li>Arts. 7º e 11</li>
+<li>Art. 18</li>
+<li>Art. 46</li>
+</ul>
+<h3>Slide 6 — Política curta</h3>
+<ul>
+<li>Ferramentas aprovadas</li>
+<li>Tarefas e faixas permitidas</li>
+<li>Proibições observáveis</li>
+<li>Canal de dúvida</li>
+</ul>
+<h3>Slide 7 — Frases que funcionam</h3>
+<ul>
+<li>Não cole planilha de clientes</li>
+<li>Não envie senha ou token</li>
+<li>Não ligue conector sem aprovação</li>
+<li>“Use com responsabilidade” não basta</li>
+</ul>
+<h3>Slide 8 — Dono e papéis</h3>
+<ul>
+<li>Quem aprova</li>
+<li>Quem administra</li>
+<li>Quem atende titular</li>
+<li>Quem recebe incidente</li>
+</ul>
+<h3>Slide 9 — Exemplo de sala de aula</h3>
+<ul>
+<li>Atendimento em conta pessoal</li>
+<li>Comercial já reduz nomes</li>
+<li>Piloto estreito</li>
+<li>Alternativa antes de punição</li>
+</ul>
+<h3>Slide 10 — Escolha com leitura</h3>
+<ul>
+<li>Termos do plano real</li>
+<li>Administrador e retenção</li>
+<li>Local declarado de guarda</li>
+<li>Regras variam por produto e plano</li>
+</ul>
+<h3>Slide 11 — O que a política deve nomear</h3>
+<ul>
+<li>Celular e reunião</li>
+<li>Modelo local</li>
+<li>Direito de recusar excesso</li>
+<li>Monitoramento: [VERIFICAR] o detalhe jurídico</li>
+</ul>
+<h3>Slide 12 — Próxima aula</h3>
+<ul>
+<li>Política sem implantação é cartaz</li>
+<li>Piloto e treinamento</li>
+<li>Incidente e revisão</li>
+<li>Última aula do curso</li>
+</ul></div></details>
+        <p class="small"><a class="link" href="/content/academy/ia-privada-na-pratica/m5-a1-diagnostico-e-politica-de-uso.md">Abrir o arquivo-fonte</a></p>
+      </article><article class="lesson" id="m5-a2-implantacao-e-governanca">
+        <h3>Aula 2 — Implantação e governança</h3>
+        <details><summary>Roteiro de áudio para leitura em voz alta</summary><pre class="script">Olá. Esta é a última aula do curso IA privada na prática. Na aula anterior, você viu diagnóstico e política: inventário, faixas de dado, frases observáveis e dono da regra. Hoje a conversa é implantação e governança. Como tirar a política do papel, como treinar sem teatro, o que fazer quando algo der errado, e como revisar sem abandonar o tema depois da primeira semana.
+
+Implantar começa por um piloto estreito. Escolha uma tarefa real, com risco compreendido, e um grupo pequeno. Por exemplo, rascunho de resposta interna com dado reduzido, ou revisão de texto público. Evite começar pela base completa de clientes. Evite começar por dado sensível. O piloto serve para testar ferramenta, linguagem da política, tempo de revisão humana e dúvidas da equipe. Se o piloto já exige exceção demais, a regra ainda não está pronta.
+
+Antes de ligar o piloto, confira a ferramenta no plano real. Conta corporativa criada. Administrador definido. Pessoas do piloto com acesso individual, sem senha compartilhada. Histórico e retenção configurados conforme a decisão. Conectores desligados, a menos que tenham sido aprovados. Termos lidos. Leia os termos do serviço; as regras variam por produto e por plano. Se a empresa avalia a Trustio, lembre o recorte deste curso: empresa brasileira de IA privada, com posicionamento público de que conta e histórico ficam no Brasil e de que conversas não são usadas para treinar modelos. Confira a documentação vigente. Posicionamento não substitui configuração nem contrato.
+
+Treinamento precisa ser curto e concreto. Mostre um prompt ruim e um prompt reduzido. Mostre o que nunca entra: senha, token, dado sensível fora de fluxo aprovado. Mostre onde está a lista de ferramentas. Mostre como pedir dúvida. Mostre como avisar se colou demais. Treinamento de uma hora com exemplo vale mais do que um vídeo genérico que ninguém relaciona com o próprio trabalho. Repita o essencial na integração de gente nova. Hábito se perde quando só a turma antiga ouviu a regra.
+
+Durante o piloto, recolha dúvidas, não só elogios. Se a ferramenta aprovada for lenta demais ou confusa, a sombra volta. Governança que ignora usabilidade fabrica uso informal. Ajuste o processo. Às vezes o problema não é a pessoa. É a alternativa oficial ruim. Corrigir a alternativa é medida de segurança, porque reduz o incentivo ao atalho.
+
+Defina o que é sucesso do piloto sem inventar métrica milagrosa. Sucesso pode ser: a equipe usou só a ferramenta aprovada naquela tarefa; os prompts do piloto não levaram dado além da faixa combinada; as dúvidas foram respondidas; a revisão humana aconteceu antes do envio externo. Se você não mediu qualidade de resposta com método, não invente percentual de ganho. Diga o que observou. Honestidade de piloto evita expansão baseada em impressão.
+
+Quando o piloto estiver estável, amplie por tarefa, não por entusiasmo. Cada nova tarefa passa pelo mesmo crivo: finalidade, tipo de dado, mínimo necessário, ferramenta, revisão, registro. Ampliar é repetir o método, não abandoná-lo porque “agora todo mundo já sabe”. Todo mundo não sabe, e gente nova chega.
+
+Vamos falar de incidente, com cuidado para não inventar prazo. Incidente, aqui, é qualquer situação em que dado saiu da regra: prompt com planilha real em conta pessoal, anexo enviado à ferramenta errada, histórico compartilhado, notebook com conversas perdido, conector lendo caixa de e-mail sem aprovação. O primeiro passo é conter: parar o uso, trocar senha se houver segredo exposto, apagar o que a ferramenta permitir, revogar acesso, recolher compartilhamento. O segundo passo é avisar o dono interno, sem esconder. O terceiro é registrar o que se sabe: o que foi enviado, para onde, quando, quem. O quarto é corrigir a causa: falta de alternativa, política obscura, pressa, conector. Deveres específicos de comunicação a autoridade ou a titular, prazos e formulários devem ser conferidos na lei e na regulamentação: [VERIFICAR]. Esta aula não inventa esse detalhe. Ela insiste em contenção, aviso interno e correção.
+
+Não humilhe quem avisou. Se a empresa pune o aviso, o próximo incidente fica escondido. Trate a pessoa com seriedade, corrija o fluxo e reserve sanção para má-fé ou reincidência deliberada, conforme a política de gente da empresa. Cultura de aviso cedo reduz dano. Cultura de medo aumenta sombra.
+
+Direitos do titular precisam de caminho durante a implantação, não depois do primeiro pedido difícil. Se um cliente pede acesso, correção ou informação sobre tratamento, a equipe de atendimento deve saber para onde encaminhar. O art. 18 lista direitos. O processo interno precisa dizer quem responde, onde procurar o dado, inclusive em ferramenta de IA, e como registrar o atendimento. Prazo e forma de resposta devem ser conferidos: [VERIFICAR]. O que a operação já pode fazer é não deixar o pedido parado porque “isso é com o jurídico” e ninguém sabe o fluxo.
+
+Governança é revisão periódica. Marque um ritmo possível: por exemplo, uma conversa curta a cada ciclo combinado pela empresa. Nessa revisão, pergunte: a lista de ferramentas ainda é a real? Os termos mudaram? Surgiu conector novo? Alguém instalou modelo local? A faixa de dado está sendo respeitada? Houve incidente? O treinamento de gente nova aconteceu? A documentação de hospedagem ainda diz o mesmo? Revisão não é reunião longa. É checagem. Sem checagem, a política envelhece e o uso muda sozinho.
+
+Guarde evidência simples. Data da leitura dos termos. Nome do plano. Decisão de aprovação. Lista de pessoas treinadas. Registro de incidente. Isso conversa com o princípio de responsabilização e prestação de contas do art. 6º. Não é preciso um sistema caro para começar. É preciso não depender só da memória de uma pessoa que pode sair de férias ou da empresa.
+
+Fale de fornecedor com disciplina. Contrato, contato de suporte, procedimento de exclusão, lista de subprocessadores quando houver. Se o fornecedor mudar termo de forma relevante, a aprovação precisa ser reaberta. Aprovação antiga não cobre produto novo. Mudança de plano também pode mudar regra. Governança inclui reler.
+
+Se a empresa usar modelo local, a governança inclui máquinas. Inventário de instalação, licença, atualização, perda ou roubo de dispositivo, exclusão de histórico. Modelo local sem dono de máquina é sombra com outro nome. Se a empresa usar só serviço remoto aprovado, a governança inclui contas. Desligamento de colaborador precisa cortar acesso. Conta órfã é porta aberta.
+
+Vamos a um exemplo de sala de aula, hipotético. Depois do piloto, a empresa fictícia amplia o uso para o atendimento, com mensagens reduzidas e ferramenta aprovada. Na segunda semana, alguém cola um print com documento de cliente. A pessoa avisa. O dono interno orienta a exclusão possível, registra o fato, reforça o exemplo no time e ajusta o modelo de prompt para lembrar “sem print de documento”. Não há estatística neste exemplo. Há método: aviso, contenção, registro, correção, reforço. Esse método é governança no tamanho do dia a dia.
+
+Outro exemplo de sala de aula: a revisão periódica descobre que o termo do fornecedor mudou a regra de retenção. A empresa relê, decide se mantém a aprovação, atualiza a política e avisa a equipe. Ninguém trata a mudança como detalhe invisível. Relê é trabalho. Ignorar é risco.
+
+Há um papel da liderança que não se delega por completo. Líder que cola dado demais em público ensina que a política é para os outros. Líder que pergunta “esse prompt precisa desse nome?” ensina o contrário. Governança aparece no exemplo, não só no documento.
+
+Para empresa pequena, governança cabe numa pasta e numa rotina. Inventário. Política de uma ou duas páginas. Lista de ferramentas. Registro de incidentes. Revisão marcada no calendário. Para empresa maior, os mesmos ossos ganham mais gente e mais sistema. O erro é achar que, sem sistema caro, nada pode começar. O outro erro é achar que, com sistema caro, o hábito acontece sozinho.
+
+Durante a implantação, cuide da comunicação com clientes e titulares quando o fluxo mudar de forma relevante. Se a empresa passa a usar IA num atendimento que trata dado pessoal, a transparência pede avaliação do que precisa ser informado e como. Eu não vou redigir o aviso da sua empresa. Vou dizer que silêncio total sobre um fluxo novo e relevante dificilmente conversa com o princípio da transparência do art. 6º. O texto e o momento do aviso devem ser definidos com orientação adequada: [VERIFICAR].
+
+Cuide também da qualidade da resposta que chega ao cliente. Implantar IA sem revisão humana em mensagem externa é risco de erro e de dado incorreto. Qualidade dos dados é princípio da LGPD. Uma resposta gerada que troca prazo, valor ou condição pode causar dano mesmo sem vazamento. Governança de IA privada não é só confidencialidade. É também não tratar a saída do modelo como verdade automática.
+
+Defina quem pode publicar prompt modelo para a equipe. Prompt modelo ajuda, mas prompt modelo ruim espalha erro. Alguém revisa o modelo, tira dado real de exemplo e guarda a versão aprovada. Exemplo de treinamento deve ser fictício. Usar caso real de cliente como material de aula interna é exposição desnecessária.
+
+Se o piloto envolver mais de uma área, nomeie um ponto focal em cada área. O dono da política não consegue ver o uso cotidiano sozinho. O ponto focal recolhe dúvida, observa desvio e leva para a revisão. Sem ponto focal, a governança fica longe da mesa de trabalho.
+
+Planeje o desligamento. Ferramenta aprovada hoje pode deixar de ser adequada amanhã, por mudança de termo, de custo, de risco ou de necessidade. Tenha um jeito de exportar o que precisa ser guardado, apagar o que não precisa, cortar acessos e avisar a equipe. Adoção sem plano de saída prende a empresa a um ambiente que ela já não consegue explicar.
+
+E registre as decisões negativas também. “Avaliamos a ferramenta X e não aprovamos porque os termos do plano não estavam claros.” Essa frase protege a empresa de reabrir a mesma discussão sem memória e mostra prestação de contas. Governança não é só lista do que foi permitido. É também memória do que foi recusado e por quê.
+
+Depois da ampliação, observe o uso real por algumas semanas antes de declarar a adoção concluída. Adoção concluída não é o dia em que a licença foi comprada. É o período em que a equipe usa a ferramenta aprovada, a faixa de dado é respeitada, as dúvidas têm resposta e os incidentes, se houver, são avisados. Se a sombra continuar, a implantação ainda não terminou, mesmo com contrato assinado.
+
+Inclua no calendário da revisão um olhar para o material deste curso e para a política interna. Gente nova precisa receber os dois: o cuidado geral e a regra da casa. Curso sem política local fica abstrato. Política local sem vocabulário comum fica difícil de treinar. Os dois se apoiam.
+
+Este curso termina com um limite claro. Você estudou um caminho prático. Você não se tornou, por isso, encarregado de dados, auditor ou advogado. O certificado, se você for aprovado no quiz, é certificado de curso livre e não é reconhecido pelo MEC. Ele não atesta conformidade legal da sua empresa. Conformidade, quando for o caso, se demonstra com medidas reais, documentação e orientação adequada.
+
+Antes do quiz, recapitule o curso inteiro em voz baixa. Módulo um: vazamento cotidiano e hábitos de mínimo necessário. Módulo dois: LGPD, com definições, princípios, hipóteses, consentimento, dados sensíveis, direitos e segurança. Módulo três: IA pública, IA privada e hospedagem no Brasil, sempre com leitura de termos. Módulo quatro: modelos locais, com exemplos de ferramentas e cuidados de máquina, licença e revisão. Módulo cinco: inventário, política, piloto, incidente e revisão. O fio comum é simples de dizer e exigente de praticar: use IA com finalidade clara, dado mínimo, ambiente adequado e capacidade de prestar contas.
+
+Recapitulando esta aula. Implante com piloto estreito e configuração real da ferramenta. Treine com exemplo concreto e repita na integração. Meça o piloto pelo que observou, sem inventar percentual. Amplie por tarefa. Incidente pede contenção, aviso, registro e correção, com deveres específicos a [VERIFICAR]. Direitos do titular precisam de caminho. Governança é revisão, evidência e releitura de termos. Liderança ensina pelo exemplo. E o certificado deste curso é de curso livre, não reconhecido pelo MEC.
+
+Agora você pode ir ao quiz final: dez questões, quatro alternativas, aprovação com sete acertos. Leia com calma. O quiz verifica compreensão, não decora artigo além do que o curso citou com segurança.
+
+Obrigado por ouvir o curso IA privada na prática. Use com cuidado, leia os termos, e não transforme pressa em regra.</pre></details>
+        <details><summary>Slides da aula</summary><div class="slides"><p><b>Nota de identidade visual:</b> fundo escuro, destaque em azul, texto curto. Ritmo visual estilo NotebookLM, depois personalizado com a marca Trustio.</p>
+<h3>Slide 1 — Implantação e governança</h3>
+<ul>
+<li>Módulo 5, aula 2</li>
+<li>Da política ao uso real</li>
+<li>Piloto, treino, incidente, revisão</li>
+<li>Última aula do curso</li>
+</ul>
+<h3>Slide 2 — Piloto estreito</h3>
+<ul>
+<li>Uma tarefa real</li>
+<li>Grupo pequeno</li>
+<li>Sem base completa de clientes</li>
+<li>Sem dado sensível no começo</li>
+</ul>
+<h3>Slide 3 — Configuração antes de ligar</h3>
+<ul>
+<li>Conta corporativa</li>
+<li>Acesso individual</li>
+<li>Retenção definida</li>
+<li>Conectores só se aprovados</li>
+</ul>
+<h3>Slide 4 — Treinamento concreto</h3>
+<ul>
+<li>Prompt ruim e prompt reduzido</li>
+<li>O que nunca entra</li>
+<li>Onde pedir dúvida</li>
+<li>Repetir na integração</li>
+</ul>
+<h3>Slide 5 — Usabilidade é segurança</h3>
+<ul>
+<li>Ferramenta oficial ruim gera sombra</li>
+<li>Recolha dúvidas do piloto</li>
+<li>Ajuste o processo</li>
+<li>Não culpe só a pessoa</li>
+</ul>
+<h3>Slide 6 — Sucesso sem métrica inventada</h3>
+<ul>
+<li>Uso da ferramenta aprovada</li>
+<li>Dado dentro da faixa</li>
+<li>Revisão humana</li>
+<li>Não invente percentual de ganho</li>
+</ul>
+<h3>Slide 7 — Incidente</h3>
+<ul>
+<li>Conter</li>
+<li>Avisar o dono interno</li>
+<li>Registrar</li>
+<li>Corrigir a causa</li>
+<li>Prazos legais: [VERIFICAR]</li>
+</ul>
+<h3>Slide 8 — Direitos do titular</h3>
+<ul>
+<li>Caminho de encaminhamento</li>
+<li>Procurar o dado também na IA</li>
+<li>Art. 18</li>
+<li>Prazo e forma: [VERIFICAR]</li>
+</ul>
+<h3>Slide 9 — Revisão periódica</h3>
+<ul>
+<li>Ferramentas reais</li>
+<li>Termos mudaram?</li>
+<li>Conector ou modelo local novo?</li>
+<li>Gente nova foi treinada?</li>
+</ul>
+<h3>Slide 10 — Evidência simples</h3>
+<ul>
+<li>Data da leitura dos termos</li>
+<li>Plano aprovado</li>
+<li>Pessoas treinadas</li>
+<li>Registro de incidente</li>
+</ul>
+<h3>Slide 11 — Exemplo e liderança</h3>
+<ul>
+<li>Aviso, contenção, correção</li>
+<li>Relê mudança de termo</li>
+<li>Líder ensina pelo prompt</li>
+<li>Pasta e calendário já começam</li>
+</ul>
+<h3>Slide 12 — Fim do curso</h3>
+<ul>
+<li>Quiz: 10 questões, 7 acertos</li>
+<li>Certificado de curso livre</li>
+<li>Não reconhecido pelo MEC</li>
+<li>Use IA com mínimo necessário e contas</li>
+</ul></div></details>
+        <p class="small"><a class="link" href="/content/academy/ia-privada-na-pratica/m5-a2-implantacao-e-governanca.md">Abrir o arquivo-fonte</a></p>
+      </article></div></section><section class="s alt" id="prova"><div class="wrap"><div class="shead"><span class="kicker">Prova final</span><h2>Dez questões. <span class="dim">Sete acertos emitem o certificado de curso livre.</span></h2><p class="lead">O certificado não é reconhecido pelo MEC.</p></div>
+  <form class="quiz" id="quiz-curso" data-minimo="7" data-curso="IA privada na prática"><fieldset data-certa="B"><legend>1. O que descreve melhor um “vazamento” no uso cotidiano de IA?</legend><div class="quiz-ops"><label><input type="radio" name="q1" value="A"> A) Apenas um ataque de hacker que invade o servidor da ferramenta.</label><label><input type="radio" name="q1" value="B"> B) Qualquer situação em que um dado sai do controle esperado, inclusive quando a própria pessoa cola informação demais em um prompt.</label><label><input type="radio" name="q1" value="C"> C) Somente o envio de senhas por e-mail.</label><label><input type="radio" name="q1" value="D"> D) O uso de IA sem conexão com a internet.</label></div></fieldset><fieldset data-certa="B"><legend>2. Segundo a LGPD (Lei 13.709/2018), art. 5º, o que é dado pessoal?</legend><div class="quiz-ops"><label><input type="radio" name="q2" value="A"> A) Qualquer número gerado por um computador.</label><label><input type="radio" name="q2" value="B"> B) Informação relacionada a pessoa natural identificada ou identificável.</label><label><input type="radio" name="q2" value="C"> C) Apenas o CPF impresso em um documento.</label><label><input type="radio" name="q2" value="D"> D) Somente dados publicados em redes sociais.</label></div></fieldset><fieldset data-certa="B"><legend>3. Qual conjunto corresponde aos princípios do art. 6º da LGPD citados neste curso?</legend><div class="quiz-ops"><label><input type="radio" name="q3" value="A"> A) Lucro, velocidade, escala, automação e sigilo comercial.</label><label><input type="radio" name="q3" value="B"> B) Finalidade, adequação, necessidade, livre acesso, qualidade dos dados, transparência, segurança, prevenção, não discriminação, responsabilização e prestação de contas.</label><label><input type="radio" name="q3" value="C"> C) Consentimento, contrato, marketing, publicidade e retenção ilimitada.</label><label><input type="radio" name="q3" value="D"> D) Anonimato total, uso irrestrito, cópia livre e exclusão automática.</label></div></fieldset><fieldset data-certa="B"><legend>4. Sobre consentimento, o art. 8º da LGPD trata, entre outros pontos, de quê?</legend><div class="quiz-ops"><label><input type="radio" name="q4" value="A"> A) Da obrigação de usar IA em todo atendimento ao cliente.</label><label><input type="radio" name="q4" value="B"> B) Do consentimento como manifestação de vontade, que deve ser livre, e de regras para sua forma e revogação, nos termos da lei.</label><label><input type="radio" name="q4" value="C"> C) Da proibição absoluta de qualquer tratamento de dados.</label><label><input type="radio" name="q4" value="D"> D) Da certificação MEC de cursos livres.</label></div></fieldset><fieldset data-certa="B"><legend>5. Dados pessoais sensíveis, tratados no art. 11 da LGPD, incluem, por exemplo:</legend><div class="quiz-ops"><label><input type="radio" name="q5" value="A"> A) Apenas o nome da empresa em um cartão de visitas.</label><label><input type="radio" name="q5" value="B"> B) Dados sobre origem racial ou étnica, convicção religiosa, opinião política, saúde ou vida sexual, dado genético ou biométrico, quando vinculados a uma pessoa natural.</label><label><input type="radio" name="q5" value="C"> C) Qualquer planilha com totais de vendas sem identificação de pessoas.</label><label><input type="radio" name="q5" value="D"> D) O horário de funcionamento de uma loja.</label></div></fieldset><fieldset data-certa="C"><legend>6. Qual afirmação está alinhada ao que o curso ensina sobre termos de serviço de IA?</legend><div class="quiz-ops"><label><input type="radio" name="q6" value="A"> A) Toda ferramenta pública treina modelos com qualquer prompt, sem exceção.</label><label><input type="radio" name="q6" value="B"> B) Nenhuma ferramenta privada jamais registra conversas.</label><label><input type="radio" name="q6" value="C"> C) Leia os termos do serviço; as regras variam por produto e por plano.</label><label><input type="radio" name="q6" value="D"> D) Se a interface estiver em português, os dados ficam automaticamente no Brasil.</label></div></fieldset><fieldset data-certa="B"><legend>7. O que o curso apresenta como posicionamento público da Trustio, e não como garantia jurídica?</legend><div class="quiz-ops"><label><input type="radio" name="q7" value="A"> A) Que a Trustio substitui o encarregado de dados da empresa cliente.</label><label><input type="radio" name="q7" value="B"> B) Que a Trustio é uma empresa brasileira que oferece IA privada e que o site público diz que conta e histórico ficam no Brasil e que as conversas não são usadas para treinar modelos.</label><label><input type="radio" name="q7" value="C"> C) Que qualquer conversa na Trustio está isenta da LGPD.</label><label><input type="radio" name="q7" value="D"> D) Que a Trustio emite certificado reconhecido pelo MEC.</label></div></fieldset><fieldset data-certa="B"><legend>8. Sobre modelos locais, o que é correto segundo o curso?</legend><div class="quiz-ops"><label><input type="radio" name="q8" value="A"> A) Rodar um modelo no próprio computador elimina qualquer risco e dispensa política de uso.</label><label><input type="radio" name="q8" value="B"> B) Ferramentas como Ollama, LM Studio e llama.cpp existem como exemplos de formas de rodar modelos localmente; isso não inventa garantia de qualidade nem de hardware.</label><label><input type="radio" name="q8" value="C"> C) Só empresas com data center próprio conseguem abrir um modelo local.</label><label><input type="radio" name="q8" value="D"> D) Modelo local significa que a resposta sempre será melhor do que a de qualquer serviço em nuvem.</label></div></fieldset><fieldset data-certa="B"><legend>9. Qual prática ajuda uma empresa a adotar IA privada com mais segurança?</legend><div class="quiz-ops"><label><input type="radio" name="q9" value="A"> A) Liberar qualquer ferramenta, desde que a equipe prometa não colar dados.</label><label><input type="radio" name="q9" value="B"> B) Inventariar usos, classificar dados, definir o que pode entrar em prompts, escolher ferramenta com termos lidos, treinar pessoas e revisar o uso.</label><label><input type="radio" name="q9" value="C"> C) Proibir conversa sobre IA e manter o uso informal sem registro.</label><label><input type="radio" name="q9" value="D"> D) Enviar a base completa de clientes para o primeiro teste, para “ver se funciona”.</label></div></fieldset><fieldset data-certa="B"><legend>10. Os direitos do titular previstos no art. 18 da LGPD incluem, entre outros:</legend><div class="quiz-ops"><label><input type="radio" name="q10" value="A"> A) O direito de exigir que a empresa use um modelo local específico.</label><label><input type="radio" name="q10" value="B"> B) Confirmação da existência de tratamento, acesso aos dados, correção, e outros direitos listados na lei, observados os requisitos legais.</label><label><input type="radio" name="q10" value="C"> C) O direito de receber o código-fonte de qualquer IA.</label><label><input type="radio" name="q10" value="D"> D) O direito de impedir qualquer empresa de ter site na internet.</label></div></fieldset><button class="btn btn-primary" type="submit">Enviar prova</button><div class="quiz-result" id="quiz-resultado" hidden></div></form></div></section>
+  <section class="s" id="pagamento-em-breve"><div class="wrap"><div class="note-box"><b>Pagamento ainda não está ligado.</b><p>Hotmart ou Kiwify entram depois. Nenhum provedor de pagamento foi integrado.</p></div></div></section>
+</main>
+<footer><div class="wrap"><div class="cols">
+  <div><a class="brand" href="../index.html" aria-label="Trustio"><svg viewBox="0 0 96 96" aria-hidden="true"><path fill="url(#lid)" d="M8 30v-2Q8 8 28 8h40q20 0 20 20v2Z"/><path fill="url(#body)" d="M8 42h34v19q0 7 6 7t6-7V42h34v26q0 20-20 20H28Q8 88 8 68Z"/></svg><b>Trust<i>io</i></b></a></div>
+  <div><h4>Trustio</h4><a href="./">Education</a><a href="../privacidade.html">Privacy</a></div>
+</div>
+<p class="legal-line">Free-course certificate. Not recognized by the MEC.</p>
+</div></footer>
+</body>
+</html>

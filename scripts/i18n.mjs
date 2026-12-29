@@ -34,6 +34,7 @@ export const PAGINAS = [
   "cadastro.html", "entrar.html", "obrigado.html", "404.html",
   "ia-sem-censura.html", "afiliados.html",
   "juridico/index.html", "app/index.html", "console/index.html",
+  "academy/index.html", "academy/ia-privada.html", "academy/escritorios.html", "academy/certificado.html",
 ];
 const ESPELHADAS = new Set(PAGINAS);
 
@@ -41,6 +42,7 @@ const ESPELHADAS = new Set(PAGINAS);
 const ANCORA_BANDEIRA = {
   "404.html": '<div class="error-content">',
   "console/index.html": '<a class="btn btn-ghost" href="../voice.html">',
+  "academy/certificado.html": '<details class="mnav">',
 };
 
 // Texto que não se traduz: marcas, siglas, nomes próprios.
@@ -50,6 +52,7 @@ const MARCAS = new Set([
   "Resend", "Apple Pay", "Google Pay", "RAG", "OCR", "API", "SSO", "SIEM", "VPC", "GPU",
   "SLA", "CRM", "CSV", "PDF", "Starter", "Pro", "Dedicado", "br-sao-1",
   "Gmail", "Outlook", "powered by xSpace", "Agentio", "Agentio · Nous", "Nous Research", "Hermes Agent", "by", "Agent Builder", "SAFE ROUTE", "TRUSTIO / SAFE ROUTE",
+  "Trustio Academy",
   // a própria bandeira: é reescrita depois da tradução
   "EN", "PT", "PT, idioma atual: português. Mudar para inglês", "Mudar para inglês (English)",
 ]);
@@ -202,10 +205,14 @@ function traduzirPagina(fonte, pagina, dic) {
 
   const partes = html.split(TOKEN);
   let dentroDeCodigo = 0;
+  let manterPt = 0;
+  let manterDepth = 0;
   for (let i = 0; i < partes.length; i++) {
     const p = partes[i];
     if (!p) continue;
     if (i % 2 === 0) {
+      // Roteiro de curso e material de aula ficam em português, inclusive no espelho em inglês.
+      if (manterPt > 0) continue;
       // Dentro de <pre>/<code> fica o que é código: identificadores, JSON, chamadas.
       // Só troca se houver entrada explícita (um comentário, por exemplo), e nunca
       // conta como faltando.
@@ -237,6 +244,17 @@ function traduzirPagina(fonte, pagina, dic) {
     if (/^<style\b/i.test(p)) continue;
     if (/^<(pre|code)\b/i.test(p)) dentroDeCodigo++;
     else if (/^<\/(pre|code)\s*>/i.test(p)) dentroDeCodigo = Math.max(0, dentroDeCodigo - 1);
+    const fecha = /^<\//.test(p);
+    const abre = /^<[a-z0-9]+/i.test(p) && !fecha && !/\/>$/.test(p) && !/^<(meta|link|img|br|hr|input|source)\b/i.test(p);
+    if (manterPt === 0 && abre && /\sdata-manter-pt(?:\s|=|>)/i.test(p)) {
+      manterPt = 1;
+      manterDepth = 1;
+    } else if (manterPt > 0 && fecha) {
+      manterDepth--;
+      if (manterDepth <= 0) { manterPt = 0; manterDepth = 0; }
+    } else if (manterPt > 0 && abre) {
+      manterDepth++;
+    }
     partes[i] = traduzirTag(p, pagina, traduz);
   }
   html = partes.join("");

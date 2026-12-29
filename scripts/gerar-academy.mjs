@@ -105,38 +105,64 @@ const GARANTIA = `<div class="cert-garantia"><span class="cert-badge">Certificad
 
 const MODULOS = {
   "ia-privada": {
-    1: { capa: "capa-privada-m1", alt: "Ilustração de um cadeado, sobre o cuidado para não vazar dados ao usar IA", titulo: "Usar IA sem vazar dados" },
-    2: { capa: "capa-privada-m2", alt: "Ilustração de um ciclo, sobre o caminho do dado na LGPD", titulo: "LGPD na prática" },
-    3: { capa: "capa-privada-m3", alt: "Ilustração de dois ambientes ligados, IA pública e IA privada", titulo: "IA pública, IA privada e hospedagem no Brasil" },
-    4: { capa: "capa-privada-m4", alt: "Ilustração de um chip, sobre rodar um modelo no próprio computador", titulo: "Rodar modelos locais" },
-    5: { capa: "capa-privada-m5", alt: "Ilustração de degraus, sobre o caminho de adoção de IA na empresa", titulo: "Adoção segura de IA privada na empresa" },
+    1: { capa: "capa-privada-m1", alt: "Cadeado sobre um teclado, capa do módulo 1, Usar IA sem vazar dados", titulo: "Usar IA sem vazar dados" },
+    2: { capa: "capa-privada-m2", alt: "Mão assinando um documento, capa do módulo 2, LGPD na prática", titulo: "LGPD na prática" },
+    3: { capa: "capa-privada-m3", alt: "Racks de servidores em um data center, capa do módulo 3, IA pública e IA privada", titulo: "IA pública, IA privada e hospedagem no Brasil" },
+    4: { capa: "capa-privada-m4", alt: "Notebook com código na tela, capa do módulo 4, Rodar modelos locais", titulo: "Rodar modelos locais" },
+    5: { capa: "capa-privada-m5", alt: "Equipe reunida em um escritório, capa do módulo 5, Adoção segura na empresa", titulo: "Adoção segura de IA privada na empresa" },
   },
   escritorios: {
-    1: { capa: "capa-escritorio-m1", alt: "Ilustração de um visto, sobre o que a IA faz bem e o que ela inventa", titulo: "O que a IA faz bem e o que ela inventa" },
-    2: { capa: "capa-escritorio-m2", alt: "Ilustração de um cartão de prompt para o trabalho do escritório", titulo: "Prompts para o trabalho do escritório" },
-    3: { capa: "capa-escritorio-m3", alt: "Ilustração de dois documentos, sobre o fluxo com revisão humana", titulo: "Fluxo de documentos" },
-    4: { capa: "capa-escritorio-m4", alt: "Ilustração de um escudo, sobre o sigilo do cliente", titulo: "Sigilo do cliente" },
-    5: { capa: "capa-escritorio-m5", alt: "Ilustração de um ciclo, sobre a rotina de LGPD no escritório", titulo: "LGPD no dia a dia do profissional liberal" },
+    1: { capa: "capa-escritorio-m1", alt: "Mãos sobre gráficos em uma mesa de reunião, capa do módulo 1, O que a IA faz bem e o que ela inventa", titulo: "O que a IA faz bem e o que ela inventa" },
+    2: { capa: "capa-escritorio-m2", alt: "Equipe trabalhando com documentos e notebook, capa do módulo 2, Prompts para o escritório", titulo: "Prompts para o trabalho do escritório" },
+    3: { capa: "capa-escritorio-m3", alt: "Prancheta com documento e notebook, capa do módulo 3, Fluxo de documentos", titulo: "Fluxo de documentos" },
+    4: { capa: "capa-escritorio-m4", alt: "Tela com a palavra Security, capa do módulo 4, Sigilo do cliente", titulo: "Sigilo do cliente" },
+    5: { capa: "capa-escritorio-m5", alt: "Rua de cidade à noite entre prédios, capa do módulo 5, LGPD no escritório", titulo: "LGPD no dia a dia do profissional liberal" },
   },
 };
 
+const ICONE = {
+  texto: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8"/></svg>',
+  servidor: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="14" width="16" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="7" r="1" fill="currentColor"/><circle cx="8" cy="17" r="1" fill="currentColor"/></svg>',
+  alerta: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10v4M12 17h.01" stroke="currentColor" stroke-width="1.8"/></svg>',
+  casa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+  pessoa: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19c1.5-3 4-4.5 7-4.5S17.5 16 19 19" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+  ciclo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h7a4 4 0 010 8H9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 7l2-2M7 7l2 2" stroke="currentColor" stroke-width="1.8"/></svg>',
+  chip: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 4v3M15 4v3M9 17v3M15 17v3M4 9h3M4 15h3M17 9h3M17 15h3" stroke="currentColor" stroke-width="1.8"/></svg>',
+  app: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 20h6" stroke="currentColor" stroke-width="1.8"/></svg>',
+  doc: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14 3v4h4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+  olho: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+  check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+};
+
+function passo(icone, rotulo) {
+  return `<div class="passo"><span class="ico">${ICONE[icone]}</span><b>${rotulo}</b></div>`;
+}
+function seta() {
+  return `<span class="seta-fluxo" aria-hidden="true">→</span>`;
+}
+function trilha(passos) {
+  return `<div class="trilha">${passos.map((p, i) => passo(p[0], p[1]) + (i < passos.length - 1 ? seta() : "")).join("")}</div>`;
+}
 function svgFluxo(titulo, passos) {
-  return `<figure class="diagrama"><ol class="fluxo">${passos.map((passo) => `<li>${passo}</li>`).join("")}</ol><figcaption>${titulo}</figcaption></figure>`;
+  return `<figure class="diagrama">${trilha(passos)}<figcaption>${titulo}</figcaption></figure>`;
 }
 
 function diagramaDoModulo(slug, n) {
-  if (slug === "ia-privada" && n === "1") return svgFluxo("Do texto colado ao risco de exposição", ["Você cola", "A ferramenta recebe", "Fica o histórico", "Você revisa"]);
-  if (slug === "ia-privada" && n === "2") return svgFluxo("Ciclo do dado pessoal", ["Coleta", "Uso", "Guarda", "Descarte"]);
+  if (slug === "ia-privada" && n === "1") return svgFluxo("Do texto colado ao risco de exposição", [["texto", "Você cola o texto"], ["servidor", "A ferramenta recebe"], ["alerta", "O histórico pode ficar"], ["olho", "Você revisa antes de usar"]]);
+  if (slug === "ia-privada" && n === "2") return svgFluxo("Ciclo do dado pessoal, em cinco etapas", [["texto", "1. Coleta"], ["olho", "2. Uso"], ["servidor", "3. Compartilhamento"], ["casa", "4. Guarda"], ["check", "5. Descarte"]]);
   if (slug === "ia-privada" && n === "3") {
-    return `<figure class="diagrama"><div class="fluxo-duplo"><p class="fluxo-origem">Seu texto</p><p><b>IA pública</b><span>Termos padrão</span></p><p><b>IA privada</b><span>Controle combinado</span></p></div><figcaption>IA pública e IA privada: o caminho do dado muda com o contrato e o controle.</figcaption></figure>`;
+    return `<figure class="diagrama"><div class="caminhos">
+      <div class="caminho"><p class="caminho-nome">IA pública</p>${trilha([["texto", "Seu texto"], ["servidor", "Servidor nos EUA"], ["alerta", "Treino/retenção?"]])}</div>
+      <div class="caminho"><p class="caminho-nome">IA privada</p>${trilha([["texto", "Seu texto"], ["casa", "Servidor da empresa/Brasil"], ["check", "Fica com você"]])}</div>
+    </div><figcaption>O caminho do dado muda conforme o servidor, o contrato e quem controla o histórico.</figcaption></figure>`;
   }
-  if (slug === "ia-privada" && n === "4") return svgFluxo("Modelo local, do arquivo à resposta", ["Arquivo do modelo", "Seu computador", "Pergunta", "Resposta local"]);
-  if (slug === "ia-privada" && n === "5") return svgFluxo("Roteiro de adoção", ["Inventário", "Política", "Ferramenta", "Treino", "Revisão"]);
-  if (slug === "escritorios" && n === "1") return svgFluxo("Uso com conferência", ["Pedido", "Rascunho da IA", "Conferência", "Uso"]);
-  if (slug === "escritorios" && n === "2") return svgFluxo("Anatomia de um prompt", ["Objetivo", "Contexto", "Limite", "Formato"]);
-  if (slug === "escritorios" && n === "3") return svgFluxo("Fluxo do documento com IA", ["Entrada", "Triagem", "Minuta", "Revisão", "Entrega"]);
-  if (slug === "escritorios" && n === "4") return svgFluxo("Antes de colar", ["Classificar", "Reduzir", "Ferramenta aprovada", "Não colar"]);
-  return svgFluxo("Rotina de LGPD no escritório", ["Que dado é", "Para que serve", "Quem acessa", "Quando apagar"]);
+  if (slug === "ia-privada" && n === "4") return `<figure class="diagrama"><div class="pilha">${passo("chip", "1. Hardware: o computador")}<span class="seta-pilha" aria-hidden="true">↓</span>${passo("servidor", "2. Modelo: o arquivo do modelo")}<span class="seta-pilha" aria-hidden="true">↓</span>${passo("app", "3. Aplicativo: a tela de conversa")}<span class="seta-pilha" aria-hidden="true">↓</span>${passo("pessoa", "4. Pessoa: quem pergunta e confere")}</div><figcaption>Pilha do modelo local, de baixo para cima: hardware, modelo, aplicativo e pessoa.</figcaption></figure>`;
+  if (slug === "ia-privada" && n === "5") return svgFluxo("Roteiro de adoção, passo a passo", [["olho", "1. Inventário"], ["doc", "2. Política"], ["servidor", "3. Ferramenta"], ["pessoa", "4. Treino"], ["check", "5. Revisão"]]);
+  if (slug === "escritorios" && n === "1") return svgFluxo("Uso com conferência", [["texto", "Pedido"], ["alerta", "Rascunho da IA"], ["olho", "Conferência humana"], ["check", "Uso"]]);
+  if (slug === "escritorios" && n === "2") return svgFluxo("Anatomia de um prompt", [["check", "Objetivo"], ["doc", "Contexto"], ["alerta", "Limite"], ["texto", "Formato da resposta"]]);
+  if (slug === "escritorios" && n === "3") return svgFluxo("Fluxo do documento com IA", [["doc", "Entrada"], ["olho", "Triagem"], ["texto", "Minuta"], ["check", "Revisão"], ["pessoa", "Entrega"]]);
+  if (slug === "escritorios" && n === "4") return svgFluxo("Antes de colar", [["olho", "Classificar"], ["texto", "Reduzir"], ["casa", "Ferramenta aprovada"], ["alerta", "Se houver dúvida, não colar"]]);
+  return svgFluxo("Rotina de LGPD no escritório", [["texto", "Que dado é"], ["olho", "Para que serve"], ["pessoa", "Quem acessa"], ["check", "Quando apagar"]]);
 }
 
 function apoioDoModulo(slug, n) {
@@ -155,7 +181,7 @@ function apoioDoModulo(slug, n) {
       <tr><td>Precisa estar no prompt?</td><td>Se não precisa, reduza ou não cole.</td></tr>
     </tbody></table>`;
   }
-  return `<img class="modulo-capa" src="${prefix}${meta.capa}.webp" alt="${meta.alt}" width="960" height="420" loading="lazy">
+  return `<img class="modulo-capa" src="${prefix}${meta.capa}.webp" alt="${meta.alt}" width="1200" height="520" loading="lazy">
     ${diagramaDoModulo(slug, n)}
     ${extra}
     <aside class="callout"><b>Para levar deste módulo</b><p>${meta.titulo}: leia o diagrama, faça a lista de checagem da aula e só então avance.</p></aside>
@@ -166,7 +192,7 @@ function apoioDoModulo(slug, n) {
 function apoioDaAula(slug, n) {
   const meta = MODULOS[slug][n];
   return `<div class="aula-visual">
-    <img class="modulo-capa" src="../../assets/academy/${meta.capa}.webp" alt="${meta.alt}" width="960" height="420" loading="lazy">
+    <img class="modulo-capa" src="../../assets/academy/${meta.capa}.webp" alt="${meta.alt}" width="1200" height="520" loading="lazy">
     ${diagramaDoModulo(slug, n)}
     <aside class="callout"><b>Antes de seguir</b><p>Leia o roteiro e confira o ponto da aula no diagrama do módulo.</p></aside>
     <aside class="takeaway"><b>Ideia central</b><p>${meta.titulo}. A revisão humana continua obrigatória.</p></aside>

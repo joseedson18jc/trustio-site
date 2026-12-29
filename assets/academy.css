@@ -121,6 +121,23 @@
 .diagrama{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:20px;background:#080d16;overflow:auto}
 .diagrama svg{width:100%;height:auto;display:block}
 .diagrama figcaption{margin-top:10px;color:var(--t2);font-size:.92rem}
+.trilha{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.passo{flex:1 1 132px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 10px;border:1px solid var(--line-b);border-radius:16px;background:#10192b;text-align:center}
+.passo .ico{color:var(--signal);width:28px;height:28px}
+.passo .ico svg{width:28px;height:28px;display:block}
+.passo b{color:var(--t1);font-size:.92rem;line-height:1.3}
+.seta-fluxo{align-self:center;color:#f0b429;font-size:1.4rem;font-weight:700;padding:0 2px}
+.caminhos{display:grid;gap:14px}
+.caminho{padding:12px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.02)}
+.caminho-nome{margin:0 0 10px;color:var(--signal);font-weight:700}
+.pilha{display:grid;gap:8px}
+.pilha .passo{flex-direction:row;justify-content:flex-start;text-align:left;min-height:64px}
+.seta-pilha{color:#f0b429;font-size:1.3rem;font-weight:700;text-align:center;line-height:1}
+@media (max-width:640px){
+  .trilha{flex-direction:column}
+  .seta-fluxo{transform:rotate(90deg);align-self:center}
+  .passo{flex:1 1 auto;width:100%}
+}
 .fluxo{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none;counter-reset:passo}
 .fluxo li{counter-increment:passo;flex:1 1 140px;min-height:64px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;border:1px solid var(--line-b);border-radius:14px;background:#10192b;color:var(--t1);font-weight:600}
 .fluxo li::before{content:counter(passo);margin-right:8px;color:var(--signal);font-weight:700}

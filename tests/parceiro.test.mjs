@@ -2,8 +2,10 @@
 // fontes da busca, regras de imagem e o pedido de imagem (sem marca d'água, sem EXIF, filtro sempre ligado).
 import assert from "node:assert/strict";
 import {
-  MODELO_PUBLICO_GLM, MODELO_PUBLICO_PADRAO, PACOTE_GLM, assinaturaPermiteImagem, caminhoValido, citacoesDoParceiro, corpoDaImagem,
-  gerarImagem, identidade, imagemProibida, modeloDoParceiro, modelosDoParceiro, pacotePermiteGlm, respostaDaImagem, semBlocoDeImagem,
+  MODELO_PUBLICO_GLM, MODELO_PUBLICO_PADRAO, PACOTE_GLM, PADRAO_BASE_URL, PADRAO_MODELO_TECNICO,
+  assinaturaPermiteImagem, caminhoValido, citacoesDoParceiro, corpoDaImagem, gerarImagem, identidade,
+  imagemProibida, modeloDoParceiro, modelosDoParceiro, pacotePermiteGlm, respostaDaImagem, rotaDoPadrao,
+  semBlocoDeImagem,
 } from "../supabase/functions/chat/parceiro.ts";
 import { MODELO_PUBLICO_KIMI, ROTULO_KIMI, ROTULO_PADRAO } from "../supabase/functions/chat/kimi.ts";
 import { escolhaPermitida } from "../supabase/functions/chat/modelos.ts";
@@ -149,6 +151,35 @@ await t("resposta da imagem: bloco com o caminho; no histórico do modelo vira n
   assert.match(r, /```imagem-trustio\n/);
   assert.equal(semBlocoDeImagem(r), "Aqui está a sua imagem.\n\n[imagem gerada e mostrada à pessoa]");
   assert.match(respostaDaImagem(cam, true), /^Here is your image\./);
+});
+
+await t("rota do modelo padrão: PADRAO_LLM_API_KEY aponta para RouterHub com DeepSeek Uncensored sem tocar na Venice", () => {
+  assert.equal(PADRAO_BASE_URL, "https://routerhub.si/v1");
+  assert.equal(PADRAO_MODELO_TECNICO, "deepseek-v4.1-flash-1214-uncensored");
+  const r = rotaDoPadrao({
+    PADRAO_LLM_API_KEY: "rh-chave",
+    TESTE_LLM_API_KEY: "venice-chave",
+    TESTE_LLM_BASE_URL: "https://api.venice.ai/api/v1/",
+  });
+  assert.deepEqual(r, {
+    base: "https://routerhub.si/v1",
+    chave: "rh-chave",
+    modelo: "deepseek-v4.1-flash-1214-uncensored",
+    venice: false,
+  });
+  assert.deepEqual(
+    rotaDoPadrao({ PADRAO_LLM_API_KEY: "k", PADRAO_LLM_BASE_URL: "https://routerhub.si/v1/", PADRAO_LLM_MODEL: "deepseek-v4-pro-uncensored" }),
+    { base: "https://routerhub.si/v1", chave: "k", modelo: "deepseek-v4-pro-uncensored", venice: false },
+  );
+  assert.deepEqual(
+    rotaDoPadrao({ PADRAO_LLM_API_KEY: "k", PADRAO_LLM_MODEL: "off", TESTE_LLM_API_KEY: "vk" }),
+    { base: "https://api.venice.ai/api/v1", chave: "vk", modelo: "deepseek-v4-1-flash-1017-uncensored", venice: true },
+  );
+  assert.deepEqual(
+    rotaDoPadrao({ TESTE_LLM_API_KEY: "vk" }),
+    { base: "https://api.venice.ai/api/v1", chave: "vk", modelo: "deepseek-v4-1-flash-1017-uncensored", venice: true },
+  );
+  assert.equal(rotaDoPadrao({}), null);
 });
 
 console.log(`\n${n} testes passaram`);

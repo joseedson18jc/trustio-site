@@ -11,7 +11,7 @@
   var ASSETS = (function () { try { return new URL(".", document.currentScript.src).href; } catch (e) { return "../assets/"; } })();
   // Marcas dos modelos que o site tem em assets/modelos/ (outro nome que vier do servidor é ignorado).
   var ICONES = { flash: true, heavy: true, thunderbolt: true, escudo: true, kimi: true };
-  var ICONE_POR_ID = { "trustio-flash": "flash", "trustio-heavy": "heavy", "trustio-thunderbolt": "thunderbolt", "trustio-glm": "escudo", "trustio-kimi": "kimi", "trustio": "flash" };
+  var ICONE_POR_ID = { "trustio-flash": "flash", "trustio-heavy": "heavy", "trustio-thunderbolt": "thunderbolt", "trustio-glm": "escudo", "trustio-kimi-uncensored": "kimi", "trustio-kimi": "kimi", "trustio": "flash" };
   // Celular e tablet (toque como entrada principal).
   var TOQUE = !!(window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches);
   var T = function (pt, en) { return EN ? en : pt; };
@@ -817,7 +817,7 @@
   function rotuloDoModelo(id) {
     var m = state.modelos.filter(function (x) { return x.id === id; })[0];
     return m ? m.rotulo : ({ "trustio": "Trustio+18 Super Flash", "trustio-flash": "Trustio Flash", "trustio-heavy": "Trustio Heavy Thinking", "trustio-thunderbolt": "Trustio X-Thunderbolt",
-      "trustio-glm": "GLM 5.3 Cybersecurity Max", "trustio-kimi": "Kimi K3.1 Pro Abliterated", "trustio-imagem": T("Trustio · Imagem", "Trustio · Image") })[id] || "";
+      "trustio-glm": "GLM 5.3 Cybersecurity Max", "trustio-kimi-uncensored": "Kimi K3.1 Pro Uncensored", "trustio-kimi": "Kimi K3.1 Pro Abliterated", "trustio-imagem": T("Trustio · Imagem", "Trustio · Image") })[id] || "";
   }
   function marcarModelo(el, modelo) {
     var ic = iconeDoModelo(modelo), av = el.querySelector(".msg-av"), quem = el.querySelector(".msg-quem");
@@ -1060,6 +1060,12 @@
             } else if (d.aviso === "glm_limite_diario") {
               showNotice(esc(T("Você usou as " + (d.aviso_limite || "") + " mensagens de hoje no GLM 5.3 Cybersecurity Max; esta resposta veio do modelo padrão. Amanhã libera de novo.",
                 "You've used today's " + (d.aviso_limite || "") + " GLM 5.3 Cybersecurity Max messages; this answer came from the default model. It resets tomorrow.")));
+            } else if (d.aviso === "kimi_uncensored_limite_diario") {
+              showNotice(esc(T("Você usou as " + (d.aviso_limite || "") + " mensagens de hoje no Kimi K3.1 Pro Uncensored; esta resposta veio do modelo padrão. Amanhã libera de novo.",
+                "You've used today's " + (d.aviso_limite || "") + " Kimi K3.1 Pro Uncensored messages; this answer came from the default model. It resets tomorrow.")));
+            } else if (d.aviso === "kimi_uncensored_so_texto") {
+              showNotice(T("O Kimi K3.1 Pro Uncensored lê só texto; esta resposta veio do Trustio+18 Super Flash.",
+                "Kimi K3.1 Pro Uncensored reads text only; this answer came from Trustio+18 Super Flash."));
             } else if (d.aviso === "kimi_so_texto") {
               showNotice(T("O Kimi K3.1 Pro Abliterated lê só texto; esta resposta veio do Trustio+18 Super Flash.",
                 "Kimi K3.1 Pro Abliterated reads text only; this answer came from Trustio+18 Super Flash."));
@@ -1616,6 +1622,9 @@
     renderModeloBar();
   }
   function resumoModelo(m, ic) {
+    if (m && m.id === "trustio-kimi-uncensored") {
+      return descricaoModelo(m) || T("Premium sem censura para assinantes: até 50 mensagens por dia.", "Uncensored premium for subscribers: up to 50 messages a day.");
+    }
     if (ic && RESUMOS[ic]) return T(RESUMOS[ic][0], RESUMOS[ic][1]);
     return descricaoModelo(m) || (m.id ? "" : T("O modelo padrão do servidor.", "The server's default model."));
   }

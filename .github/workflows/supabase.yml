@@ -19,6 +19,7 @@
 #   PAGOS_NA_VENICE        "0" devolve os pagantes ao modelo da Trustio (padrão: pagantes também na Venice, sem limite)
 #   VENICE_STT_MODEL, VENICE_BUSCA  opcionais (padrões: openai/whisper-large-v3, auto)
 #   GLM_MODELO             id do modelo premium (GLM 5.3) para assinantes; "off" tira a opção do chat   opcional
+#   KIMI_UNCENSORED_MODEL, KIMI_UNCENSORED_API_KEY, KIMI_UNCENSORED_BASE_URL, KIMI_UNCENSORED_LIMITE_DIARIO  Kimi Pro Uncensored (assinantes, padrão RouterHub + 50/dia; "off" esconde)
 #   IMAGEM_MODELO          modelo de geração de imagens (assinatura mensal ou maior); "off" desliga        opcional
 #   IMAGEM_LIMITE_DIARIO   imagens por conta por dia (padrão 30)                                           opcional
 #   AVISOS_SEGREDO         segredo compartilhado entre o banco (Vault) e a função aviso-agente  para os avisos do teste
@@ -300,12 +301,16 @@ jobs:
           VENICE_STT_MODEL: ${{ secrets.VENICE_STT_MODEL }}
           VENICE_BUSCA: ${{ secrets.VENICE_BUSCA }}
           GLM_MODELO: ${{ secrets.GLM_MODELO }}
+          KIMI_UNCENSORED_MODEL: ${{ secrets.KIMI_UNCENSORED_MODEL }}
+          KIMI_UNCENSORED_API_KEY: ${{ secrets.KIMI_UNCENSORED_API_KEY }}
+          KIMI_UNCENSORED_BASE_URL: ${{ secrets.KIMI_UNCENSORED_BASE_URL }}
+          KIMI_UNCENSORED_LIMITE_DIARIO: ${{ secrets.KIMI_UNCENSORED_LIMITE_DIARIO }}
           IMAGEM_MODELO: ${{ secrets.IMAGEM_MODELO }}
           IMAGEM_LIMITE_DIARIO: ${{ secrets.IMAGEM_LIMITE_DIARIO }}
         run: |
           [ -n "$LLM_API_KEY" ] || [ -n "$TRUSTIO_LLM_API_KEY" ] || [ -n "$PADRAO_LLM_API_KEY" ] || [ -n "$TESTE_LLM_API_KEY" ] || { echo "Nenhuma chave de modelo definida; pulando."; exit 0; }
           f=$(mktemp); chmod 600 "$f"; trap 'rm -f "$f"' EXIT
-          for v in LLM_API_KEY LLM_BASE_URL LLM_MODEL TRUSTIO_LLM_API_KEY TRUSTIO_LLM_BASE_URL TRUSTIO_LLM_MODEL LLM_SERVIDOR LLM_CONTEXTO LLM_MAX_TOKENS PADRAO_LLM_API_KEY PADRAO_LLM_BASE_URL PADRAO_LLM_MODEL TESTE_LLM_API_KEY TESTE_LLM_BASE_URL TESTE_LLM_MODEL TESTE_MAX_TOKENS PAGOS_NA_VENICE VENICE_STT_MODEL VENICE_BUSCA GLM_MODELO IMAGEM_MODELO IMAGEM_LIMITE_DIARIO; do
+          for v in LLM_API_KEY LLM_BASE_URL LLM_MODEL TRUSTIO_LLM_API_KEY TRUSTIO_LLM_BASE_URL TRUSTIO_LLM_MODEL LLM_SERVIDOR LLM_CONTEXTO LLM_MAX_TOKENS PADRAO_LLM_API_KEY PADRAO_LLM_BASE_URL PADRAO_LLM_MODEL TESTE_LLM_API_KEY TESTE_LLM_BASE_URL TESTE_LLM_MODEL TESTE_MAX_TOKENS PAGOS_NA_VENICE VENICE_STT_MODEL VENICE_BUSCA GLM_MODELO KIMI_UNCENSORED_MODEL KIMI_UNCENSORED_API_KEY KIMI_UNCENSORED_BASE_URL KIMI_UNCENSORED_LIMITE_DIARIO IMAGEM_MODELO IMAGEM_LIMITE_DIARIO; do
             val="${!v}"; [ -n "$val" ] || continue
             val="${val//\\/\\\\}"; val="${val//\"/\\\"}"
             printf '%s="%s"\n' "$v" "$val" >> "$f"

@@ -14,6 +14,12 @@
 //   PADRAO_LLM_BASE_URL  opcional. Padrão https://routerhub.si/v1
 //   PADRAO_LLM_MODEL     opcional. Padrão deepseek-v4.1-flash-1214-uncensored ("off" volta para TESTE_LLM_*)
 //
+// Kimi K3.1 Pro Uncensored para assinantes (parceiro.ts, até 50 mensagens/dia):
+//   KIMI_UNCENSORED_MODEL          opcional. Padrão kimi-k3.1-pro-uncensored ("off" esconde o cartão).
+//   KIMI_UNCENSORED_API_KEY        opcional. Sem ela, reutiliza PADRAO_LLM_API_KEY.
+//   KIMI_UNCENSORED_BASE_URL       opcional. Sem ela, reutiliza PADRAO_LLM_BASE_URL.
+//   KIMI_UNCENSORED_LIMITE_DIARIO  opcional. Padrão 50 mensagens por dia.
+//
 // Kimi K3.1 Pro Abliterated (kimi.ts). Sem KIMI_MODEL a opção não aparece.
 //   KIMI_MODEL      id técnico enviado ao provedor. "off" ou vazio esconde o modelo.
 //   KIMI_API_KEY    opcional. Com KIMI_BASE_URL, a pergunta sai do parceiro do GLM.
@@ -34,9 +40,10 @@ import {
 } from "./busca.ts";
 import { SKILLS, blocoDaSkill, skillDoPedido } from "./skills.ts";
 import {
-  BUCKET_IMAGENS, type Direito, MODELO_PUBLICO_GLM, MODELO_PUBLICO_IMAGEM, assinaturaPermiteImagem, citacoesDoParceiro, gerarImagem,
-  identidade, imagemProibida, modeloDoParceiro, modelosDoParceiro, pacotePermiteGlm, respostaDaImagem, rotaDoPadrao, semBlocoDeImagem,
-  cartaoDoKimi,
+  BUCKET_IMAGENS, type Direito, KIMI_UNCENSORED_LIMITE_DIARIO_PADRAO, MODELO_PUBLICO_GLM, MODELO_PUBLICO_IMAGEM,
+  MODELO_PUBLICO_KIMI_UNCENSORED, assinaturaPermiteImagem, cartaoDoKimi, cartaoDoKimiUncensored, citacoesDoParceiro,
+  gerarImagem, identidade, imagemProibida, modeloDoParceiro, modelosDoParceiro, pacotePermiteGlm, respostaDaImagem,
+  rotaDoKimiUncensored, rotaDoPadrao, semBlocoDeImagem,
 } from "./parceiro.ts";
 import { type ModeloEscolhivel, escolhaPermitida, normalizarModelos, temBuscaPropria } from "./modelos.ts";
 import { KIMI_LIMITE_DIARIO, MODELO_PUBLICO_KIMI, rotaDoKimi, respostaLimiteKimi } from "./kimi.ts";
@@ -77,6 +84,18 @@ const GLM_MODELO = GLM_MODELO_ENV === "off" ? "" : GLM_MODELO_ENV;
 const GLM_DISPONIVEL = !!GLM_MODELO && TESTE_LLM_API_KEY.length > 0;
 // Uso justo do pacote Cybersecurity Max: mensagens por dia no GLM; depois, o dia segue no modelo padrão.
 const GLM_LIMITE_DIARIO = Math.max(1, Number(Deno.env.get("GLM_LIMITE_DIARIO") ?? "50") || 50);
+// Kimi K3.1 Pro Uncensored (parceiro.ts): premium para qualquer assinante do chat, com teto diário (50/dia).
+const KIMI_UNCENSORED_LIMITE_DIARIO = Math.max(
+  1,
+  Number(Deno.env.get("KIMI_UNCENSORED_LIMITE_DIARIO") ?? String(KIMI_UNCENSORED_LIMITE_DIARIO_PADRAO)) || KIMI_UNCENSORED_LIMITE_DIARIO_PADRAO,
+);
+const ROTA_KIMI_UNCENSORED = rotaDoKimiUncensored({
+  KIMI_UNCENSORED_MODEL: Deno.env.get("KIMI_UNCENSORED_MODEL"),
+  KIMI_UNCENSORED_API_KEY: Deno.env.get("KIMI_UNCENSORED_API_KEY"),
+  KIMI_UNCENSORED_BASE_URL: Deno.env.get("KIMI_UNCENSORED_BASE_URL"),
+  PADRAO_LLM_API_KEY: Deno.env.get("PADRAO_LLM_API_KEY"),
+  PADRAO_LLM_BASE_URL: Deno.env.get("PADRAO_LLM_BASE_URL"),
+});
 // Kimi (kimi.ts): provedor próprio se KIMI_API_KEY e KIMI_BASE_URL existirem; senão o parceiro do GLM.
 const ROTA_KIMI = rotaDoKimi({
   KIMI_MODEL: Deno.env.get("KIMI_MODEL"),
@@ -335,10 +354,17 @@ Deno.serve(async (req) => {
       saldoPacote: typeof saldo?.saldo_pacote === "number" ? saldo.saldo_pacote : undefined,
       compraUrl: KIMI_COMPRA_URL || null,
     } : null;
-    const modelosParceiro = modelosDoParceiro(GLM_DISPONIVEL, podeUsarGlm(conta), opcoesKimi);
+    const opcoesKimiUncensored = ROTA_KIMI_UNCENSORED
+      ? { ligado: true, limiteDiario: KIMI_UNCENSORED_LIMITE_DIARIO }
+      : false;
+    const modelosParceiro = modelosDoParceiro(GLM_DISPONIVEL, podeUsarGlm(conta), opcoesKimi, opcoesKimiUncensored);
     const modelos = todosNoParceiro
       ? modelosParceiro
-      : [...await modelosEscolhiveis(admin), ...(opcoesKimi ? [cartaoDoKimi(opcoesKimi)] : [])];
+      : [
+          ...await modelosEscolhiveis(admin),
+          ...(ROTA_KIMI_UNCENSORED ? [cartaoDoKimiUncensored(KIMI_UNCENSORED_LIMITE_DIARIO)] : []),
+          ...(opcoesKimi ? [cartaoDoKimi(opcoesKimi)] : []),
+        ];
     return json(200, {
       ok: true,
       // Só está aberto quando a data já chegou para esta conta E existe modelo para responder.
@@ -653,8 +679,17 @@ Deno.serve(async (req) => {
   // acordar o servidor, e um tempo curto aqui faria a escolha cair para o padrão sem motivo.
   // No parceiro: Trustio+18 Super Flash, o GLM 5.3 e, ligado, o Kimi. Foto no Kimi volta ao padrão.
   const listaDaEscolha = usaParceiro
-    ? modelosDoParceiro(GLM_DISPONIVEL, true, ROTA_KIMI ? { ligado: true } : null)
-    : [...await modelosEscolhiveis(admin, 25_000), ...(ROTA_KIMI ? [cartaoDoKimi({ ligado: true })] : [])];
+    ? modelosDoParceiro(
+        GLM_DISPONIVEL,
+        true,
+        ROTA_KIMI ? { ligado: true } : null,
+        ROTA_KIMI_UNCENSORED ? { ligado: true, limiteDiario: KIMI_UNCENSORED_LIMITE_DIARIO } : false,
+      )
+    : [
+        ...await modelosEscolhiveis(admin, 25_000),
+        ...(ROTA_KIMI_UNCENSORED ? [cartaoDoKimiUncensored(KIMI_UNCENSORED_LIMITE_DIARIO)] : []),
+        ...(ROTA_KIMI ? [cartaoDoKimi({ ligado: true })] : []),
+      ];
   const escolhido = usarKimi
     ? MODELO_PUBLICO_KIMI
     : pedido ? escolhaPermitida(listaDaEscolha, pedido, !!reservation.subscriber) : null;
@@ -665,27 +700,40 @@ Deno.serve(async (req) => {
     if (!podeUsarGlm(await contaPaga(admin, user.id))) avisoGlm = "glm_exclusivo";
     else if (await usosHoje(admin, user.id, MODELO_PUBLICO_GLM) >= GLM_LIMITE_DIARIO) avisoGlm = "glm_limite_diario";
   }
+  let avisoKimiUncensored: "kimi_uncensored_limite_diario" | "kimi_uncensored_so_texto" | null = null;
+  const usarKimiUncensored = escolhido === MODELO_PUBLICO_KIMI_UNCENSORED && !!ROTA_KIMI_UNCENSORED;
+  if (usarKimiUncensored) {
+    if (imagens.length > 0) avisoKimiUncensored = "kimi_uncensored_so_texto";
+    else if (await usosHoje(admin, user.id, MODELO_PUBLICO_KIMI_UNCENSORED) >= KIMI_UNCENSORED_LIMITE_DIARIO) {
+      avisoKimiUncensored = "kimi_uncensored_limite_diario";
+    }
+  }
   const avisoKimi = pedirKimi && !!ROTA_KIMI && imagens.length > 0 ? "kimi_so_texto" as const : null;
   // Sem a reserva do Kimi, o id não vai ao provedor: a preferência salva não fura a cota.
-  const escolhaRoteada = escolhido === MODELO_PUBLICO_KIMI && !usarKimi ? null : escolhido;
-  const doParceiro = (usaParceiro || usarKimi)
+  const escolhaRoteada = (escolhido === MODELO_PUBLICO_KIMI && !usarKimi) || avisoKimiUncensored ? null : escolhido;
+  const doParceiro = (usaParceiro || usarKimi || (usarKimiUncensored && !avisoKimiUncensored))
     ? modeloDoParceiro(usarKimi ? MODELO_PUBLICO_KIMI : (avisoGlm ? null : escolhaRoteada), {
         padrao: usaParceiro ? ROTA_PADRAO.modelo : LLM_MODEL,
         glm: GLM_DISPONIVEL ? GLM_MODELO : "",
         kimi: usarKimi ? (ROTA_KIMI?.modelo ?? "") : "",
+        kimiUncensored: ROTA_KIMI_UNCENSORED?.modelo ?? "",
       }, usarKimi ? false : imagens.length > 0)
     : null;
   if (doParceiro?.publico === MODELO_PUBLICO_GLM) {
     BASE_URL = TESTE_LLM_BASE_URL;
     API_KEY = TESTE_LLM_API_KEY;
     viaVenice = /venice\.ai/i.test(TESTE_LLM_BASE_URL);
+  } else if (doParceiro?.publico === MODELO_PUBLICO_KIMI_UNCENSORED && ROTA_KIMI_UNCENSORED) {
+    BASE_URL = ROTA_KIMI_UNCENSORED.base;
+    API_KEY = ROTA_KIMI_UNCENSORED.chave;
+    viaVenice = ROTA_KIMI_UNCENSORED.venice;
   } else if (doParceiro?.publico === MODELO_PUBLICO_KIMI && ROTA_KIMI) {
     BASE_URL = ROTA_KIMI.base;
     API_KEY = ROTA_KIMI.chave;
     viaVenice = ROTA_KIMI.venice;
   }
   // Id público do Kimi não existe no servidor da Trustio: foto (ou Kimi desligado) volta ao padrão de lá.
-  const pedidoGateway = escolhido === MODELO_PUBLICO_KIMI ? null : escolhido;
+  const pedidoGateway = (escolhido === MODELO_PUBLICO_KIMI || escolhido === MODELO_PUBLICO_KIMI_UNCENSORED) ? null : escolhido;
   const modeloConfigurado = doParceiro ? doParceiro.tecnico : pedidoGateway ?? await modeloDoBanco(admin);
   let modelo = doParceiro ? doParceiro.tecnico : await modeloDaChamada(modeloConfigurado);
   // O que o navegador e o banco veem: id público no parceiro (nunca o técnico), o próprio id no servidor da Trustio.
@@ -695,12 +743,12 @@ Deno.serve(async (req) => {
   // recebe o plano em cada pedido (ele mesmo barra o que passar da janela do teste). Servidor que
   // não anuncia (outro provedor) não recebe o campo, e vale LLM_CONTEXTO.
   const plano = reservation.subscriber ? "pago" : "teste";
-  const contextoDoServidor = (usaParceiro || usarKimi) ? null : (await catalogoDoServidor(25_000))?.contexto ?? null;
+  const contextoDoServidor = (usaParceiro || usarKimi || !!doParceiro) ? null : (await catalogoDoServidor(25_000))?.contexto ?? null;
   const janela = contextoDoServidor ? contextoDoServidor[plano] : LLM_CONTEXTO;
   // Busca na web (Exa/Firecrawl): no servidor da Trustio ou em provedor parceiro compatível com tools (ex.: RouterHub,
   // fora da Venice, que já usa busca própria) e sem fotos. A ferramenta só vai se a conta ainda puder buscar hoje.
   type SituacaoBusca = { pode?: boolean; acesso?: string };
-  const aceitaFerramentaBusca = Boolean(contextoDoServidor) || (usaParceiro && !viaVenice && !usarKimi);
+  const aceitaFerramentaBusca = Boolean(contextoDoServidor) || (!!doParceiro && !viaVenice && !usarKimi);
   const buscaSituacao: SituacaoBusca | null = EXA_API_KEY && aceitaFerramentaBusca && !imagens.length && !temBuscaPropria(modelo)
     ? await admin.rpc("busca_situacao", { p_user_id: user.id, p_limite: BUSCA_LIMITE_DIARIO, p_demo: BUSCA_DEMO })
         .then(({ data, error }: { data: unknown; error: unknown }) => {
@@ -742,7 +790,12 @@ Deno.serve(async (req) => {
       typeof promptRow?.value === "string" ? promptRow.value : "Você é a Trustio, uma assistente de IA privada. Responda em português do Brasil.",
       pref,
     ),
-    identidade(!!doParceiro, doParceiro?.publico === MODELO_PUBLICO_GLM, doParceiro?.publico === MODELO_PUBLICO_KIMI),
+    identidade(
+      !!doParceiro,
+      doParceiro?.publico === MODELO_PUBLICO_GLM,
+      doParceiro?.publico === MODELO_PUBLICO_KIMI,
+      doParceiro?.publico === MODELO_PUBLICO_KIMI_UNCENSORED,
+    ),
     "Priorize a precisão factual. Não invente dados, fontes ou detalhes; não apresente inferências como fatos; indique incerteza quando houver e evite afirmações absolutas sem fundamento.",
     ...(skillAtiva ? [blocoDaSkill(skillAtiva)] : []),
     // Servidor da Trustio ou parceiro com Exa e a demonstração da busca esgotada no teste: o modelo diz que a busca é para
@@ -909,6 +962,7 @@ Deno.serve(async (req) => {
       saida = controller;
       send({ conversation_id: convId, limite: ehTeste ? TESTE_MAX_TOKENS : LLM_MAX_TOKENS, modelo: modeloPublico(), skill: skillAtiva,
         ...(avisoGlm ? { aviso: avisoGlm, ...(avisoGlm === "glm_limite_diario" ? { aviso_limite: GLM_LIMITE_DIARIO } : {}) } : {}),
+        ...(avisoKimiUncensored ? { aviso: avisoKimiUncensored, ...(avisoKimiUncensored === "kimi_uncensored_limite_diario" ? { aviso_limite: KIMI_UNCENSORED_LIMITE_DIARIO } : {}) } : {}),
         ...(avisoKimi ? { aviso: avisoKimi } : {}),
         ...(usarKimi ? { cota: "kimi", kimi_restantes: reservation.restantes ?? null } : {}),
         ...(transcricaoAudio ? { mensagem_usuario: message } : {}) });

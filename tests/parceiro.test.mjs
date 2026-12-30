@@ -2,10 +2,11 @@
 // fontes da busca, regras de imagem e o pedido de imagem (sem marca d'água, sem EXIF, filtro sempre ligado).
 import assert from "node:assert/strict";
 import {
-  MODELO_PUBLICO_GLM, MODELO_PUBLICO_PADRAO, PACOTE_GLM, PADRAO_BASE_URL, PADRAO_MODELO_TECNICO,
-  assinaturaPermiteImagem, caminhoValido, citacoesDoParceiro, corpoDaImagem, gerarImagem, identidade,
-  imagemProibida, modeloDoParceiro, modelosDoParceiro, pacotePermiteGlm, respostaDaImagem, rotaDoPadrao,
-  semBlocoDeImagem,
+  KIMI_UNCENSORED_LIMITE_DIARIO_PADRAO, KIMI_UNCENSORED_MODELO_TECNICO, MODELO_PUBLICO_GLM,
+  MODELO_PUBLICO_KIMI_UNCENSORED, MODELO_PUBLICO_PADRAO, PACOTE_GLM, PADRAO_BASE_URL, PADRAO_MODELO_TECNICO,
+  ROTULO_KIMI_UNCENSORED, assinaturaPermiteImagem, caminhoValido, citacoesDoParceiro, corpoDaImagem, gerarImagem,
+  identidade, imagemProibida, modeloDoParceiro, modelosDoParceiro, pacotePermiteGlm, respostaDaImagem,
+  rotaDoKimiUncensored, rotaDoPadrao, semBlocoDeImagem,
 } from "../supabase/functions/chat/parceiro.ts";
 import { MODELO_PUBLICO_KIMI, ROTULO_KIMI, ROTULO_PADRAO } from "../supabase/functions/chat/kimi.ts";
 import { escolhaPermitida } from "../supabase/functions/chat/modelos.ts";
@@ -180,6 +181,60 @@ await t("rota do modelo padrão: PADRAO_LLM_API_KEY aponta para RouterHub com De
     { base: "https://api.venice.ai/api/v1", chave: "vk", modelo: "deepseek-v4-1-flash-1017-uncensored", venice: true },
   );
   assert.equal(rotaDoPadrao({}), null);
+});
+
+await t("Kimi Pro Uncensored: cartão separado para assinantes, limite 50/dia, rota RouterHub e fallback com foto", () => {
+  assert.equal(MODELO_PUBLICO_KIMI_UNCENSORED, "trustio-kimi-uncensored");
+  assert.equal(ROTULO_KIMI_UNCENSORED, "Kimi K3.1 Pro Uncensored");
+  assert.equal(KIMI_UNCENSORED_MODELO_TECNICO, "kimi-k3.1-pro-uncensored");
+  assert.equal(KIMI_UNCENSORED_LIMITE_DIARIO_PADRAO, 50);
+
+  // Rota reutiliza PADRAO_LLM_API_KEY por padrão, aceita override dedicado e desliga com "off".
+  assert.deepEqual(
+    rotaDoKimiUncensored({ PADRAO_LLM_API_KEY: "rh-chave" }),
+    { base: "https://routerhub.si/v1", chave: "rh-chave", modelo: "kimi-k3.1-pro-uncensored", venice: false },
+  );
+  assert.deepEqual(
+    rotaDoKimiUncensored({
+      KIMI_UNCENSORED_API_KEY: "ku-chave",
+      KIMI_UNCENSORED_BASE_URL: "https://api.exemplo.com/v1/",
+      KIMI_UNCENSORED_MODEL: "kimi-custom",
+      PADRAO_LLM_API_KEY: "rh-chave",
+    }),
+    { base: "https://api.exemplo.com/v1", chave: "ku-chave", modelo: "kimi-custom", venice: false },
+  );
+  assert.equal(rotaDoKimiUncensored({ PADRAO_LLM_API_KEY: "rh-chave", KIMI_UNCENSORED_MODEL: "off" }), null);
+  assert.equal(rotaDoKimiUncensored({ KIMI_UNCENSORED_API_KEY: "so-chave", PADRAO_LLM_API_KEY: "rh" }), null);
+  assert.equal(rotaDoKimiUncensored({}), null);
+
+  // Cartão aparece ao lado do padrão, do GLM e antes do Kimi Abliterated; exige assinatura, sem exigir pacote separado.
+  const lista = modelosDoParceiro(true, false, { ligado: true, restantes: 20 }, { ligado: true, limiteDiario: 50 });
+  assert.deepEqual(lista.map((m) => m.id), [
+    MODELO_PUBLICO_PADRAO,
+    MODELO_PUBLICO_GLM,
+    MODELO_PUBLICO_KIMI_UNCENSORED,
+    MODELO_PUBLICO_KIMI,
+  ]);
+  const ku = lista[2];
+  assert.equal(ku.rotulo, "Kimi K3.1 Pro Uncensored");
+  assert.equal(ku.assinante, true);
+  assert.equal(ku.pacote, undefined);
+  assert.equal(ku.limite_diario, 50);
+  assert.equal(escolhaPermitida(lista, MODELO_PUBLICO_KIMI_UNCENSORED, false), null, "teste grátis não usa");
+  assert.equal(escolhaPermitida(lista, MODELO_PUBLICO_KIMI_UNCENSORED, true), MODELO_PUBLICO_KIMI_UNCENSORED, "assinante usa");
+
+  // Só texto: com foto volta ao padrão, e o id público nunca é o técnico.
+  const todosIds = { ...ids, kimiUncensored: "kimi-k3.1-pro-uncensored" };
+  assert.deepEqual(
+    modeloDoParceiro(MODELO_PUBLICO_KIMI_UNCENSORED, todosIds, false),
+    { tecnico: "kimi-k3.1-pro-uncensored", publico: MODELO_PUBLICO_KIMI_UNCENSORED },
+  );
+  assert.deepEqual(
+    modeloDoParceiro(MODELO_PUBLICO_KIMI_UNCENSORED, todosIds, true),
+    { tecnico: "tecnico-padrao", publico: MODELO_PUBLICO_PADRAO },
+  );
+  assert.match(identidade(true, false, false, true), /Kimi K3\.1/);
+  assert.doesNotMatch(identidade(true, false, false, true), /routerhub/i);
 });
 
 console.log(`\n${n} testes passaram`);

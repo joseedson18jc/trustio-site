@@ -7,11 +7,13 @@
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var LOJA = window.TRUSTIO_PERGUNTA;
   // Com "Reduzir movimento" ligado no aparelho, tudo começa parado; quem tocar em "Ativar movimento" escolhe ver.
-  var sistema = window.matchMedia("(prefers-reduced-motion: reduce)"), escolheuMover = false;
-  try { escolheuMover = localStorage.getItem("trustio_movimento") === "sim"; } catch (e) { /* sem armazenamento: vale só nesta visita */ }
-  var reduzido = { get matches() { return sistema.matches && !escolheuMover; } };
+  // Sem essa configuração tudo se move, e o mesmo botão para.
+  var sistema = window.matchMedia("(prefers-reduced-motion: reduce)"), escolha = null; // "sim", "nao" ou nada
+  try { escolha = localStorage.getItem("trustio_movimento"); } catch (e) { /* sem armazenamento: vale só nesta visita */ }
+  var reduzido = { get matches() { return escolha === "nao" || (sistema.matches && escolha !== "sim"); } };
   var filtroLigado = true, plano = 1, ondas = [];
-  var onda = function () { ondas.push(performance.now()); };
+  // Um anel de cada vez: acender em sequência faria a tela piscar, um risco para quem tem fotossensibilidade.
+  var ultimaOnda = -9999, onda = function () { var n = performance.now(); if (n - ultimaOnda > 2400) { ultimaOnda = n; ondas.push(n); } };
 
   // ---------------------------------------------------------------- pergunta
   var campo = $("#q"), digitando = 0, exemplo = "";
@@ -47,7 +49,6 @@
   });
   campo.addEventListener("focus", completar);
   campo.addEventListener("input", function () {
-    onda();
     mostrar("inicio");
     if (!campo.value.trim()) LOJA.apagar();
   });
@@ -63,11 +64,9 @@
       exemplo = b.textContent.trim();
       mostrar("inicio");
       if (reduzido.matches) { campo.value = exemplo; return; }
-      onda();
       digitando = setInterval(function () {
         i += 2;
         campo.value = exemplo.slice(0, i);
-        if (i % 16 === 0) onda();
         if (i >= exemplo.length) completar();
       }, 22);
     });
@@ -164,7 +163,7 @@
   var a = 7, sorteio = function () { a = (a * 16807) % 2147483647; return a / 2147483647; };
   (function semear() {
     var i;
-    for (var l = 0; l < 7; l++) for (i = 0; i < 18; i++) { var u = (i + (l * .382) % 1) / 18; fluxo.push({ l: l, h: u, u: u, v: .045, g: 0, tipo: (i * 2 + l * 3) % 4 }); }
+    for (var l = 0; l < 7; l++) for (i = 0; i < 18; i++) { var u = (i + (l * .382) % 1) / 18; fluxo.push({ l: l, u: u, falta: 0, g: 0, tipo: (i * 2 + l * 3) % 4 }); }
     MAPA.forEach(function (linha, y) {
       var b = parseInt(linha, 36).toString(2).padStart(46, "0");
       for (var x = 0; x < 46; x++) if (b[x] === "1") brasil.push([x + .5, y + .5]);
@@ -229,6 +228,8 @@
   }
   function girar(p, para, quando) { p.de = anguloDe(p, quando); p.para = para; p.t = quando; }
   function anguloDe(p, t) { return p.de + (p.para - p.de) * suave((t - p.t) / .95); }
+  // Girando, há um vão fino entre as peças; parada, a figura fecha sem emenda.
+  function encaixe(p, t, torce) { return 1.004 - .02 * Math.max(1 - suave((t - p.t - .9) / .5), Math.min(1, Math.abs(torce) * 20)); }
   function compor(q, t, parado) {
     if (parado) { q.lista.forEach(function (p) { p.de = p.para = FIGURAS[0](p.c, p.j); p.t = -9; }); q.figura = 0; q.troca = -9; return; } // ao ativar o movimento, a próxima figura já entra
     if (q.figura < 0 ? t - 4 > .35 : t - q.troca > q.espera) {
@@ -280,7 +281,7 @@
         var x = x0 + (p.i + .5) * u, y = (p.j + .5) * u;
         // Ponteiro ou dedo: a peça tocada dá mais um quarto de volta e sai da figura; a próxima figura a recolhe.
         var sobre = !!s.m && !s.solto && Math.abs(s.m.x - x) < u / 2 && Math.abs(s.m.y - y) < u / 2;
-        if (sobre && !p.cima && t - p.t > .3) { girar(p, p.para + 1, t); p.branco = 1; }
+        if (sobre && !p.cima && t - p.t > .6) { girar(p, p.para + 1, t); p.branco = 1; }
         p.cima = sobre;
         p.branco = Math.max(0, p.branco - (dt < 1 ? dt * 1.1 : 1));
         // Uma pergunta enviada acende as peças em anel, do campo para fora.
@@ -288,7 +289,7 @@
         ondas.forEach(function (o) { luz = Math.max(luz, 1 - Math.abs(d - (agora - o) * .7) / (u * 1.3)); });
         // A cor é do bloco de 2 por 2: quando a figura é o círculo, cada um fecha inteiro em uma cor.
         var bi = Math.floor(p.c / 2), bj = p.j >> 1, tom = ((bi * 3 + bj * 5) % 7 + 7) % 7;
-        var giro = anguloDe(p, t) * VOLTA + torce, l = u * .985;
+        var giro = anguloDe(p, t) * VOLTA + torce, l = u * encaixe(p, t, torce);
         luz = Math.max(0, luz); luz = luz * luz * (3 - 2 * luz);
         var fundo = misturar(TONS[tom][0], [255, 255, 255], luz), miolo = misturar(TONS[tom][1], [94, 167, 255], luz);
         g.fillStyle = fundo; g.beginPath(); quarto(g, x, y, l, giro); g.fill();
@@ -296,13 +297,20 @@
       });
     },
     fluxo: function (s, g, t, dt) {
-      var w = s.w, h = s.h, meio = w / 2, vao = h / 7, r = vao * .3, passo = r * 2.7, pistas = [], recuo = r * 1.7;
+      var w = s.w, h = s.h, meio = w / 2, vao = h / 7, r = vao * .3, passo = r * 2.7, pistas = [], recuo = r * 1.7, VAO = 1.06, abriu = s.ligado && !filtroLigado;
+      s.ligado = filtroLigado;
       porta += ((filtroLigado ? 1 : 0) - porta) * Math.min(1, dt * 7);
       g.fillStyle = "#ffffff"; g.beginPath();
       fluxo.forEach(function (p) { (pistas[p.l] = pistas[p.l] || []).push(p); });
       pistas.forEach(function (pista, l) {
         var y = vao * (l + .5 + inclina.y * .2), parede = meio - recuo;
-        pista.forEach(function (p) { p.h = (p.h + p.v * (1 + inclina.x * 2.4) * (dt < 1 ? dt : 0) + 1) % 1; p.antes = p.u; });
+        pista.forEach(function (p) { p.antes = p.u; });
+        // O filtro acabou de sair: a fila se abre em espaços iguais, a partir da última peça. Ninguém anda para trás.
+        if (abriu) {
+          var ordem = pista.slice().sort(function (a, b) { return a.u - b.u; }), base = ordem[0].u + ((l * .382) % 1) * VAO / 18, sobra = 0;
+          ordem.forEach(function (p, i) { p.falta = base + i * VAO / 18 - p.u; sobra = Math.max(sobra, -p.falta); });
+          ordem.forEach(function (p) { p.falta += sobra; });
+        }
         if (filtroLigado) {
           var fila = pista.filter(function (p) { return p.u * w < meio; }).sort(function (a, b) { return b.u - a.u; });
           // Quem não cabe na fila espera fora da tela.
@@ -313,8 +321,9 @@
             pista.forEach(function (p) { if (fila.indexOf(p) < 0) { p.u += .55 * dt; if (p.u > 1.05) p.u = -.1; } });
           }
         } else pista.forEach(function (p) {
-          var d = p.h - p.u; if (d > .5) d -= 1; if (d < -.5) d += 1;
-          p.u = (p.u + d * Math.min(1, dt * 3) + 1) % 1;
+          var anda = p.falta * Math.min(1, dt * 3);
+          p.falta -= anda;
+          p.u += anda + .045 * (1 + inclina.x * .9) * (dt < 1 ? dt : 0); if (p.u > 1.03) p.u -= VAO;
         });
         pista.forEach(function (p) {
           var x = p.u * w, andou = (p.u - p.antes) * w;
@@ -360,7 +369,7 @@
         var b = Math.round(p.v * 8);
         var o = empurrar(s, (p.d + .5) * u, (p.m + .5) * v, 70, 9);
         var peso = 1 + .7 * (inclina.x * (p.d / 30 - .5) + inclina.y * (p.m / 11 - .5));
-        if (dt < 1) peso *= 1 + .16 * Math.sin(t * 1.8 - (p.d + p.m * 1.7) * .36); // os dias passam em onda
+        if (dt < 1) peso *= 1 + .16 * (1 - p.v) * Math.sin(t * 1.8 - (p.d + p.m * 1.7) * .36); // os dias livres passam em onda; os contratados ficam firmes
         var r = u * Math.min(.46, (.2 + p.v * .18) * peso);
         // Dia livre é um ponto; dia contratado cresce, vira quadro e dá um quarto de volta ao mudar.
         (grupos[b] = grupos[b] || []).push([Math.max(r, Math.min(s.w - r, o[0])), Math.max(r, Math.min(s.h - r, o[1])), r, 1 - .62 * p.v, p.v * VOLTA]);
@@ -381,7 +390,8 @@
         var e = x - x0 + folga, d = x0 + S + folga - x, c = y - y0 + folga, b = y0 + S + folga - y, k = Math.min(e, d, c, b);
         return k === e ? [x0 - folga, y] : k === d ? [x0 + S + folga, y] : k === c ? [x, y0 - folga] : [x, y0 + S + folga];
       };
-      fora.forEach(function (p) {
+      fora.slice(0, w < 480 ? 34 : 64).forEach(function (p) {
+        var B = p.r * 1.3; // as quinas da peça não passam da borda do desenho
         var x = p.x * w, y = p.y * h, vx = Math.cos(p.a) * p.v, vy = Math.sin(p.a) * p.v, lugar = barrar(x, y);
         // Proporcional à velocidade de cada um: quem vai a favor acelera, quem volta demora, ninguém fica preso na borda.
         var ix = inclina.x * Math.abs(vx) * .8, iy = inclina.y * Math.abs(vy) * .8;
@@ -391,15 +401,15 @@
           if (dentro(x + (vx + ix) * dt, y)) { vx = -vx; ix = 0; }
           if (dentro(x, y + (vy + iy) * dt)) { vy = -vy; iy = 0; }
           x += (vx + ix) * dt; y += (vy + iy) * dt;
-          if (x < 4 || x > w - 4) vx = -vx;
-          if (y < 4 || y > h - 4) vy = -vy;
-          x = Math.max(4, Math.min(w - 4, x)); y = Math.max(4, Math.min(h - 4, y)); p.a = Math.atan2(vy, vx);
+          if (x < B || x > w - B) vx = -vx;
+          if (y < B || y > h - B) vy = -vy;
+          x = Math.max(B, Math.min(w - B, x)); y = Math.max(B, Math.min(h - B, y)); p.a = Math.atan2(vy, vx);
         }
         p.x = x / w; p.y = y / h;
         // Resposta na hora: cada ponto se desloca um pouco para o lado que desceu, os mais rápidos mais.
-        var q = barrar(Math.max(4, Math.min(w - 4, x + inclina.x * p.v * .5)), Math.max(4, Math.min(h - 4, y + inclina.y * p.v * .5)));
+        var q = barrar(Math.max(B, Math.min(w - B, x + inclina.x * p.v * .5)), Math.max(B, Math.min(h - B, y + inclina.y * p.v * .5)));
         var o = empurrar(s, q[0], q[1], 80, 22);
-        o = barrar(o[0], o[1]);
+        o = barrar(Math.max(B, Math.min(w - B, o[0])), Math.max(B, Math.min(h - B, o[1])));
         if (dt < 1) p.g += dt * p.v * .035;
         soltas.push([p.tipo, o[0], o[1], p.r, p.g]);
       });
@@ -411,7 +421,7 @@
       compor(q, t, dt > 1);
       ["#2563eb", "#5ea7ff"].forEach(function (cor, k) {
         g.fillStyle = cor; g.beginPath();
-        q.lista.forEach(function (p) { if (((Math.floor(p.c / 2) + (p.j >> 1)) & 1) === k) quarto(g, x0 + borda + (p.i + .5) * u, y0 + borda + (p.j + .5) * u, u * .97, anguloDe(p, t) * VOLTA); });
+        q.lista.forEach(function (p) { if (((Math.floor(p.c / 2) + (p.j >> 1)) & 1) === k) quarto(g, x0 + borda + (p.i + .5) * u, y0 + borda + (p.j + .5) * u, u * encaixe(p, t, 0), anguloDe(p, t) * VOLTA); });
         g.fill();
       });
       g.strokeStyle = "#ffffff"; g.lineWidth = 1.5; g.beginPath();
@@ -536,14 +546,14 @@
   ligarSensor();
   var mover = $("[data-mover]");
   function pintarMover() {
-    mover.hidden = !sistema.matches;
-    $("[data-mover-ligar]").hidden = escolheuMover; $("[data-mover-parar]").hidden = !escolheuMover;
-    mover.parentNode.classList.toggle("parado", reduzido.matches);
+    mover.hidden = false;
+    $("[data-mover-ligar]").hidden = !reduzido.matches; $("[data-mover-parar]").hidden = reduzido.matches;
+    mover.parentNode.classList.toggle("parado", reduzido.matches && escolha !== "nao");
     if (reduzido.matches) pedir.hidden = true;
   }
   mover.addEventListener("click", function () {
-    escolheuMover = !escolheuMover;
-    try { if (escolheuMover) localStorage.setItem("trustio_movimento", "sim"); else localStorage.removeItem("trustio_movimento"); } catch (e) { /* vale só nesta visita */ }
+    escolha = reduzido.matches ? "sim" : "nao";
+    try { localStorage.setItem("trustio_movimento", escolha); } catch (e) { /* vale só nesta visita */ }
     pintarMover(); ligarSensor(); desenhar();
   });
   pintarMover();

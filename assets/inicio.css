@@ -96,6 +96,8 @@ h1 span{display:block}
 
 .controles{position:absolute;left:0;right:0;bottom:20px;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
 .controles .gho{background:var(--raised);pointer-events:auto}
+.controles:not(.parado){flex-flow:row wrap;justify-content:flex-end;gap:8px;padding:0 max(24px,calc(50% - 596px))}
+.controles:not(.parado) .gho{min-height:44px;padding:0 11px;font-size:13px;font-weight:500}
 /* Movimento desligado pelo aparelho: o botão fica no alto do mosaico, já na primeira tela do celular. */
 .controles.parado{top:20px;bottom:auto}
 
@@ -230,6 +232,7 @@ h1 span{display:block}
 /* Altura do plano e da resposta mais longos: trocar de um para outro não empurra a página. */
 @media (max-width:480px){:lang(en) .fala{min-height:222px}}
 @media (max-width:464px){.paineis{min-height:250px}}
+@media (max-width:399px){h1,.fecha h2{font-size:38px}h2{font-size:33px}}
 @media (max-width:420px){:lang(en) .fala{min-height:253px}}
 @media (max-width:369px){:lang(en) .fala{min-height:283px}}
 /* O cabeçalho em inglês tem rótulos mais longos: aperta para caber de 360 a 389px. */

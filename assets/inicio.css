@@ -1,6 +1,7 @@
 /* inicio.css — página inicial (index.html e en/index.html), dez/2026.
-   Folha única desta página. As cores e as fontes são as da marca (assets/redesign-v4.css). */
+   Folha única desta página. As cores e o texto corrido são os da marca (assets/redesign-v4.css); os títulos usam Funnel Display e o logotipo segue em Manrope. */
 @font-face{font-family:"Manrope";src:url(fonts/manrope-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Funnel Display";src:url(fonts/funnel-display-latin-wght-normal.woff2) format("woff2");font-weight:300 800;font-display:swap}
 @font-face{font-family:"Geist";src:url(fonts/geist-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{
   color-scheme:dark;
@@ -8,7 +9,7 @@
   --blue:#2563eb;--blue-down:#1d4fd1;--blue-ink:#1a49b8;--signal:#5ea7ff;--red:#c8102e;
   --t1:#f4f6fa;--t2:#c9d2e0;--t3:#a9b6c9;--ink2:#33405a;
   --line:rgba(160,179,211,.2);--line-2:rgba(160,179,211,.34);--line-b:rgba(94,167,255,.34);--line-ink:rgba(10,29,61,.14);
-  --title:Manrope,Geist,"Segoe UI",sans-serif;--body:Geist,"Segoe UI",system-ui,sans-serif;
+  --marca:Manrope,Geist,"Segoe UI",sans-serif;--title:"Funnel Display",Geist,"Segoe UI",sans-serif;--body:Geist,"Segoe UI",system-ui,sans-serif;
   --ease:cubic-bezier(.22,1,.36,1)
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -43,7 +44,7 @@ main :is(a,button,input,summary),.pe a{scroll-margin-top:110px}
 /* topo */
 .topo{position:sticky;top:0;z-index:10;background:var(--abyss);border-bottom:1px solid rgba(160,179,211,.13)}
 .barra{position:relative;z-index:1;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:24px}
-.marca{display:flex;align-items:center;gap:12px;min-height:44px;text-decoration:none;font:500 22px/1 var(--title);letter-spacing:-.03em}
+.marca{display:flex;align-items:center;gap:12px;min-height:44px;text-decoration:none;font:500 22px/1 var(--marca);letter-spacing:-.03em}
 /* O desenho do símbolo começa 2,5px para dentro da caixa: alinha o traço com o título. */
 .topo .marca svg{margin-left:-2.5px}
 .marca i{font-style:normal;color:var(--signal)}
@@ -68,7 +69,7 @@ main :is(a,button,input,summary),.pe a{scroll-margin-top:110px}
 .maior p{padding:3px 12px 5px;border-radius:0 0 10px 10px;background:var(--red);color:#fff;font-weight:600;font-size:14px;line-height:1.4}
 
 /* títulos */
-h2{font:500 clamp(36px,4.6vw,66px)/1.05 var(--title);letter-spacing:-.04em}
+h2{font:500 clamp(36px,4.6vw,66px)/1.05 var(--title);letter-spacing:-.03em}
 .faixa{padding:clamp(72px,8vw,120px) 0;scroll-margin-top:72px}
 .duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:48px 72px;align-items:center}
 .texto{margin-top:28px;font-size:20px;line-height:1.55;color:var(--t2);max-width:46ch}
@@ -76,7 +77,7 @@ h2{font:500 clamp(36px,4.6vw,66px)/1.05 var(--title);letter-spacing:-.04em}
 
 /* 1. abertura */
 .abre{padding-top:clamp(40px,4.6vw,68px)}
-h1,.fecha h2{font:500 clamp(42px,5.7vw,84px)/1.04 var(--title);letter-spacing:-.045em}
+h1,.fecha h2{font:500 clamp(42px,5.7vw,84px)/1.04 var(--title);letter-spacing:-.035em}
 h1 span{display:block}
 .sub{margin-top:clamp(16px,1.8vw,24px);font-size:clamp(18px,1.6vw,22px);line-height:1.45;color:var(--t2)}
 .ask{display:flex;align-items:center;gap:12px;margin-top:clamp(28px,2.8vw,40px);padding:10px;background:var(--raised);border:1px solid var(--line-b);border-radius:22px}
@@ -91,11 +92,11 @@ h1 span{display:block}
 .nota{margin-top:14px;font-size:16px;color:var(--t3)}
 .nota [data-aviso]{color:var(--t1);font-weight:500}
 .nota button{min-height:44px;margin:-10px 0;padding:0;border:0;background:transparent;color:var(--signal);font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.globo{position:relative;height:clamp(260px,30vw,440px);margin-top:4px}
+.mosaico{position:relative;height:clamp(260px,30vw,440px);margin-top:clamp(28px,3vw,44px)}
 
 .controles{position:absolute;left:0;right:0;bottom:20px;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
 .controles .gho{background:var(--raised);pointer-events:auto}
-/* Movimento desligado pelo aparelho: o botão fica no alto do globo, já na primeira tela do celular. */
+/* Movimento desligado pelo aparelho: o botão fica no alto do mosaico, já na primeira tela do celular. */
 .controles.parado{top:20px;bottom:auto}
 
 /* 2. filtro */
@@ -113,7 +114,7 @@ h1 span{display:block}
 .fala{min-height:218px}
 @media (min-width:1231px){:lang(en) .fala{min-height:286px}}
 .quem{font-weight:600;font-size:17px}
-.frase{margin-top:12px;font:500 clamp(23px,2.2vw,31px)/1.32 var(--title);letter-spacing:-.02em}
+.frase{margin-top:12px;font:400 clamp(23px,2.2vw,31px)/1.32 var(--title);letter-spacing:-.02em}
 .tirar{margin-top:24px;min-height:52px;padding:0 24px;border:0;border-radius:12px;background:#fff;color:var(--blue-ink);font-weight:600;font-size:17px;transition:background .18s}
 .temas{display:flex;flex-wrap:wrap;gap:10px}
 .temas button{min-height:48px;padding:8px 18px;border:1px solid #fff;border-radius:12px;background:transparent;color:#fff;font-size:17px;font-weight:500;line-height:1.3;text-align:left;transition:background .18s}
@@ -209,7 +210,7 @@ h1 span{display:block}
 @media (max-width:640px){.barra,.acoes{gap:8px}}
 @media (max-width:560px){
   .ask{flex-wrap:wrap}.ask .pri{width:100%;min-height:54px}.ask input{flex-basis:100%;min-height:52px;padding:0 12px}
-  /* Exemplos em uma linha que rola de lado: o globo, que se move, já aparece na primeira tela. */
+  /* Exemplos em uma linha que rola de lado: o mosaico, que se move, já aparece na primeira tela. */
   .depois{margin-top:14px}
   .exemplos{flex-wrap:nowrap;overflow-x:auto;margin:-8px -24px;padding:8px 24px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 24px}
   .exemplos::-webkit-scrollbar{display:none}
@@ -219,7 +220,7 @@ h1 span{display:block}
   .temas::-webkit-scrollbar{display:none}
   .temas button{justify-self:start;scroll-snap-align:start}
   .abre .nota{margin-top:12px}
-  .abre .wrap{position:relative;z-index:1}.globo{margin-top:-14px}
+  .abre .wrap{position:relative;z-index:1}.mosaico{margin-top:16px}
   .barra{gap:8px}.acoes{gap:2px}
   .lang-switch span,.lang-switch .lang-switch-troca{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .signin,.cta-longa{display:none}.cta-curta{display:inline}

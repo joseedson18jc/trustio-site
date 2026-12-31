@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05070b">
+  <meta name="robots" content="index, follow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://www.googletagmanager.com 'sha256-cuq+zNOANLtFx3An9v9Rl0faxLUJ80JD5dN4IA4ABc4='; style-src 'self'; img-src 'self' data: https://www.google-analytics.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com https://www.google-analytics.com https://*.google-analytics.com; object-src 'none'; base-uri 'self'; form-action 'self'; media-src 'self'">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-NHZVLJ40PZ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-NHZVLJ40PZ');
+  </script>
+  <title>Lesson 1 — What leaks when you use AI | Trustio Academy</title>
+  <meta name="description" content="Lesson from the course Private AI in practice. The audio will be published later. The script is available for reading and recording.">
+  <link rel="canonical" href="https://trustio.com.br/en/academy/ia-privada/m1-a1.html">
+  <meta property="og:title" content="Lesson 1 — What leaks when you use AI | Trustio Academy">
+  <meta property="og:description" content="Lesson from the course Private AI in practice. Audio not published yet.">
+  <meta property="og:url" content="https://trustio.com.br/en/academy/ia-privada/m1-a1.html">
+  <meta property="og:image" content="https://trustio.com.br/assets/social-card.png">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/redesign-v4.css?v=c8ef89b1">
+  <link rel="stylesheet" href="/assets/academy.css?v=596ed0c6">
+  <script src="/assets/theme.js?v=7b1e9843"></script>
+  <script defer src="/assets/academy.js?v=6dea9647"></script>
+  <!--i18n:alt--><link rel="alternate" hreflang="pt-BR" href="https://trustio.com.br/academy/ia-privada/m1-a1.html">
+  <link rel="alternate" hreflang="en" href="https://trustio.com.br/en/academy/ia-privada/m1-a1.html">
+  <link rel="alternate" hreflang="x-default" href="https://trustio.com.br/academy/ia-privada/m1-a1.html"><!--/i18n:alt-->
+</head>
+<body>
+<a class="academy-skip" href="#conteudo">Skip to content</a>
+<svg width="0" height="0" aria-hidden="true"><defs>
+  <linearGradient id="lid" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="88" y2="40"><stop offset="0" stop-color="#5EA7FF"/><stop offset="1" stop-color="#2563EB"/></linearGradient>
+  <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="8" y1="42" x2="88" y2="88"><stop offset="0" stop-color="#2E6BF0"/><stop offset="1" stop-color="#0F2C6B"/></linearGradient>
+</defs></svg>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../index.html" aria-label="Trustio, home page"><svg viewBox="0 0 96 96" aria-hidden="true"><path fill="url(#lid)" d="M8 30v-2Q8 8 28 8h40q20 0 20 20v2Z"/><path fill="url(#body)" d="M8 42h34v19q0 7 6 7t6-7V42h34v26q0 20-20 20H28Q8 88 8 68Z"/></svg><b>Trust<i>io</i></b></a>
+  <nav class="links" aria-label="Main"><a href="../">Education</a><a href="../ia-privada.html">Private AI in practice</a><a href="../certificado.html">Validate certificate</a></nav>
+  <!--i18n:lang--><a class="lang-switch" href="/academy/ia-privada/m1-a1.html" hreflang="pt-BR" aria-label="EN, current language: English. Switch to Portuguese" title="Switch to Portuguese (Português)"><svg viewBox="0 0 20 14" aria-hidden="true" focusable="false"><rect width="20" height="14" fill="#b22234"/><path d="M0 1.62h20M0 3.77h20M0 5.92h20M0 8.08h20M0 10.23h20M0 12.38h20" stroke="#fff" stroke-width="1.08"/><rect width="8.6" height="7.54" fill="#3c3b6e"/></svg><span>EN</span><svg class="lang-switch-troca" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 5.5h9.5M10 3l2.5 2.5L10 8M13 10.5H3.5M6 8l-2.5 2.5L6 13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a><!--/i18n:lang-->
+  <a class="signin" href="../../entrar.html">Sign in</a>
+  <details class="mnav"><summary aria-label="Open menu"><span></span><span></span><span></span></summary>
+    <nav class="mnav-panel" aria-label="Mobile menu"><a href="../">Education</a><a href="../ia-privada.html">Private AI in practice</a><a href="../certificado.html">Validate certificate</a></nav>
+  </details>
+</div></header>
+<main id="conteudo">
+  <section class="academy-hero"><div class="wrap">
+    <p class="academy-kicker">Private AI in practice</p>
+    <h1>Lesson 1 — What leaks when you use AI</h1>
+    <div class="aula-visual">
+    <img class="modulo-capa" src="/assets/academy/capa-privada-m1.webp" alt="Padlock on a keyboard, cover of module 1, Using AI without leaking data" width="1200" height="520" loading="lazy">
+    <figure class="diagrama"><div class="trilha"><div class="passo"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8"/></svg></span><b>You paste the text</b></div><span class="seta-fluxo" aria-hidden="true">→</span><div class="passo"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="14" width="16" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="7" r="1" fill="currentColor"/><circle cx="8" cy="17" r="1" fill="currentColor"/></svg></span><b>The tool receives it</b></div><span class="seta-fluxo" aria-hidden="true">→</span><div class="passo"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10v4M12 17h.01" stroke="currentColor" stroke-width="1.8"/></svg></span><b>The history may remain</b></div><span class="seta-fluxo" aria-hidden="true">→</span><div class="passo"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><b>You review before using</b></div></div><figcaption>From pasted text to the risk of exposure</figcaption></figure>
+    <aside class="callout"><b>Before continuing</b><p>Read the script and check the lesson point on the module diagram.</p></aside>
+    <aside class="takeaway"><b>Key idea</b><p>Using AI without leaking data. Human review remains required.</p></aside>
+  </div>
+    <div class="cert-garantia"><span class="cert-badge">Certificate guaranteed</span><p>Complete the lessons and pass the final quiz: your certificate is guaranteed.</p><p class="cert-mec">Free-course certificate. Not recognized by the MEC.</p></div>
+    <div class="player">
+      <div class="player-top"><b>Lesson player</b><span class="ex-tag">audio not published yet</span></div>
+      <div class="player-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <p class="player-empty" id="audio-estado">The audio file goes here once the lesson is recorded. Until then, use the script below.</p>
+    </div>
+    <div data-manter-pt>
+      <details open><summary>Roteiro de áudio para leitura em voz alta</summary><pre class="script">Olá. Seja bem-vindo à primeira aula do curso IA privada na prática. Eu vou falar com você como se estivéssemos numa conversa calma, sem pressa, porque o tema pede atenção e não alarde. Nesta aula, a pergunta é simples e, ao mesmo tempo, fácil de subestimar: o que vaza quando você usa inteligência artificial?
+
+Muita gente imagina vazamento só como cena de filme: alguém invade um sistema, copia um banco de dados e some. Isso existe, e segurança da informação trata disso com seriedade. Só que, no uso cotidiano de IA, o caminho mais comum de exposição é outro. É você, ou alguém da sua equipe, colando no campo de conversa um texto que carrega mais informação do que a tarefa precisava. Às vezes é um e-mail inteiro. Às vezes é uma planilha. Às vezes é um print de tela com nome, telefone e valor. Às vezes é um áudio transcrito. O dado sai do lugar em que estava sob uma regra conhecida e entra num ambiente cuja regra você ainda não leu com calma.
+
+Vamos combinar o vocabulário desta aula. Quando eu disser vazamento, eu não estou acusando ninguém de má-fé. Estou descrevendo qualquer situação em que um dado deixa o controle esperado. Pode ser envio indevido, guarda em histórico que você esqueceu, compartilhamento de link, cópia para outro aplicativo, ou uso posterior que você não previu. A intenção pode ter sido boa: ganhar tempo, melhorar um texto, resumir uma reunião. A intenção boa não apaga o fato de o dado ter circulado.
+
+Pense no seu próprio fluxo, sem se julgar. Você abre uma ferramenta de IA. Escreve um pedido. Talvez anexe um arquivo. A ferramenta devolve uma resposta. Você copia a resposta para um e-mail, um documento ou um sistema interno. Em cada um desses passos há uma porta. O prompt é uma porta. O anexo é uma porta. O histórico da conversa é uma porta. O botão de compartilhar é uma porta. O conector com agenda, drive ou caixa de e-mail é uma porta. Se você só olha para a qualidade da resposta, você deixa de ver as portas.
+
+Agora vamos falar do que costuma vazar, em categorias, mas eu vou explicar cada uma em prosa, porque no áudio uma lista solta não gruda. A primeira categoria é o dado pessoal. Nome completo, CPF, RG, telefone, e-mail, endereço, placa de veículo, identificador de cliente, foto de documento. Mesmo quando o texto parece “só um atendimento”, se dá para chegar a uma pessoa, há dado pessoal. A segunda categoria é o dado que a lei trata com cuidado extra, o dado pessoal sensível, como informação de saúde, vida sexual, convicção religiosa, opinião política, origem racial ou étnica, dado genético ou biométrico, quando ligado a uma pessoa. A terceira categoria é o dado confidencial da organização: preço ainda não publicado, estratégia, contrato, código interno, lista de fornecedores, incidente em andamento. A quarta categoria é o segredo operacional: senha, código de autenticação, chave de API, token, link privado de recuperação de conta. Essa última categoria não deveria entrar em prompt nenhum, em ferramenta nenhuma, nem “só para testar”.
+
+Você pode estar pensando: mas eu só pedi para a IA melhorar a redação. Sim, e melhorar redação é um uso legítimo. O ponto não é parar de usar IA. O ponto é separar a tarefa do material bruto. Se você quer melhorar um e-mail, muitas vezes basta um modelo com nomes inventados e valores fictícios. Se você quer resumir uma reunião, talvez baste o resumo sem a lista de participantes e sem os trechos em que alguém falou de saúde ou de salário. A qualidade do pedido não depende de expor a pessoa real.
+
+Vou usar um exemplo de sala de aula, claramente hipotético, para não inventar um caso real. Imagine uma pessoa do atendimento que recebeu a seguinte mensagem fictícia: “Oi, meu nome é Ana Exemplo, CPF 000.000.000-00, fiz um pedido e o produto chegou com defeito. Segue o print.” Se essa pessoa cola a mensagem inteira numa ferramenta qualquer e pede “escreva uma resposta educada”, o prompt passou a carregar nome, documento, detalhe do pedido e, no print, talvez endereço ou telefone. A resposta educada poderia ter sido pedida assim: “Escreva uma resposta educada para um cliente que recebeu produto com defeito e pede troca. Não invente prazo. Peça o número do pedido por um canal oficial.” O exercício de redação continua. A exposição diminui.
+
+Outro exemplo de sala de aula: um gestor quer um resumo de feedbacks da equipe. Ele tem anotações com nomes e comentários sobre desempenho. Se ele cola tudo e pede “me diga quem está desmotivado”, a ferramenta recebe juízos sobre pessoas identificáveis. Um caminho mais cuidadoso é trabalhar com temas, sem nomes, e deixar a conversa sobre pessoas para o processo interno adequado, com acesso restrito. A IA pode ajudar a organizar temas. Ela não precisa receber o dossiê completo para isso.
+
+Há também o vazamento que acontece depois da resposta. A IA devolve um texto. Você cola esse texto num grupo amplo. Ou exporta a conversa. Ou deixa a aba aberta num computador compartilhado. Ou usa a mesma conta pessoal no trabalho e em casa, misturando conversas. O dado não vazou só no envio. Ele continuou circulando porque o ciclo não foi fechado. Por isso esta aula insiste em olhar o fluxo inteiro, e não só o momento do prompt.
+
+Vamos falar de anexos, porque eles enganam. Um PDF “limpo” na aparência pode ter metadados, comentários, histórico de revisão ou páginas que você não rolou. Uma planilha pode ter abas ocultas. Um print pode mostrar a barra do sistema, o nome de outro cliente numa notificação, ou um QR code. Antes de anexar, abra o arquivo como se outra pessoa fosse auditá-lo. Se você não faria isso com um anexo de e-mail para um destinatário externo, não faça com a IA só porque a interface parece íntima.
+
+A interface íntima é parte do problema de percepção. A conversa com IA parece um caderno particular. Você escreve, ela responde, e a sensação é de diálogo fechado. Só que, dependendo do produto e do plano, pode haver guarda de histórico, revisão humana prevista nos termos, uso para melhorar o serviço, ou simplesmente armazenamento em infraestrutura que você não escolheu. Eu não vou dizer aqui o que cada fornecedor faz. Isso seria irresponsável, porque as regras mudam e diferem. O que eu posso dizer, e vou repetir ao longo do curso, é isto: leia os termos do serviço; as regras variam por produto e por plano. Enquanto você não leu, trate o ambiente como externo.
+
+Conta pessoal e conta da empresa também não são equivalentes. Na conta pessoal, você é quem aceitou os termos, muitas vezes sem negociar nada. Na conta corporativa, pode haver contrato, administrador, política de retenção e registro de uso. Pode. Não é automático. Por isso, se a sua empresa ainda não definiu ferramenta aprovada, o cuidado mínimo é não colocar dado de cliente ou dado interno sensível em conta pessoal “porque é mais rápido”. Velocidade sem regra vira hábito, e hábito vira exposição repetida.
+
+Há um tipo de vazamento menos óbvio: o cruzamento. Você não colou o CPF, mas colou o cargo raro, a cidade pequena, a data do evento e o detalhe do contrato. Sozinho, cada pedaço parece inofensivo. Juntos, identificam. Em proteção de dados, a pergunta não é só “eu tirei o nome?”. A pergunta é “ainda dá para saber de quem se trata?”. Se a resposta for sim, o cuidado continua.
+
+Também vale falar do que a IA devolve. Às vezes a resposta repete o dado que você enviou, agora formatado. Se você encaminha essa resposta sem revisar, o dado segue viagem com cara de texto novo. Às vezes a resposta inventa um detalhe plausível. Isso não é vazamento do seu dado, mas é outro risco: você pode reenviar uma informação falsa como se fosse fato. Nesta aula o foco é exposição de dados, mas a revisão da resposta faz parte do mesmo hábito de atenção.
+
+E o histórico? Muita gente trata o histórico como memória útil, e ele pode ser. Só que memória útil para você também é memória disponível para quem acessar sua conta, seu computador ou um link compartilhado. Se a conversa teve dado pessoal, o histórico vira um arquivo. Arquivo pede regra: quem vê, por quanto tempo fica, como se apaga. Se você não sabe responder, não coloque no histórico o que você não colocaria numa pasta sem senha.
+
+Vamos praticar uma pergunta de bolso, que você pode repetir antes de enviar qualquer coisa. Primeiro: qual é a tarefa, em uma frase? Segundo: qual é o mínimo de informação para essa tarefa? Terceiro: este ambiente foi aprovado para este tipo de dado? Quarto: se esta conversa fosse lida por outra pessoa amanhã, eu ainda estaria confortável? Se alguma resposta travar, pause. Pausar não é atraso. Pausar é parte do trabalho.
+
+Alguém pode dizer: “mas todo mundo cola tudo”. Mesmo que isso fosse verdade no seu entorno, e eu não tenho número para afirmar isso, o fato de um hábito ser comum não o torna seguro. Em operações, o que protege não é a média do comportamento. É a regra clara e o exemplo de quem lidera. Se você é a pessoa que organiza o time, o seu prompt também educa. Se você cola a base inteira, a equipe aprende que a política, quando existir, é enfeite.
+
+Outro ponto: dados de terceiros. Você pode achar que o dado é “seu” porque está no seu computador. Muitas vezes o dado é de um cliente, de um paciente em fluxo administrativo, de um candidato, de um fornecedor pessoa física, de um colega. Você é só o caminho. Usar IA com dado de terceiro exige ainda mais cuidado, porque a pessoa não estava na conversa e talvez nem saiba que o texto dela foi colado em outro ambiente. Transparência e necessidade, ideias que a gente aprofunda no módulo de LGPD, começam aqui, no gesto simples de não reenviar o que não é seu para um lugar novo sem critério.
+
+Vamos falar de fotos e áudios. Uma foto de crachá, de receita, de exame, de quadro branco com nomes, de tela de sistema. Um áudio de reunião em que alguém cita um cliente. A transcrição automática transforma fala em texto pesquisável. Texto pesquisável é fácil de copiar. Se a reunião tinha conteúdo confidencial, a transcrição também tem. Não trate áudio como se fosse menos dado do que planilha. Às vezes é mais, porque a fala solta o que o documento formal teria omitido.
+
+Há ainda o risco do “só desta vez”. O primeiro envio indevido costuma vir acompanhado de urgência. O prazo apertou, o cliente cobrou, o relatório precisa sair. Urgência é exatamente o momento em que a regra precisa estar pronta, porque ninguém inventa critério bom no susto. Por isso o curso começa por hábitos, e não por ferramenta. Ferramenta ajuda. Hábito segura o intervalo entre a vontade de enviar e o clique.
+
+Se você trabalha sozinho, o “time” é você amanhã. O você de amanhã vai abrir o histórico, vai reaproveitar um prompt, vai mostrar a tela numa chamada. Escreva prompts que o você de amanhã consiga defender. Se você trabalha em empresa, pense no colega que herda a conta, no estagiário que pede um exemplo, no fornecedor que recebe um print. O dado viaja por pessoas, não só por servidores.
+
+Eu quero deixar claro o que esta aula não está dizendo. Ela não está dizendo que toda ferramenta de IA vaza. Ela não está dizendo que você deve abandonar IA. Ela não está dizendo que existe um produto mágico em que nada precisa ser lido. Ela está dizendo que o uso de IA é um tratamento de informação, e que informação de pessoa ou de negócio pede critério. Nos próximos módulos a gente vai dar nome jurídico a parte desse critério, comparar ambientes e falar de modelos locais. Hoje, o ganho é de percepção.
+
+Recapitulando, em conversa, o que você precisa levar desta aula. Vazamento, aqui, é perda de controle esperado sobre um dado, e isso inclui o envio voluntário de informação demais. O fluxo tem várias portas: prompt, anexo, histórico, compartilhamento, conector, computador e reenvio da resposta. Os conteúdos que mais pedem pausa são dados pessoais, dados sensíveis, confidenciais da organização e segredos como senhas e chaves. A tarefa quase sempre pode ser descrita com menos identificação. Termos de serviço precisam ser lidos, porque as regras variam por produto e por plano. Conta pessoal e conta corporativa não se confundem. E a pergunta de bolso — tarefa, mínimo necessário, ambiente aprovado, conforto se outra pessoa ler — cabe em qualquer rotina.
+
+Na próxima aula, a gente sai do diagnóstico e entra nos hábitos. Vou mostrar, passo a passo falado, como redigir prompts com menos exposição, como preparar arquivos, como separar conta e contexto, e como combinar uma regra simples quando você não trabalha sozinho. Por agora, se puder, observe um uso seu de IA ainda hoje e pergunte: o que eu enviei que a tarefa não precisava? Essa observação vale mais do que decorar definição.
+
+Obrigado por ouvir. Eu te espero na aula dois do módulo um.</pre></details>
+      <details><summary>Slides da aula</summary><div class="slides"><p><b>Nota de identidade visual:</b> fundo escuro, destaque em azul, texto curto. Ritmo visual estilo NotebookLM, depois personalizado com a marca Trustio.</p>
+<h3>Slide 1 — O que vaza quando você usa IA</h3>
+<ul>
+<li>Curso: IA privada na prática</li>
+<li>Módulo 1, aula 1</li>
+<li>Foco: exposição de dados no uso cotidiano</li>
+<li>Objetivo: ver o fluxo inteiro, não só a resposta</li>
+</ul>
+<h3>Slide 2 — Vazamento além da invasão</h3>
+<ul>
+<li>Não é só ataque externo</li>
+<li>Também é perda de controle esperado</li>
+<li>Inclui envio voluntário de informação demais</li>
+<li>Intenção boa não apaga a circulação do dado</li>
+</ul>
+<h3>Slide 3 — As portas do fluxo</h3>
+<ul>
+<li>Prompt</li>
+<li>Anexo e print</li>
+<li>Histórico e compartilhamento</li>
+<li>Conectores, computador e reenvio</li>
+</ul>
+<h3>Slide 4 — O que pede pausa</h3>
+<ul>
+<li>Dados pessoais</li>
+<li>Dados pessoais sensíveis</li>
+<li>Informação confidencial da organização</li>
+<li>Senhas, tokens e chaves</li>
+</ul>
+<h3>Slide 5 — A tarefa não exige o dossiê</h3>
+<ul>
+<li>Descreva o objetivo</li>
+<li>Troque nomes reais por fictícios</li>
+<li>Remova identificadores</li>
+<li>Mantenha só o necessário</li>
+</ul>
+<h3>Slide 6 — Exemplo de sala de aula</h3>
+<ul>
+<li>Hipotético: atendimento com produto com defeito</li>
+<li>Evite colar CPF, print e endereço</li>
+<li>Peça a redação com dados genéricos</li>
+<li>Encaminhe o cliente ao canal oficial</li>
+</ul>
+<h3>Slide 7 — Anexos enganam</h3>
+<ul>
+<li>Metadados e abas ocultas</li>
+<li>Comentários e histórico de revisão</li>
+<li>Notificações no print</li>
+<li>Abra o arquivo antes de enviar</li>
+</ul>
+<h3>Slide 8 — Termos e contas</h3>
+<ul>
+<li>Leia os termos do serviço</li>
+<li>Regras variam por produto e por plano</li>
+<li>Conta pessoal ≠ conta corporativa</li>
+<li>Sem leitura, trate o ambiente como externo</li>
+</ul>
+<h3>Slide 9 — Cruzamento de dados</h3>
+<ul>
+<li>Tirar o nome pode não bastar</li>
+<li>Cargo, cidade e data podem identificar</li>
+<li>Pergunte se ainda dá para saber quem é</li>
+<li>Histórico também é arquivo</li>
+</ul>
+<h3>Slide 10 — Pergunta de bolso</h3>
+<ul>
+<li>Qual é a tarefa?</li>
+<li>Qual é o mínimo de informação?</li>
+<li>O ambiente foi aprovado para isso?</li>
+<li>Eu ficaria confortável se outra pessoa lesse?</li>
+</ul>
+<h3>Slide 11 — Recado da aula</h3>
+<ul>
+<li>Usar IA continua possível</li>
+<li>Critério vem antes do clique</li>
+<li>Urgência não substitui regra</li>
+<li>Próxima aula: hábitos práticos</li>
+</ul></div></details>
+    </div>
+    <p class="hero-actions">
+      <a class="btn btn-ghost" href="../ia-privada.html">Back to the course</a>
+      <a class="btn btn-primary" href="m1-a2.html">Next lesson</a>
+    </p>
+  </div></section>
+</main>
+<footer><div class="wrap"><p class="legal-line">Certificate guaranteed after the lessons and a passing quiz. Free-course certificate. Not recognized by the MEC.</p></div></footer>
+</body>
+</html>

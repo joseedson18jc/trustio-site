@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05070b">
+  <meta name="robots" content="index, follow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://www.googletagmanager.com 'sha256-cuq+zNOANLtFx3An9v9Rl0faxLUJ80JD5dN4IA4ABc4='; style-src 'self'; img-src 'self' data: https://www.google-analytics.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com https://www.google-analytics.com https://*.google-analytics.com; object-src 'none'; base-uri 'self'; form-action 'self'; media-src 'self'">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-NHZVLJ40PZ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-NHZVLJ40PZ');
+  </script>
+  <title>Lesson 1 — What it means to run a local model | Trustio Academy</title>
+  <meta name="description" content="Lesson from the course Private AI in practice. The audio will be published later. The script is available for reading and recording.">
+  <link rel="canonical" href="https://trustio.com.br/en/academy/ia-privada/m4-a1.html">
+  <meta property="og:title" content="Lesson 1 — What it means to run a local model | Trustio Academy">
+  <meta property="og:description" content="Lesson from the course Private AI in practice. Audio not published yet.">
+  <meta property="og:url" content="https://trustio.com.br/en/academy/ia-privada/m4-a1.html">
+  <meta property="og:image" content="https://trustio.com.br/assets/social-card.png">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/redesign-v4.css?v=c8ef89b1">
+  <link rel="stylesheet" href="/assets/academy.css?v=596ed0c6">
+  <script src="/assets/theme.js?v=7b1e9843"></script>
+  <script defer src="/assets/academy.js?v=6dea9647"></script>
+  <!--i18n:alt--><link rel="alternate" hreflang="pt-BR" href="https://trustio.com.br/academy/ia-privada/m4-a1.html">
+  <link rel="alternate" hreflang="en" href="https://trustio.com.br/en/academy/ia-privada/m4-a1.html">
+  <link rel="alternate" hreflang="x-default" href="https://trustio.com.br/academy/ia-privada/m4-a1.html"><!--/i18n:alt-->
+</head>
+<body>
+<a class="academy-skip" href="#conteudo">Skip to content</a>
+<svg width="0" height="0" aria-hidden="true"><defs>
+  <linearGradient id="lid" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="88" y2="40"><stop offset="0" stop-color="#5EA7FF"/><stop offset="1" stop-color="#2563EB"/></linearGradient>
+  <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="8" y1="42" x2="88" y2="88"><stop offset="0" stop-color="#2E6BF0"/><stop offset="1" stop-color="#0F2C6B"/></linearGradient>
+</defs></svg>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../index.html" aria-label="Trustio, home page"><svg viewBox="0 0 96 96" aria-hidden="true"><path fill="url(#lid)" d="M8 30v-2Q8 8 28 8h40q20 0 20 20v2Z"/><path fill="url(#body)" d="M8 42h34v19q0 7 6 7t6-7V42h34v26q0 20-20 20H28Q8 88 8 68Z"/></svg><b>Trust<i>io</i></b></a>
+  <nav class="links" aria-label="Main"><a href="../">Education</a><a href="../ia-privada.html">Private AI in practice</a><a href="../certificado.html">Validate certificate</a></nav>
+  <!--i18n:lang--><a class="lang-switch" href="/academy/ia-privada/m4-a1.html" hreflang="pt-BR" aria-label="EN, current language: English. Switch to Portuguese" title="Switch to Portuguese (Português)"><svg viewBox="0 0 20 14" aria-hidden="true" focusable="false"><rect width="20" height="14" fill="#b22234"/><path d="M0 1.62h20M0 3.77h20M0 5.92h20M0 8.08h20M0 10.23h20M0 12.38h20" stroke="#fff" stroke-width="1.08"/><rect width="8.6" height="7.54" fill="#3c3b6e"/></svg><span>EN</span><svg class="lang-switch-troca" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 5.5h9.5M10 3l2.5 2.5L10 8M13 10.5H3.5M6 8l-2.5 2.5L6 13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a><!--/i18n:lang-->
+  <a class="signin" href="../../entrar.html">Sign in</a>
+  <details class="mnav"><summary aria-label="Open menu"><span></span><span></span><span></span></summary>
+    <nav class="mnav-panel" aria-label="Mobile menu"><a href="../">Education</a><a href="../ia-privada.html">Private AI in practice</a><a href="../certificado.html">Validate certificate</a></nav>
+  </details>
+</div></header>
+<main id="conteudo">
+  <section class="academy-hero"><div class="wrap">
+    <p class="academy-kicker">Private AI in practice</p>
+    <h1>Lesson 1 — What it means to run a local model</h1>
+    <div class="aula-visual">
+    <img class="modulo-capa" src="/assets/academy/capa-privada-m4.webp" alt="Laptop with code on the screen, cover of module 4, Running local models" width="1200" height="520" loading="lazy">
+    <figure class="diagrama"><div class="pilha"><div class="passo"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 4v3M15 4v3M9 17v3M15 17v3M4 9h3M4 15h3M17 9h3M17 15h3" stroke="currentColor" stroke-width="1.8"/></svg></span><b>1. Hardware: the computer</b></div><span class="seta-pilha" aria-hidden="true">↓</span><div class="passo"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="14" width="16" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="7" r="1" fill="currentColor"/><circle cx="8" cy="17" r="1" fill="currentColor"/></svg></span><b>2. Model: the model file</b></div><span class="seta-pilha" aria-hidden="true">↓</span><div class="passo"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 20h6" stroke="currentColor" stroke-width="1.8"/></svg></span><b>3. App: the chat screen</b></div><span class="seta-pilha" aria-hidden="true">↓</span><div class="passo"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19c1.5-3 4-4.5 7-4.5S17.5 16 19 19" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><b>4. Person: who asks and checks</b></div></div><figcaption>Local model stack, from the bottom up: hardware, model, app and person.</figcaption></figure>
+    <aside class="callout"><b>Before continuing</b><p>Read the script and check the lesson point on the module diagram.</p></aside>
+    <aside class="takeaway"><b>Key idea</b><p>Running local models. Human review remains required.</p></aside>
+  </div>
+    <div class="cert-garantia"><span class="cert-badge">Certificate guaranteed</span><p>Complete the lessons and pass the final quiz: your certificate is guaranteed.</p><p class="cert-mec">Free-course certificate. Not recognized by the MEC.</p></div>
+    <div class="player">
+      <div class="player-top"><b>Lesson player</b><span class="ex-tag">audio not published yet</span></div>
+      <div class="player-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <p class="player-empty" id="audio-estado">The audio file goes here once the lesson is recorded. Until then, use the script below.</p>
+    </div>
+    <div data-manter-pt>
+      <details open><summary>Roteiro de áudio para leitura em voz alta</summary><pre class="script">Olá. Bem-vindo ao módulo quatro do curso IA privada na prática. Nos módulos anteriores, você aprendeu a reduzir o que envia, a usar o vocabulário da LGPD e a escolher ambiente com mais critério, inclusive perguntando onde conta e histórico ficam. Agora a gente entra numa opção que muda o desenho técnico: rodar um modelo local. Eu vou explicar com calma, sem exigir que você instale nada para acompanhar o áudio. Se você nunca abriu um terminal, esta aula ainda é para você. O objetivo é entender o que muda, o que não muda, e quando essa opção faz sentido.
+
+Rodar um modelo local significa executar o modelo de inteligência artificial no seu computador, ou em uma máquina sob controle da sua organização, em vez de enviar cada prompt a um serviço remoto de conversa. No uso remoto, o texto sai do seu aparelho, viaja até a infraestrutura do fornecedor, o modelo responde de lá, e a resposta volta. No uso local, o modelo está disponível na máquina, e a conversa pode acontecer sem esse envio a um chat externo. Essa é a ideia central. Ela é poderosa e, ao mesmo tempo, fácil de exagerar.
+
+O exagero mais comum é este: “se é local, então é totalmente seguro”. Não é. O prompt pode não ir a um fornecedor de chat e, ainda assim, ficar gravado no disco, entrar num backup, aparecer num histórico do aplicativo, ser visto por outra pessoa que usa o mesmo computador, ou vazar se a máquina estiver comprometida. Local reduz um tipo de exposição: a exposição a um serviço remoto de conversa. Não apaga os outros tipos. Segurança continua sendo conjunto de medidas, como o art. 46 da LGPD pede quando há dado pessoal: medidas técnicas e administrativas aptas a proteger o dado.
+
+Outro exagero é achar que modelo local é sempre melhor, ou sempre pior, do que serviço em nuvem. Qualidade de resposta depende do modelo, da tarefa, da configuração e do contexto. Este curso não traz número de desempenho, ranking ou comparação de qualidade. Se alguém te mostrar um placar milagroso, trate como afirmação a verificar, não como fato deste material. Há tarefas em que um modelo local atende bem um rascunho. Há tarefas em que ele não tem informação atualizada, erra com confiança ou simplesmente não cabe na máquina. Adequação vem antes de torcida.
+
+Vamos falar do que você precisa, em termos conceituais, sem receita de instalação. Primeiro, um computador ou servidor capaz de executar o modelo escolhido. Modelos diferentes pedem recursos diferentes. Este curso não inventa requisito mínimo de memória, placa ou processador. A única frase honesta é: teste no equipamento real, com o modelo real, e veja se a execução é viável. Segundo, o arquivo do modelo, obtido de fonte confiável, com licença que permita o uso pretendido. Terceiro, um programa que carregue esse modelo e receba o seu texto. Quarto, uma decisão sobre rede: a máquina ficará isolada, ou continuará conectada para outras tarefas? Quinto, uma regra sobre quem pode usar e onde as conversas ficam salvas.
+
+Ferramentas como Ollama, LM Studio e llama.cpp existem como exemplos de formas pelas quais pessoas rodam modelos localmente. Eu cito esses nomes só como exemplos conhecidos de caminho, não como recomendação exclusiva, não como ranking e não como garantia de que vão funcionar no seu computador. Há outras ferramentas. Há interfaces gráficas e há uso por linha de comando. O que importa nesta aula é o conceito: existe software que permite carregar um modelo na máquina e conversar com ele localmente.
+
+Por que alguém escolheria isso? Uma razão é reduzir o envio de texto a terceiros. Se você precisa trabalhar um rascunho com informação que não quer colar num chat remoto, o modelo local pode ser um ambiente mais alinhado, desde que a máquina esteja sob controle adequado. Outra razão é disponibilidade sem depender da conta de um serviço externo, dentro dos limites do equipamento. Outra é aprendizado: entender que “a IA” não é só um site. Há modelo, há programa, há máquina, há licença. Essa compreensão ajuda a desfazer magia e a fazer pergunta melhor a qualquer fornecedor.
+
+Por que alguém não escolheria isso, ou não escolheria só isso? Porque manter modelo local dá trabalho. É preciso atualizar ferramenta, cuidar da origem dos arquivos, controlar acesso, pensar em backup, e aceitar limites de capacidade. Uma empresa com muitas pessoas talvez precise de servidor interno, administração e suporte. Isso já é projeto, não só instalação no notebook de alguém. Além disso, se a tarefa exige busca na internet em tempo real, um modelo local sem essa busca não vai inventar atualidade com segurança. Ele pode até inventar, e esse é o problema: resposta fluente não é prova de fato.
+
+Vamos a um exemplo de sala de aula, hipotético. Uma pessoa precisa revisar a clareza de um procedimento interno que cita nomes de colaboradores. No chat remoto não aprovado, ela não deve colar o procedimento real. Ela pode, primeiro, criar uma versão com cargos no lugar de nomes e usar a ferramenta aprovada, se houver. Se a organização tiver um ambiente local controlado, ela pode avaliar esse caminho para o texto interno, ainda assim com acesso restrito e sem transformar o notebook pessoal desprotegido em “servidor da empresa”. O exemplo mostra alternativas. Não mostra um único caminho obrigatório.
+
+Outro exemplo de sala de aula: um estudante quer resumir artigos públicos para estudar. O material é público. Um modelo local pode servir, e um serviço remoto também pode servir, conforme a preferência e os termos. O risco de dado pessoal é baixo se o artigo não traz dado de pessoa e se o estudante não cola, junto, a própria documentação pessoal. Local não é obrigatório para tudo. É uma opção de controle, útil sobretudo quando o conteúdo pede menos circulação.
+
+Licença merece um parágrafo próprio. Modelo local não significa modelo sem regra de uso. Alguns modelos permitem uso amplo. Outros restringem uso comercial ou pedem condições. Antes de usar no trabalho, leia a licença do modelo e os termos da ferramenta. Se a licença não estiver clara, não trate o arquivo como livre só porque foi fácil de baixar. Facilidade de download não é autorização.
+
+Origem do arquivo também merece parágrafo. Baixar modelo de fonte duvidosa pode trazer risco de segurança para a máquina. Prefira fonte reconhecida pelo projeto ou pela ferramenta que você usa, e desconfie de arquivo reempacotado sem procedência. Este curso não ensina a burlar proteção, não ensina a obter modelo de forma indevida e não incentiva download de origem obscura. O caminho responsável é fonte clara, licença clara e máquina atualizada.
+
+Há a questão do histórico local. Muitos aplicativos guardam conversas para sua conveniência. Conveniência local ainda é guarda. Se a conversa teve dado pessoal, o arquivo de histórico é um repositório. Ele precisa de pasta adequada, disco com proteção compatível com o risco, e regra de exclusão. Se várias pessoas usam a máquina, o histórico de uma não deve ficar aberto para as outras. Computador compartilhado sem contas separadas é um péssimo “ambiente privado”.
+
+Rede e atualização formam outro par. Uma máquina local conectada à internet continua exposta a riscos comuns de computador: phishing, programa malicioso, extensão abusiva. Rodar modelo local não vacina o sistema. Ao mesmo tempo, atualizar a ferramenta pode exigir rede. A organização precisa decidir o desenho com quem entende de segurança, em vez de improvisar isolamento pela metade. Isolar o prompt e deixar o sistema abandonado não é estratégia completa.
+
+LGPD continua no quadro quando houver dado pessoal. Rodar localmente não muda o fato de haver tratamento. A finalidade continua. A necessidade continua. Os direitos do titular continuam. Se um cliente pedir acesso ou correção, o dado que ficou só no computador de um colaborador também precisa ser encontrável pelo processo da empresa. Local sem inventário vira sombra, igual à conta pessoal informal. O módulo cinco volta a isso.
+
+Eu quero falar com quem tem medo de “não ser técnico”. Você não precisa virar administrador de sistemas para entender esta aula. Você precisa saber fazer as perguntas: o modelo roda na minha máquina ou num serviço? De onde veio o arquivo? Qual a licença? Quem acessa o computador? Onde fica o histórico? A máquina está protegida? Se a empresa for adotar, quem administra? Essas perguntas já separam curiosidade de adoção responsável.
+
+Também quero falar com quem é técnico e pode subestimar o lado humano. Instalar o modelo é só o começo. Se a equipe não souber o que pode colocar no prompt, o ambiente local vira um lugar privado para cometer o mesmo excesso, agora sem o fornecedor remoto no meio, mas ainda com risco interno. Treinamento e regra continuam. Tecnologia local não substitui cultura de mínimo necessário.
+
+Vamos detalhar o caminho do arquivo do modelo, porque ele assusta menos quando fica concreto. O modelo, para o computador, é um conjunto grande de arquivos. Esses arquivos ocupam espaço em disco. Carregar o modelo ocupa memória enquanto ele está em uso. Se a máquina não tiver recurso suficiente, a execução pode ficar lenta, falhar ou nem começar. Eu não vou dizer quanto espaço ou memória “o” modelo pede, porque isso muda conforme o modelo e a forma de execução. O hábito correto é consultar a documentação da ferramenta e do modelo, testar, e não prometer à equipe uma experiência que o equipamento ainda não mostrou.
+
+Há diferença entre baixar o modelo uma vez e conversar depois sem rede, e manter a ferramenta sempre buscando atualização ou complemento online. Algumas configurações podem enviar telemetria, verificar versão ou baixar componente. De novo: leia a documentação da ferramenta que você usa. Não presuma que “local” significa “nenhum byte jamais sai”, a menos que você tenha verificado o modo de operação. Essa verificação é parte do cuidado, não um detalhe de especialista distante.
+
+Outro ponto é o prompt de sistema e as instruções salvas. Algumas interfaces locais permitem gravar instruções permanentes, como “responda sempre em português” ou “use este procedimento interno”. Se o procedimento interno tiver dado pessoal ou regra confidencial, essa instrução salva também é guarda. Revise o que fica persistido, não só o que você digita na hora. O mesmo vale para conversas fixadas, favoritos e exportações em texto. Tudo o que permanece é arquivo.
+
+Em notebook corporativo, pergunte se a política de software permite instalar a ferramenta. Instalar por conta própria, mesmo com boa intenção de privacidade, pode violar regra de segurança e criar ambiente fora do inventário. Privacidade improvisada contra a política de máquina não é maturidade. Se a ferramenta local for desejável, o caminho é pedir avaliação, não esconder a instalação.
+
+Para quem usa computador pessoal, o cuidado é o inverso complementar: não transforme o computador da família em repositório de trabalho confidencial só porque o modelo roda local. Conta de usuário separada, bloqueio de tela e disco protegido continuam sendo o mínimo razoável. Filho, visita ou colega de casa não devem abrir o histórico de atendimento de cliente.
+
+Há um ganho pedagógico em ver a resposta local errar. Quando o modelo inventa um artigo de lei ou um número, você percebe que privacidade de ambiente não é qualidade de conteúdo. Por isso, mesmo no uso local, a revisão humana permanece. Se a tarefa for citar LGPD, confira o artigo no texto oficial. Se a tarefa for número, confira na fonte. Modelo local também alucina. Privado não significa verdadeiro.
+
+Se a organização pensar em servidor interno, o desenho cresce: quem atualiza, quem monitora, quem faz backup, quem revoga acesso, o que acontece se o disco falhar. Esta aula não desenha essa arquitetura. Ela só impede que “vamos rodar local” seja dito como se fosse um botão. Botão é o começo da conversa técnica, não o fim da conversa de governança.
+
+E um recado de expectativa: você pode terminar este módulo sem instalar nada e ainda assim ter aprendido o essencial. Saber quando o local ajuda, quando ele não resolve, e quais perguntas fazer já protege mais do que uma instalação apressada num computador sem regra. Instalação, se vier, deve vir depois da regra.
+
+Recapitulando. Modelo local é modelo executado em máquina sob seu controle, sem enviar cada prompt a um chat remoto. Isso reduz uma exposição e não zera risco. Qualidade e hardware não são prometidos aqui com números. Ollama, LM Studio e llama.cpp são exemplos de ferramentas, não ranking. Licença, origem do arquivo, histórico, acesso à máquina e proteção do sistema continuam importando. Dado pessoal continua sendo dado pessoal. E local sem regra não é governança.
+
+Na próxima aula, a gente desce para o uso cuidadoso: como pensar o fluxo de trabalho com modelo local, o que observar na prática, quais limites aceitar e como não transformar a ferramenta local em desculpa para pular política.
+
+Obrigado por ouvir. Eu te espero na aula dois do módulo quatro.</pre></details>
+      <details><summary>Slides da aula</summary><div class="slides"><p><b>Nota de identidade visual:</b> fundo escuro, destaque em azul, texto curto. Ritmo visual estilo NotebookLM, depois personalizado com a marca Trustio.</p>
+<h3>Slide 1 — O que é rodar um modelo local</h3>
+<ul>
+<li>Módulo 4, aula 1</li>
+<li>Modelo na sua máquina</li>
+<li>Sem enviar cada prompt a um chat remoto</li>
+<li>Conceito antes de instalação</li>
+</ul>
+<h3>Slide 2 — Remoto e local</h3>
+<ul>
+<li>Remoto: o texto sai ao fornecedor</li>
+<li>Local: o modelo está no ambiente controlado</li>
+<li>A viagem do dado muda</li>
+<li>O cuidado não desaparece</li>
+</ul>
+<h3>Slide 3 — O que local não garante</h3>
+<ul>
+<li>Disco e backup</li>
+<li>Histórico do aplicativo</li>
+<li>Máquina compartilhada</li>
+<li>Computador comprometido</li>
+</ul>
+<h3>Slide 4 — Sem placar inventado</h3>
+<ul>
+<li>Qualidade depende do modelo e da tarefa</li>
+<li>Este curso não traz ranking</li>
+<li>Hardware se testa no equipamento real</li>
+<li>Resposta fluente não é prova de fato</li>
+</ul>
+<h3>Slide 5 — Peças do uso local</h3>
+<ul>
+<li>Máquina capaz</li>
+<li>Arquivo do modelo</li>
+<li>Programa para executar</li>
+<li>Regra de acesso e de rede</li>
+</ul>
+<h3>Slide 6 — Exemplos de ferramentas</h3>
+<ul>
+<li>Ollama</li>
+<li>LM Studio</li>
+<li>llama.cpp</li>
+<li>Exemplos, não ranking nem garantia</li>
+</ul>
+<h3>Slide 7 — Quando faz sentido</h3>
+<ul>
+<li>Reduzir envio a terceiros</li>
+<li>Trabalhar texto que pede mais controle</li>
+<li>Entender as peças da IA</li>
+<li>Não é obrigatório para toda tarefa</li>
+</ul>
+<h3>Slide 8 — Quando pesa</h3>
+<ul>
+<li>Manutenção e atualização</li>
+<li>Limite da máquina</li>
+<li>Falta de busca atualizada</li>
+<li>Empresa grande precisa de administração</li>
+</ul>
+<h3>Slide 9 — Licença e origem</h3>
+<ul>
+<li>Download fácil não é licença</li>
+<li>Ler condições de uso</li>
+<li>Preferir fonte confiável</li>
+<li>Não obter modelo de forma indevida</li>
+</ul>
+<h3>Slide 10 — Histórico local</h3>
+<ul>
+<li>Conveniência ainda é guarda</li>
+<li>Pasta e disco importam</li>
+<li>Contas separadas</li>
+<li>Computador compartilhado não é cofre</li>
+</ul>
+<h3>Slide 11 — LGPD continua</h3>
+<ul>
+<li>Tratamento local ainda é tratamento</li>
+<li>Finalidade e necessidade</li>
+<li>Direitos do titular</li>
+<li>Inventário evita sombra</li>
+</ul>
+<h3>Slide 12 — Próxima aula</h3>
+<ul>
+<li>Perguntas antes de adotar</li>
+<li>Cultura de mínimo necessário</li>
+<li>Fluxo cuidadoso de trabalho</li>
+<li>Local não pula política</li>
+</ul></div></details>
+    </div>
+    <p class="hero-actions">
+      <a class="btn btn-ghost" href="m3-a2.html">Previous lesson</a>
+      <a class="btn btn-primary" href="m4-a2.html">Next lesson</a>
+    </p>
+  </div></section>
+</main>
+<footer><div class="wrap"><p class="legal-line">Certificate guaranteed after the lessons and a passing quiz. Free-course certificate. Not recognized by the MEC.</p></div></footer>
+</body>
+</html>

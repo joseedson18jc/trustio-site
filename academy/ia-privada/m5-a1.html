@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05070b">
+  <meta name="robots" content="index, follow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://www.googletagmanager.com 'sha256-cuq+zNOANLtFx3An9v9Rl0faxLUJ80JD5dN4IA4ABc4='; style-src 'self'; img-src 'self' data: https://www.google-analytics.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com https://www.google-analytics.com https://*.google-analytics.com; object-src 'none'; base-uri 'self'; form-action 'self'; media-src 'self'">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-NHZVLJ40PZ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-NHZVLJ40PZ');
+  </script>
+  <title>Aula 1 — Diagnóstico e política de uso | Trustio Academy</title>
+  <meta name="description" content="Aula do curso IA privada na prática. O áudio ainda será publicado. O roteiro fica disponível para leitura e gravação.">
+  <link rel="canonical" href="https://trustio.com.br/academy/ia-privada/m5-a1.html">
+  <meta property="og:title" content="Aula 1 — Diagnóstico e política de uso | Trustio Academy">
+  <meta property="og:description" content="Aula do curso IA privada na prática. Áudio ainda não publicado.">
+  <meta property="og:url" content="https://trustio.com.br/academy/ia-privada/m5-a1.html">
+  <meta property="og:image" content="https://trustio.com.br/assets/social-card.png">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/redesign-v4.css?v=c8ef89b1">
+  <link rel="stylesheet" href="../../assets/academy.css?v=596ed0c6">
+  <script src="../../assets/theme.js?v=7b1e9843"></script>
+  <script defer src="../../assets/academy.js?v=6dea9647"></script>
+  <!--i18n:alt--><link rel="alternate" hreflang="pt-BR" href="https://trustio.com.br/academy/ia-privada/m5-a1.html">
+  <link rel="alternate" hreflang="en" href="https://trustio.com.br/en/academy/ia-privada/m5-a1.html">
+  <link rel="alternate" hreflang="x-default" href="https://trustio.com.br/academy/ia-privada/m5-a1.html"><!--/i18n:alt-->
+</head>
+<body>
+<a class="academy-skip" href="#conteudo">Ir para o conteúdo</a>
+<svg width="0" height="0" aria-hidden="true"><defs>
+  <linearGradient id="lid" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="88" y2="40"><stop offset="0" stop-color="#5EA7FF"/><stop offset="1" stop-color="#2563EB"/></linearGradient>
+  <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="8" y1="42" x2="88" y2="88"><stop offset="0" stop-color="#2E6BF0"/><stop offset="1" stop-color="#0F2C6B"/></linearGradient>
+</defs></svg>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../../index.html" aria-label="Trustio, página inicial"><svg viewBox="0 0 96 96" aria-hidden="true"><path fill="url(#lid)" d="M8 30v-2Q8 8 28 8h40q20 0 20 20v2Z"/><path fill="url(#body)" d="M8 42h34v19q0 7 6 7t6-7V42h34v26q0 20-20 20H28Q8 88 8 68Z"/></svg><b>Trust<i>io</i></b></a>
+  <nav class="links" aria-label="Principal"><a href="../">Educação</a><a href="../ia-privada.html">IA privada na prática</a><a href="../certificado.html">Validar certificado</a></nav>
+  <!--i18n:lang--><a class="lang-switch" href="/en/academy/ia-privada/m5-a1.html" hreflang="en" aria-label="PT, idioma atual: português. Mudar para inglês" title="Mudar para inglês (English)"><svg viewBox="0 0 20 14" aria-hidden="true" focusable="false"><rect width="20" height="14" fill="#009c3b"/><path d="M10 1.6 18.4 7 10 12.4 1.6 7z" fill="#ffdf00"/><circle cx="10" cy="7" r="3.1" fill="#002776"/></svg><span>PT</span><svg class="lang-switch-troca" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 5.5h9.5M10 3l2.5 2.5L10 8M13 10.5H3.5M6 8l-2.5 2.5L6 13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a><!--/i18n:lang-->
+  <a class="signin" href="../../entrar.html">Entrar</a>
+  <details class="mnav"><summary aria-label="Abrir menu"><span></span><span></span><span></span></summary>
+    <nav class="mnav-panel" aria-label="Menu do celular"><a href="../">Educação</a><a href="../ia-privada.html">IA privada na prática</a><a href="../certificado.html">Validar certificado</a></nav>
+  </details>
+</div></header>
+<main id="conteudo">
+  <section class="academy-hero"><div class="wrap">
+    <p class="academy-kicker">IA privada na prática</p>
+    <h1>Aula 1 — Diagnóstico e política de uso</h1>
+    <div class="aula-visual">
+    <img class="modulo-capa" src="../../assets/academy/capa-privada-m5.webp" alt="Equipe reunida em um escritório, capa do módulo 5, Adoção segura na empresa" width="1200" height="520" loading="lazy">
+    <figure class="diagrama"><div class="trilha"><div class="passo"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><b>1. Inventário</b></div><span class="seta-fluxo" aria-hidden="true">→</span><div class="passo"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14 3v4h4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><b>2. Política</b></div><span class="seta-fluxo" aria-hidden="true">→</span><div class="passo"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="14" width="16" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="7" r="1" fill="currentColor"/><circle cx="8" cy="17" r="1" fill="currentColor"/></svg></span><b>3. Ferramenta</b></div><span class="seta-fluxo" aria-hidden="true">→</span><div class="passo"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19c1.5-3 4-4.5 7-4.5S17.5 16 19 19" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><b>4. Treino</b></div><span class="seta-fluxo" aria-hidden="true">→</span><div class="passo"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><b>5. Revisão</b></div></div><figcaption>Roteiro de adoção, passo a passo</figcaption></figure>
+    <aside class="callout"><b>Antes de seguir</b><p>Leia o roteiro e confira o ponto da aula no diagrama do módulo.</p></aside>
+    <aside class="takeaway"><b>Ideia central</b><p>Adoção segura de IA privada na empresa. A revisão humana continua obrigatória.</p></aside>
+  </div>
+    <div class="cert-garantia"><span class="cert-badge">Certificado garantido</span><p>Conclua as aulas e seja aprovado no quiz final: seu certificado é garantido.</p><p class="cert-mec">Certificado de curso livre. Não reconhecido pelo MEC.</p></div>
+    <div class="player">
+      <div class="player-top"><b>Player da aula</b><span class="ex-tag">áudio ainda não publicado</span></div>
+      <div class="player-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <p class="player-empty" id="audio-estado">O arquivo de áudio entra aqui quando a aula for gravada. Até lá, use o roteiro abaixo.</p>
+    </div>
+    <div data-manter-pt>
+      <details open><summary>Roteiro de áudio para leitura em voz alta</summary><pre class="script">Olá. Bem-vindo ao módulo cinco, o último do curso IA privada na prática. Até aqui você construiu cuidado pessoal: ver o que vaza, criar hábitos, usar o vocabulário da LGPD, distinguir ambientes, perguntar sobre hospedagem e entender modelos locais. Agora a pergunta é de empresa. Como uma organização adota IA privada com segurança, sem fingir que um comunicado resolve o uso real? Nesta aula, o foco é diagnóstico e política. Na próxima, implantação, treinamento, incidente e revisão.
+
+Adoção segura começa antes da ferramenta. Se a empresa escolhe um produto na segunda e escreve a política na sexta, o uso informal já terá criado caminho. Se a empresa proíbe tudo sem olhar o que as pessoas já fazem, o uso informal também continua, só que escondido. O primeiro movimento maduro é enxergar. Diagnóstico não é auditoria teatral. É um inventário honesto do que já acontece.
+
+Como fazer esse inventário sem transformar a semana numa burocracia infinita? Comece por áreas e tarefas, não por marcas. Atendimento usa IA para rascunhar resposta? Comercial usa para proposta? RH usa para descrição de vaga? Financeiro usa para explicar planilha? Operações usa para resumir chamado? Para cada uso, anote quem faz, com que frequência aproximada se souber, qual ferramenta, se a conta é pessoal ou da empresa, que tipo de dado entra, e se existe aprovação. Não invente número de usuários. Não invente percentual. Se você não mediu, escreva “não medido”. Honestidade de diagnóstico vale mais do que painel bonito.
+
+O inventário precisa incluir sombra. Sombra é o uso que ninguém declarou: extensão de navegador, aplicativo no celular, conta pessoal, modelo local instalado sem aviso, transcrição automática de reunião. Se o diagnóstico só ouvir quem já está confortável em admitir, ele sai incompleto. Por isso o tom da coleta importa. Se a empresa começar punindo quem responde, as respostas somem. Nesta fase, o objetivo é mapa, não caça. Correção vem depois, com regra clara e alternativa viável.
+
+Classifique o dado que aparece no inventário. Uma classificação mínima, suficiente para começar, separa quatro faixas. Primeira: material público ou fictício. Segunda: informação interna de baixo risco, sem dado pessoal. Terceira: dado pessoal de cliente, colaborador, candidato ou fornecedor pessoa física. Quarta: dado pessoal sensível, segredo de sistema e informação altamente confidencial. A faixa não precisa ser perfeita no primeiro dia. Precisa ser compreensível. Quanto maior o risco, mais restrito o ambiente e mais explícita a aprovação.
+
+Aqui a LGPD volta como bússola, não como enfeite. Se há dado pessoal, há tratamento. O art. 5º ajuda a reconhecer o que é dado pessoal e o que é sensível. O art. 6º pede finalidade, necessidade, transparência, segurança, prevenção e prestação de contas, entre outros princípios. O art. 7º e, se for o caso, o art. 11 lembram que o tratamento precisa de hipótese adequada. O art. 18 lembra que o titular tem direitos, e a empresa só atende se souber onde o dado circulou. O art. 46 pede medidas de segurança técnicas e administrativas. Política de IA que ignora esses pontos vira texto de gaveta.
+
+Com o mapa na mão, a política pode nascer curta. Política curta é mais lida. Ela deve dizer, em linguagem de operação, quais ferramentas estão aprovadas, para quais tarefas, com quais faixas de dado. Deve dizer o que é proibido em qualquer ferramenta: senha, token, chave, código de autenticação. Deve dizer que dado de cliente não entra em conta pessoal. Deve dizer que dado sensível não entra em ferramenta não aprovada e, de preferência, não entra em prompt se a tarefa puder ser feita sem ele. Deve dizer onde pedir dúvida. Deve dizer o que fazer se alguém colar dado demais. Deve dizer que termos de fornecedor precisam ser lidos e que as regras variam por produto e por plano.
+
+Evite política que só diz “use com responsabilidade”. Responsabilidade sem exemplo não muda clique. Prefira frases observáveis. “Não cole planilha de clientes.” “Use marcador no lugar de nome.” “Não ligue conector de e-mail sem aprovação.” “Não instale ferramenta local fora da lista.” Frase observável pode ser treinada e verificada. Frase abstrata só pode ser citada.
+
+A política também precisa de dono. Alguém, ou um grupo pequeno, aprova ferramenta, atualiza a lista e responde dúvida. Sem dono, cada área inventa a própria regra. Em empresa pequena, o dono pode ser a própria pessoa que opera e decide, desde que isso esteja claro. Em empresa maior, pode haver segurança, jurídico, operações e liderança. O desenho varia. A ausência de dono não varia: ela sempre atrapalha.
+
+Vamos a um exemplo de sala de aula, hipotético. Uma empresa fictícia de serviços descobre, no inventário, que o atendimento cola mensagens reais em três ferramentas diferentes, todas em conta pessoal, e que o comercial usa IA só para revisar texto de proposta com nomes trocados. A política inicial não precisa resolver o universo. Ela pode aprovar, depois de leitura de termos, um ambiente para rascunho com dado reduzido, proibir conta pessoal para dado de cliente, exigir revisão humana antes do envio ao cliente, e abrir um canal de dúvida. O comercial já está perto da regra. O atendimento precisa de alternativa e treinamento. O exemplo mostra prioridade. Não mostra uma empresa real.
+
+Outro exemplo de sala de aula: a liderança quer “IA em tudo” até o fim do mês. O diagnóstico mostra que não há inventário, não há ferramenta aprovada e não há regra de dado sensível. Nesse caso, a pressa é o risco. Melhor um piloto estreito, com tarefa definida e dado mínimo, do que uma liberação ampla. Piloto não é medo. É método. Ampliar depois, com o que se aprendeu, é mais seguro do que recolher um uso espalhado.
+
+A escolha da ferramenta, que a próxima aula aprofunda, já começa aqui como critério, não como paixão de marca. A empresa pergunta: esta ferramenta cabe nas tarefas do inventário? Os termos do plano corporativo estão claros? Há administrador? Há retenção configurável? Onde a documentação diz que conta e histórico ficam? Há contrato adequado? Leia os termos do serviço; as regras variam por produto e por plano. A Trustio, no recorte deste curso, é empresa brasileira que oferece IA privada; o site público diz que conta e histórico ficam no Brasil e que conversas não são usadas para treinar modelos. Isso é posicionamento a conferir na documentação vigente, como se faria com qualquer fornecedor, não garantia jurídica automática.
+
+Política também fala de papéis. Quem usa. Quem aprova. Quem administra conta. Quem atende pedido de titular. Quem recebe aviso de incidente. Se esses papéis não existirem no papel, eles vão existir no improviso, e improviso em proteção de dados costuma chegar tarde. Não é preciso criar departamento novo numa empresa pequena. É preciso nomear responsabilidade.
+
+Há um ponto de transparência interna. A equipe precisa saber que a empresa pode registrar uso da ferramenta corporativa, se isso estiver nos termos e na política, e precisa saber o que não deve fazer. Vigilância sem regra clara gera desconfiança. Regra clara sem nenhum acompanhamento gera sombra. O equilíbrio é dizer o que é monitorado, por quê, e quem acessa, sem transformar o trabalho em suspeita permanente. O detalhe jurídico de monitoramento de colaborador deve ser conferido com orientação: [VERIFICAR]. A aula só impede o extremo do silêncio e o extremo do excesso.
+
+Inclua na política o uso de modelo local, se ele for permitido. Máquina autorizada, pessoa autorizada, origem do modelo, licença, proibição de dado fora da faixa aprovada, regra de histórico. Se modelo local não for permitido ainda, diga isso. Silêncio vira instalação caseira.
+
+Inclua celular e reunião. Transcrição automática, assistente de chamada, gravação. Muita exposição nasce fora do chat clássico. Se a política só fala de “prompt”, a equipe vai achar que o resto está liberado. Nomeie os canais.
+
+E inclua o direito de parar. Qualquer pessoa deve poder recusar um pedido interno do tipo “cola essa base aí e vê o que a IA fala”. Recusar excesso não é falta de colaboração. É cumprimento da política. Liderança que pune a recusa destrói a política no primeiro dia.
+
+Vamos detalhar como conduzir a conversa de diagnóstico com a equipe, porque o método de coleta muda a qualidade do mapa. Em vez de perguntar “você usa IA de forma irregular?”, pergunte “em quais tarefas a IA já ajuda ou já foi tentada?”. A primeira pergunta convida à defesa. A segunda convida ao relato. Peça exemplos de tarefa, não confissão. Anote ferramenta, tipo de conta e tipo de dado. Se a pessoa não lembrar o nome da ferramenta, anote “não identificado” e siga. Diagnóstico incompleto e honesto ainda é melhor do que diagnóstico inventado.
+
+Separe uso desejado de uso atual. A equipe pode querer IA para uma tarefa e ainda não ter ferramenta adequada. Esse desejo entra no mapa como demanda, não como autorização. Demanda ajuda a priorizar o piloto. Autorização só vem depois da leitura de termos e da classificação do dado. Misturar desejo com permissão é um erro comum de reunião de inovação.
+
+Inclua fornecedores e prestadores no diagnóstico, quando eles operam em nome da empresa. Se um terceiro atende clientes e usa IA com esses dados, o fluxo continua sendo da operação, mesmo que a mão seja externa. O contrato e a instrução precisam ser olhados. O detalhe jurídico dessa relação deve ser conferido: [VERIFICAR]. Na operação, o mínimo é saber se o terceiro usa IA e com quais dados.
+
+A política deve ter data e versão. Sem versão, ninguém sabe qual texto vale. Quando a lista de ferramentas mudar, a versão muda e a equipe é avisada. Política eterna e invisível não governa. Política datada pode ser revista.
+
+Escreva também o que a política não é. Ela não é autorização para tratar qualquer dado. Ela não é parecer de conformidade. Ela não substitui contrato com cliente. Ela não autoriza decisão automática sobre pessoa. Dizer o limite do documento evita que a equipe leia a política como cheque em branco.
+
+Se houver estagiário, temporário ou prestador com acesso curto, a regra vale igual. Acesso curto não é acesso leve. Muitas exposições acontecem justamente em quem chegou agora e copiou o atalho que viu. Por isso a política precisa ser entregue no primeiro dia, com o mesmo exemplo concreto do treinamento.
+
+Pense no canal de dúvida com prazo interno razoável, sem inventar prazo legal. Se a dúvida fica dias sem resposta, a pessoa decide sozinha. Dono da política que não responde fabrica sombra. Mesmo um “por enquanto, não use dado real nessa tarefa” já é resposta útil.
+
+Por fim, teste a política com uma pessoa que não participou da escrita. Peça para ela dizer, com as próprias palavras, o que pode e o que não pode. Se ela não conseguir, o texto ainda está abstrato. Clareza se verifica na boca de quem vai cumprir, não só na satisfação de quem escreveu.
+
+Guarde o inventário junto da política, com data. Daqui a alguns meses, a empresa vai precisar comparar o mapa antigo com o uso atual. Sem o mapa antigo, a revisão vira impressão. Com o mapa, dá para ver se a sombra diminuiu, se surgiu ferramenta nova e se alguma área ficou de fora do treinamento. Diagnóstico não é evento único. É a primeira foto de um acompanhamento.
+
+Se o inventário mostrar que ninguém usa IA ainda, a política continua útil. Ela define o caminho antes do primeiro uso espalhado. É mais fácil nascer com regra do que recolher hábito depois. Mesmo numa empresa que está só avaliando, escreva a faixa de dados e a proibição de senha. Essas duas frases já evitam o erro mais caro do começo.
+
+Recapitulando. Adoção segura começa por inventário honesto, inclusive do uso sombra. Classifique dados em faixas compreensíveis. Use a LGPD como bússola: dado pessoal, princípios, hipóteses, direitos e segurança. Escreva política curta, com frases observáveis, dono nomeado e canal de dúvida. Não comece pela ferramenta. Não libere tudo por pressa. Leia termos, porque as regras variam por produto e por plano. Inclua celular, reunião e modelo local. E proteja quem recusa colar dado demais.
+
+Na próxima aula, a gente fala de implantação: piloto, treinamento, rotina de incidente, atendimento a titular e revisão periódica. Política sem implantação é cartaz. Implantação sem política é improviso.
+
+Obrigado por ouvir. Eu te espero na última aula do curso.</pre></details>
+      <details><summary>Slides da aula</summary><div class="slides"><p><b>Nota de identidade visual:</b> fundo escuro, destaque em azul, texto curto. Ritmo visual estilo NotebookLM, depois personalizado com a marca Trustio.</p>
+<h3>Slide 1 — Diagnóstico e política de uso</h3>
+<ul>
+<li>Módulo 5, aula 1</li>
+<li>Adoção começa antes da ferramenta</li>
+<li>Ver o uso real</li>
+<li>Evitar proibição vazia e liberação cega</li>
+</ul>
+<h3>Slide 2 — Inventário por tarefa</h3>
+<ul>
+<li>Área e tarefa</li>
+<li>Ferramenta e tipo de conta</li>
+<li>Tipo de dado</li>
+<li>Se não mediu, escreva “não medido”</li>
+</ul>
+<h3>Slide 3 — Uso sombra</h3>
+<ul>
+<li>Conta pessoal</li>
+<li>Extensão e celular</li>
+<li>Transcrição de reunião</li>
+<li>Modelo local sem aviso</li>
+</ul>
+<h3>Slide 4 — Faixas de dado</h3>
+<ul>
+<li>Público ou fictício</li>
+<li>Interno de baixo risco</li>
+<li>Dado pessoal</li>
+<li>Sensível, segredo e altamente confidencial</li>
+</ul>
+<h3>Slide 5 — LGPD como bússola</h3>
+<ul>
+<li>Arts. 5º e 6º</li>
+<li>Arts. 7º e 11</li>
+<li>Art. 18</li>
+<li>Art. 46</li>
+</ul>
+<h3>Slide 6 — Política curta</h3>
+<ul>
+<li>Ferramentas aprovadas</li>
+<li>Tarefas e faixas permitidas</li>
+<li>Proibições observáveis</li>
+<li>Canal de dúvida</li>
+</ul>
+<h3>Slide 7 — Frases que funcionam</h3>
+<ul>
+<li>Não cole planilha de clientes</li>
+<li>Não envie senha ou token</li>
+<li>Não ligue conector sem aprovação</li>
+<li>“Use com responsabilidade” não basta</li>
+</ul>
+<h3>Slide 8 — Dono e papéis</h3>
+<ul>
+<li>Quem aprova</li>
+<li>Quem administra</li>
+<li>Quem atende titular</li>
+<li>Quem recebe incidente</li>
+</ul>
+<h3>Slide 9 — Exemplo de sala de aula</h3>
+<ul>
+<li>Atendimento em conta pessoal</li>
+<li>Comercial já reduz nomes</li>
+<li>Piloto estreito</li>
+<li>Alternativa antes de punição</li>
+</ul>
+<h3>Slide 10 — Escolha com leitura</h3>
+<ul>
+<li>Termos do plano real</li>
+<li>Administrador e retenção</li>
+<li>Local declarado de guarda</li>
+<li>Regras variam por produto e plano</li>
+</ul>
+<h3>Slide 11 — O que a política deve nomear</h3>
+<ul>
+<li>Celular e reunião</li>
+<li>Modelo local</li>
+<li>Direito de recusar excesso</li>
+<li>Monitoramento: [VERIFICAR] o detalhe jurídico</li>
+</ul>
+<h3>Slide 12 — Próxima aula</h3>
+<ul>
+<li>Política sem implantação é cartaz</li>
+<li>Piloto e treinamento</li>
+<li>Incidente e revisão</li>
+<li>Última aula do curso</li>
+</ul></div></details>
+    </div>
+    <p class="hero-actions">
+      <a class="btn btn-ghost" href="m4-a2.html">Aula anterior</a>
+      <a class="btn btn-primary" href="m5-a2.html">Próxima aula</a>
+    </p>
+  </div></section>
+</main>
+<footer><div class="wrap"><p class="legal-line">Certificado garantido após as aulas e a aprovação no quiz. Certificado de curso livre. Não reconhecido pelo MEC.</p></div></footer>
+</body>
+</html>

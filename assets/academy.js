@@ -1,26 +1,23 @@
-/* Trustio Academy: formulários de interface, quiz e validação local de certificado. */
+/* Trustio Academy: formulários, quiz, certificado e estados da aula. */
 (function () {
   const CERTS = {
     "TR-EXEMPLO-IA-PRIVADA-001": {
       status: "valido",
       curso: "IA privada na prática",
       nome: "Aluno Exemplo",
-      emitido: "2026-12-01",
-      nota: "exemplo"
+      emitido: "2026-12-01"
     },
     "TR-EXEMPLO-ESCRITORIOS-001": {
       status: "valido",
       curso: "IA para escritórios e profissionais liberais",
       nome: "Aluna Exemplo",
-      emitido: "2026-12-01",
-      nota: "exemplo"
+      emitido: "2026-12-01"
     },
     "TR-EXEMPLO-REVOGADO-000": {
       status: "revogado",
       curso: "IA privada na prática",
       nome: "Registro Exemplo",
-      emitido: "2026-11-01",
-      nota: "exemplo"
+      emitido: "2026-11-01"
     }
   };
 
@@ -35,18 +32,18 @@
     const out = document.getElementById("cert-resultado");
     if (!out) return;
     const chave = (codigo || "").trim().toUpperCase();
+    out.hidden = false;
     if (!chave) {
-      out.hidden = true;
+      out.innerHTML = "<p class=\"state-empty\"><b>Nenhum código informado.</b></p><p>Digite o código do certificado ou use um dos códigos de exemplo abaixo.</p>";
       return;
     }
     const item = CERTS[chave];
-    out.hidden = false;
     if (!item) {
-      out.innerHTML = "<p class=\"cert-bad\"><b>Código não encontrado.</b></p><p>Este validador usa uma base local de exemplo. Um código real só existirá quando a emissão estiver ligada.</p>";
+      out.innerHTML = "<p class=\"cert-bad state-error\"><b>Código não encontrado.</b></p><p>Este validador usa uma base local de exemplo. Um código real só existirá quando a emissão estiver ligada.</p>";
       return;
     }
     if (item.status !== "valido") {
-      out.innerHTML = "<p class=\"cert-bad\"><b>Certificado não válido.</b></p><p>Código " + chave + " · " + item.curso + " · registro de exemplo marcado como " + item.status + ".</p>";
+      out.innerHTML = "<p class=\"cert-bad state-error\"><b>Certificado não válido.</b></p><p>Código " + chave + " · " + item.curso + " · registro de exemplo marcado como " + item.status + ".</p>";
       return;
     }
     out.innerHTML = "<p class=\"cert-ok\"><b>Certificado de exemplo válido.</b></p><p>" + item.nome + " · " + item.curso + " · emitido em " + item.emitido + ".</p><p>Isto é um certificado de curso livre. Não é reconhecido pelo MEC.</p><p class=\"ex-tag\">exemplo / placeholder</p>";
@@ -105,20 +102,27 @@
       });
       const out = document.getElementById("quiz-resultado");
       if (!out) return;
+      out.hidden = false;
       if (incompleto) {
-        out.hidden = false;
         out.innerHTML = "<p>Responda as 10 questões antes de enviar.</p>";
         return;
       }
       const minimo = Number(quiz.getAttribute("data-minimo") || "7");
       const curso = quiz.getAttribute("data-curso") || "Curso";
-      out.hidden = false;
       if (acertos >= minimo) {
         const codigo = "TR-PILOTO-" + Math.random().toString(36).slice(2, 8).toUpperCase();
         out.innerHTML = "<p class=\"cert-ok\"><b>Aprovado no piloto: " + acertos + " de " + blocos.length + ".</b></p><p>No fluxo final, esta aprovação emite o certificado de curso livre de " + curso + ". Código local de demonstração: <b>" + codigo + "</b>. Ele ainda não entra na base de validação.</p><p>Certificado de curso livre. Não reconhecido pelo MEC.</p>";
       } else {
         out.innerHTML = "<p class=\"cert-bad\"><b>Ainda não: " + acertos + " de " + blocos.length + ".</b></p><p>É preciso acertar pelo menos " + minimo + " questões para emitir o certificado. Revise as aulas e tente de novo.</p>";
       }
+    });
+  }
+
+  const audio = document.querySelector("[data-aula-audio]");
+  if (audio) {
+    const aviso = document.getElementById("audio-estado");
+    audio.addEventListener("error", function () {
+      if (aviso) aviso.textContent = "O áudio desta aula ainda não foi publicado. O roteiro abaixo é o texto para a gravação.";
     });
   }
 })();

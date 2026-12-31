@@ -62,7 +62,7 @@ main :is(a,button,input,summary),.pe a{scroll-margin-top:110px}
 .menu path{transform-origin:50% 50%;transition:transform .2s var(--ease)}
 .menu[open] path:first-child{transform:rotate(45deg) translateY(4px)}
 .menu[open] path:last-child{transform:rotate(-45deg) translateY(-4px)}
-.menu nav{position:absolute;z-index:2;right:0;top:94px;width:240px;padding:12px;display:flex;flex-direction:column;background:var(--raised);border:1px solid var(--line-b);border-radius:18px;max-height:calc(100vh - 124px);max-height:calc(100dvh - 124px);overflow-y:auto;overscroll-behavior:contain}
+.menu nav{position:absolute;z-index:2;right:0;top:94px;width:240px;padding:12px;display:flex;flex-direction:column;background:var(--raised);border:1px solid var(--line-b);border-radius:18px;max-height:calc(100vh - 124px);max-height:calc(100dvh - 124px);overflow-y:auto;overscroll-behavior:contain;scroll-padding:12px}
 .menu nav a{padding:12px;text-decoration:none}
 .maior{position:absolute;left:0;right:0;top:100%;z-index:0;display:flex;justify-content:flex-end;pointer-events:none}
 .maior p{padding:3px 12px 5px;border-radius:0 0 10px 10px;background:var(--red);color:#fff;font-weight:600;font-size:14px;line-height:1.4}
@@ -111,7 +111,7 @@ h1 span{display:block}
 .filtro .corpo{margin-top:clamp(32px,3.4vw,48px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:32px 72px;align-items:start}
 /* Altura da resposta mais longa em cada idioma e largura: trocar de tema não empurra a página. */
 .fala{min-height:218px}
-:lang(en) .fala{min-height:286px}
+@media (min-width:1231px){:lang(en) .fala{min-height:286px}}
 .quem{font-weight:600;font-size:17px}
 .frase{margin-top:12px;font:500 clamp(23px,2.2vw,31px)/1.32 var(--title);letter-spacing:-.02em}
 .tirar{margin-top:24px;min-height:52px;padding:0 24px;border:0;border-radius:12px;background:#fff;color:var(--blue-ink);font-weight:600;font-size:17px;transition:background .18s}
@@ -188,10 +188,12 @@ h1 span{display:block}
 .fim{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 36px;margin-top:48px;padding-top:24px;border-top:1px solid var(--line)}
 .legal{flex:1 1 320px;font-size:14px;color:var(--t3)}
 /* Mesmo selo do cadastro, em uma cor só para combinar com o fundo escuro. */
-.fim img{display:block;width:auto;height:56px;filter:brightness(0) invert(.8)}
+.fim img{display:block;width:auto;height:56px;filter:brightness(0) invert(.8);margin-right:-8px} /* a imagem tem borda transparente */
+@media (max-width:515px){.fim img{margin:0 0 0 -5.5px}}
 
 @media (hover:hover){
-  .chave:hover .trilho,.temas button[aria-pressed=false]:hover{background:rgba(255,255,255,.14)}
+  .chave:hover .trilho{background:rgba(255,255,255,.14)}
+  .temas button[aria-pressed=false]:hover{background:rgba(255,255,255,.06)} /* mais claro que isto, o texto perde contraste sobre o azul */
   .tempos button[aria-pressed=false]:hover{background:var(--ice)}
   .tirar:hover,.fecha a:hover{background:#dfe8fb;color:var(--blue-ink)}
 }
@@ -201,7 +203,7 @@ h1 span{display:block}
 @media (max-width:1080px){.topo nav.links{display:none}.menu{display:block}}
 @media (max-width:960px){
   .prova{grid-template-columns:minmax(0,1fr);gap:10px}
-  .fala,:lang(en) .fala{min-height:192px}
+  .fala{min-height:192px}
 }
 @media (min-width:561px) and (max-width:960px){.pe .cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.barra,.acoes{gap:8px}}
@@ -215,7 +217,7 @@ h1 span{display:block}
   /* Temas em duas linhas que rolam de lado: a resposta continua na tela ao tocar em qualquer um. */
   .temas{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:max-content;margin:-8px -24px;padding:8px 24px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 24px}
   .temas::-webkit-scrollbar{display:none}
-  .temas button{scroll-snap-align:start}
+  .temas button{justify-self:start;scroll-snap-align:start}
   .abre .nota{margin-top:12px}
   .abre .wrap{position:relative;z-index:1}.globo{margin-top:-14px}
   .barra{gap:8px}.acoes{gap:2px}
@@ -223,10 +225,15 @@ h1 span{display:block}
   .signin,.cta-longa{display:none}.cta-curta{display:inline}
   .topo .pri{padding:0 14px;font-size:15px}
   .menu{margin-right:-11px}.menu nav{right:11px}
-  /* Altura do plano mais longo: trocar de plano não empurra o calendário. */
-  .paineis{min-height:250px}:lang(en) .fala{min-height:283px}
 }
+/* Altura do plano e da resposta mais longos: trocar de um para outro não empurra a página. */
+@media (max-width:480px){:lang(en) .fala{min-height:222px}}
+@media (max-width:464px){.paineis{min-height:250px}}
+@media (max-width:420px){:lang(en) .fala{min-height:253px}}
+@media (max-width:369px){:lang(en) .fala{min-height:283px}}
 /* O cabeçalho em inglês tem rótulos mais longos: aperta para caber de 360 a 389px. */
 @media (max-width:389px){.barra{gap:4px}.topo .marca{gap:8px}.topo .pri{padding:0 10px;font-size:14px}}
 @media (max-width:359px){.topo .pri{display:none}.fala{min-height:253px}:lang(en) .fala{min-height:313px}.paineis{min-height:281px}.ask input{padding:0 8px;font-size:17px}}
+/* Com o filtro ligado há só uma frase curta: sem reserva, os temas ficam junto do botão. */
+@media (max-width:560px){.ligado .fala{min-height:0}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none !important;animation:none !important}}

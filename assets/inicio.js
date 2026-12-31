@@ -93,6 +93,18 @@
   $("[data-tirar]").addEventListener("click", function () { filtroLigado = false; pintarFiltro(); $("[data-chave]").focus({ preventScroll: true }); });
   $$("[data-tema]").forEach(function (b, i) { b.addEventListener("click", function () { tema = i; filtroLigado = false; pintarFiltro(); }); });
 
+  // No celular, exemplos e temas rolam de lado: quem chega pelo teclado vê o item inteiro.
+  // Rola só a linha; scrollIntoView mexeria também na página.
+  [$("[data-exemplos]"), $(".temas")].forEach(function (linha) {
+    linha.addEventListener("focusin", function (e) {
+      if (!e.target.matches(":focus-visible")) return;
+      var b = e.target.getBoundingClientRect(), l = linha.getBoundingClientRect();
+      var antes = b.left - 24 - l.left, depois = b.right + 24 - l.right;
+      if (antes < 0) linha.scrollLeft += antes;
+      else if (depois > 0) linha.scrollLeft += Math.min(antes, depois);
+    });
+  });
+
   // ---------------------------------------------------------------- planos
   var DIAS = [0, 7, 31, 365], botoes = $$("[data-plano]"), centavos = +botoes[plano].dataset.centavos, conta = 0;
   function escreverPreco() {

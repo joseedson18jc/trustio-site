@@ -42,9 +42,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-us
 .topo{position:sticky;top:0;z-index:10;background:var(--abyss);border-bottom:1px solid rgba(160,179,211,.13)}
 .barra{position:relative;z-index:1;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .marca{display:flex;align-items:center;gap:12px;min-height:44px;text-decoration:none;font:500 22px/1 var(--title);letter-spacing:-.03em}
+/* O desenho do símbolo começa 2,5px para dentro da caixa: alinha o traço com o título. */
+.topo .marca svg{margin-left:-2.5px}
 .marca i{font-style:normal;color:var(--signal)}
 .topo nav.links{display:flex;gap:32px;font-size:16px}
-.topo nav.links a{padding:10px 0;text-decoration:none}
+.topo nav.links a{padding:10px 0;text-decoration:none;white-space:nowrap}
 .topo nav.links a:hover,.signin:hover{text-decoration:underline;text-underline-offset:6px}
 .acoes{display:flex;align-items:center;gap:20px}
 .signin{padding:10px 0;font-size:16px;text-decoration:none;white-space:nowrap}
@@ -55,7 +57,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-us
 .lang-switch .lang-switch-troca{width:14px;height:14px}
 .menu{display:none;position:relative}
 .menu summary{width:44px;height:44px;display:grid;place-items:center}
-.menu nav{position:absolute;z-index:2;right:0;top:94px;width:240px;padding:12px;display:flex;flex-direction:column;background:var(--raised);border:1px solid var(--line-b);border-radius:18px}
+.menu path{transform-origin:50% 50%;transition:transform .2s var(--ease)}
+.menu[open] path:first-child{transform:rotate(45deg) translateY(4px)}
+.menu[open] path:last-child{transform:rotate(-45deg) translateY(-4px)}
+.menu nav{position:absolute;z-index:2;right:0;top:94px;width:240px;padding:12px;display:flex;flex-direction:column;background:var(--raised);border:1px solid var(--line-b);border-radius:18px;max-height:calc(100vh - 124px);max-height:calc(100dvh - 124px);overflow-y:auto;overscroll-behavior:contain}
 .menu nav a{padding:12px;text-decoration:none}
 .maior{position:absolute;left:0;right:0;top:100%;z-index:0;display:flex;justify-content:flex-end;pointer-events:none}
 .maior p{padding:3px 12px 5px;border-radius:0 0 10px 10px;background:var(--red);color:#fff;font-weight:600;font-size:14px;line-height:1.4}
@@ -82,6 +87,7 @@ h1 span{display:block}
 .enviada{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;font-size:18px}
 .enviada .pri{min-height:50px;padding:0 22px;border-radius:12px;font-size:17px}
 .nota{margin-top:14px;font-size:16px;color:var(--t3)}
+.nota [data-aviso]{color:var(--t1);font-weight:500}
 .nota button{min-height:44px;margin:-10px 0;padding:0;border:0;background:transparent;color:var(--signal);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .globo{position:relative;height:clamp(260px,30vw,440px);margin-top:4px}
 
@@ -97,16 +103,16 @@ h1 span{display:block}
 .filtro h2{flex:1 1 520px}
 .chave{display:flex;align-items:center;gap:20px;padding:10px 0;border:0;background:transparent;color:#fff;text-align:left;font-size:18px;line-height:1.35}
 .chave b{display:block;font-weight:600}
-.trilho{flex:none;width:104px;height:56px;padding:5px;border:2px solid #fff;border-radius:99px}
+.trilho{transition:background .18s;flex:none;width:104px;height:56px;padding:5px;border:2px solid #fff;border-radius:99px}
 .trilho::before{content:"";display:block;width:42px;height:42px;border-radius:99px;background:#fff;transition:transform .35s var(--ease)}
 .ligado .trilho::before{transform:translateX(48px)}
 .filtro .corpo{margin-top:clamp(32px,3.4vw,48px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:32px 72px;align-items:start}
 .fala{min-height:218px}
 .quem{font-weight:600;font-size:17px}
 .frase{margin-top:12px;font:500 clamp(23px,2.2vw,31px)/1.32 var(--title);letter-spacing:-.02em}
-.tirar{margin-top:24px;min-height:52px;padding:0 24px;border:0;border-radius:12px;background:#fff;color:var(--blue-ink);font-weight:600;font-size:17px}
+.tirar{margin-top:24px;min-height:52px;padding:0 24px;border:0;border-radius:12px;background:#fff;color:var(--blue-ink);font-weight:600;font-size:17px;transition:background .18s}
 .temas{display:flex;flex-wrap:wrap;gap:10px}
-.temas button{min-height:48px;padding:8px 18px;border:1px solid #fff;border-radius:12px;background:transparent;color:#fff;font-size:17px;font-weight:500;line-height:1.3;text-align:left}
+.temas button{min-height:48px;padding:8px 18px;border:1px solid #fff;border-radius:12px;background:transparent;color:#fff;font-size:17px;font-weight:500;line-height:1.3;text-align:left;transition:background .18s}
 .temas button[aria-pressed=true]{background:#fff;color:var(--blue-ink)}
 .fluxo{position:relative;height:clamp(180px,19vw,280px);margin-top:clamp(32px,3.4vw,48px)}
 .legenda{margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-size:16px}
@@ -167,7 +173,7 @@ h1 span{display:block}
 .duvidas details p{padding:0 44px 26px 0;color:var(--t2)}
 .fecha{background:var(--blue);color:#fff;padding:clamp(64px,7vw,104px) 0}
 .fecha .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:36px}
-.fecha a{display:inline-flex;align-items:center;min-height:64px;padding:0 32px;border-radius:14px;background:#fff;color:var(--blue-ink);font-weight:600;font-size:19px;text-decoration:none}
+.fecha a{display:inline-flex;align-items:center;min-height:64px;padding:0 32px;border-radius:14px;background:#fff;color:var(--blue-ink);font-weight:600;font-size:19px;text-decoration:none;transition:background .18s}
 .pe{padding:64px 0 40px;font-size:16px;color:var(--t2)}
 .pe .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:36px}
 .pe .cols>*{display:flex;flex-direction:column;align-items:flex-start}
@@ -180,11 +186,18 @@ h1 span{display:block}
 /* Mesmo selo do cadastro, em uma cor só para combinar com o fundo escuro. */
 .fim img{display:block;width:auto;height:56px;filter:brightness(0) invert(.8)}
 
-@media (max-width:960px){
-  .topo nav.links{display:none}.menu{display:block}
-  .prova{grid-template-columns:minmax(0,1fr);gap:10px}
-  .temas{order:-1}.fala{min-height:190px}
+@media (hover:hover){
+  .chave:hover .trilho,.temas button[aria-pressed=false]:hover{background:rgba(255,255,255,.14)}
+  .tempos button[aria-pressed=false]:hover{background:var(--ice)}
+  .tirar:hover,.fecha a:hover{background:#dfe8fb;color:var(--blue-ink)}
 }
+/* Abaixo disto os cinco links não cabem em uma linha, nem em português nem em inglês. */
+@media (max-width:1080px){.topo nav.links{display:none}.menu{display:block}}
+@media (max-width:960px){
+  .prova{grid-template-columns:minmax(0,1fr);gap:10px}
+  .fala{min-height:190px}
+}
+@media (min-width:561px) and (max-width:960px){.pe .cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){
   .ask{flex-wrap:wrap}.ask .pri{width:100%;min-height:54px}.ask input{flex-basis:100%;min-height:52px;padding:0 12px}
   /* Exemplos em uma linha que rola de lado: o globo, que se move, já aparece na primeira tela. */
@@ -198,7 +211,9 @@ h1 span{display:block}
   .lang-switch span,.lang-switch .lang-switch-troca{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .signin,.cta-longa{display:none}.cta-curta{display:inline}
   .topo .pri{padding:0 14px;font-size:15px}
-  .menu{margin-right:-11px}
+  .menu{margin-right:-11px}.menu nav{right:11px}
+  /* Altura do plano mais longo: trocar de plano não empurra o calendário. */
+  .paineis{min-height:250px}
 }
-@media (max-width:350px){.topo .pri{display:none}}
+@media (max-width:350px){.topo .pri{display:none}.ask input{padding:0 8px;font-size:17px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none !important;animation:none !important}}

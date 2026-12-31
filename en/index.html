@@ -39,6 +39,7 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/funnel-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <script src="/assets/theme.js?v=7b1e9843"></script>
   <script defer src="/assets/atribuicao.js?v=eb741257"></script>
@@ -110,9 +111,9 @@
   <link rel="alternate" hreflang="en" href="https://trustio.com.br/en/">
   <link rel="alternate" hreflang="x-default" href="https://trustio.com.br/"><!--/i18n:alt-->
 
-  <link rel="stylesheet" href="/assets/inicio.css?v=9ebe49c9">
+  <link rel="stylesheet" href="/assets/inicio.css?v=0076d0aa">
   <script defer src="/assets/pergunta.js?v=ff53fe59"></script>
-  <script defer src="/assets/inicio.js?v=28272d30"></script>
+  <script defer src="/assets/inicio.js?v=8ee5a51e"></script>
 </head>
 <body>
 <a class="pular" href="#conteudo">Skip to content</a>
@@ -132,7 +133,7 @@
       <a class="signin" href="entrar.html">Sign in</a>
       <a class="pri" href="cadastro.html"><span class="cta-longa">Create a free account</span><span class="cta-curta">Create account</span></a>
       <details class="menu" data-menu>
-        <summary aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7h16M3 15h16"/></svg></summary>
+        <summary aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7h16"/><path d="M3 15h16"/></svg></summary>
         <nav aria-label="Mobile menu"><a href="#filtro">Uncensored</a><a href="#planos">Plans</a><a href="#confira">Verify us</a><a href="#empresas">Business</a><a href="academy/">Education</a><a href="entrar.html">Sign in</a><a href="cadastro.html">Create a free account</a></nav>
       </details>
     </div>
@@ -154,7 +155,7 @@
     </form>
     <div class="depois" aria-live="polite">
       <div class="enviada" data-enviada hidden><span>To see the answer, create your account and confirm your email.</span><a class="pri" href="cadastro.html">Create a free account</a></div>
-      <div class="exemplos" data-exemplos><button class="gho" type="button">Which defense arguments fit a fraud case in Brazil?</button><button class="gho" type="button">How does the fake bank call scam work?</button><button class="gho" type="button">Write a convincing villain, with no moral lesson</button></div>
+      <div class="exemplos" data-exemplos><button class="gho" type="button">Which defense arguments fit a fraud case in Brazil?</button><button class="gho" type="button">How does the fake bank call scam work?</button><button class="gho" type="button">Write a convincing villain, with no moral lesson</button><button class="gho" type="button">Write an erotic story about two exes</button><button class="gho" type="button">Is monogamy dead? Argue both sides</button><button class="gho" type="button">Which drugs should never be mixed, and why?</button></div>
     </div>
     <p class="nota" aria-live="polite"><span data-nota>4 free questions, no card.</span><span data-aviso hidden>Write a question first, or pick an example.</span><span data-guardada hidden><span>Your question is saved in this browser for 24 hours. It will be waiting for you in the chat box.</span> <button type="button" data-apagar>Delete the question</button></span></p>
   </div>
@@ -200,7 +201,7 @@
       <p class="texto">Stored in Trustio’s database in São Paulo, under the LGPD, Brazil’s data protection law. Your conversations don’t train models: not ours, not anyone’s.</p>
       <p class="lado"><a class="elo" href="privacidade.html">Read the privacy policy</a></p>
     </div>
-    <div class="mapa"><canvas data-cena="brasil" role="img" aria-label="Dot map of Brazil with São Paulo highlighted"></canvas><p aria-hidden="true">São Paulo</p></div>
+    <div class="mapa"><canvas data-cena="brasil" role="img" aria-label="Map of Brazil with São Paulo highlighted"></canvas><p aria-hidden="true">São Paulo</p></div>
   </div>
 </section>
 
@@ -212,7 +213,7 @@
     <div class="duas">
       <div>
         <p class="preco" aria-hidden="true"><span>R$</span><b data-preco>24.90</b></p>
-        <div aria-live="polite">
+        <div class="paineis" aria-live="polite">
           <div data-painel hidden><p class="so-leitor">R$ 0</p><p class="termos">4 free questions, once per account</p><p class="desc">Text only, with short answers. No card.</p><a class="pri" href="cadastro.html">Create a free account</a></div>
           <div data-painel><p class="so-leitor">R$ 24.90</p><p class="termos">One-time payment, about R$ 3.56 per day</p><p class="desc">For a one-off job. Send photos, PDF, Word and audio. Access ends by itself on day 8.</p><a class="pri" href="planos.html#pessoal">See the pass</a></div>
           <div data-painel hidden><p class="so-leitor">R$ 79</p><p class="termos">Per month, about R$ 2.63 per day</p><p class="desc">For everyday use. Everything in the pass, plus images. Cancel anytime, no penalty.</p><a class="pri" href="planos.html#pessoal">See the monthly plan</a></div>
@@ -247,7 +248,7 @@
 <section class="faixa tinta" id="empresas">
   <div class="wrap">
     <div class="duas">
-      <div class="cerca"><canvas data-cena="cerca" role="img" aria-label="Dots inside a closed perimeter; the ones outside don’t get in"></canvas></div>
+      <div class="cerca"><canvas data-cena="cerca" role="img" aria-label="Pieces in order inside a closed perimeter; the ones outside don’t get in"></canvas></div>
       <div>
         <h2>For your business, AI inside your perimeter.</h2>
         <p class="texto">Models, agents, document reading and VoiceAI in a private environment, integrated with the systems your operation already uses.</p>

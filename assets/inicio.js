@@ -230,7 +230,7 @@
   function girar(p, para, quando) { p.de = anguloDe(p, quando); p.para = para; p.t = quando; }
   function anguloDe(p, t) { return p.de + (p.para - p.de) * suave((t - p.t) / .95); }
   function compor(q, t, parado) {
-    if (parado) { q.lista.forEach(function (p) { p.de = p.para = FIGURAS[0](p.c, p.j); p.t = -9; }); q.figura = 0; q.troca = t; return; }
+    if (parado) { q.lista.forEach(function (p) { p.de = p.para = FIGURAS[0](p.c, p.j); p.t = -9; }); q.figura = 0; q.troca = -9; return; } // ao ativar o movimento, a próxima figura já entra
     if (q.figura < 0 ? t - 4 > .35 : t - q.troca > q.espera) {
       q.figura = (q.figura + 1) % FIGURAS.length; q.troca = t; q.lista.forEach(function (p) { p.falta = true; });
     }
@@ -264,12 +264,17 @@
     return [x + mx, y + my];
   }
 
+  function misturar(a, b, k) { return "rgb(" + a.map(function (x, i) { return Math.round(x + (b[i] - x) * k); }).join() + ")"; }
+  // Azuis da marca, em pares: a peça e o miolo dela.
+  var TONS = [[[37, 99, 235], [94, 167, 255]], [[18, 51, 107], [37, 99, 235]], [[94, 167, 255], [15, 39, 81]], [[23, 63, 134], [5, 7, 11]],
+    [[37, 99, 235], [15, 39, 81]], [[15, 39, 81], [63, 127, 240]], [[63, 127, 240], [244, 246, 250]]];
+
   var CENAS = {
     mosaico: function (s, g, t, dt) {
       var linhas = 4, u = s.h / linhas, colunas = 2 * Math.ceil(s.w / u / 2 + .5), q = s.painel;
       if (!q || q.colunas !== colunas) { q = s.painel = painel(colunas, linhas, 3.6); if (t > 5) q.troca = t - 9; }
       compor(q, t, dt > 1);
-      var agora = performance.now(), cores = {}, x0 = s.w / 2 - colunas / 2 * u, torce = (inclina.x + inclina.y) * .22;
+      var agora = performance.now(), x0 = s.w / 2 - colunas / 2 * u, torce = (inclina.x + inclina.y) * .22;
       ondas = ondas.filter(function (o) { return agora - o < 2200; });
       q.lista.forEach(function (p) {
         var x = x0 + (p.i + .5) * u, y = (p.j + .5) * u;
@@ -284,16 +289,10 @@
         // A cor é do bloco de 2 por 2: quando a figura é o círculo, cada um fecha inteiro em uma cor.
         var bi = Math.floor(p.c / 2), bj = p.j >> 1, tom = ((bi * 3 + bj * 5) % 7 + 7) % 7;
         var giro = anguloDe(p, t) * VOLTA + torce, l = u * .985;
-        var fundo = luz > .5 ? "#ffffff" : ["#2563eb", "#12336b", "#5ea7ff", "#173f86", "#2563eb", "#0f2751", "#3f7ff0"][tom];
-        var miolo = luz > .5 ? "#5ea7ff" : ["#5ea7ff", "#2563eb", "#0f2751", "#05070b", "#0f2751", "#3f7ff0", "#f4f6fa"][tom];
-        (cores[fundo] = cores[fundo] || []).push([x, y, l, giro, 1]);
-        (cores["+" + miolo] = cores["+" + miolo] || []).push([x, y, l, giro, tom % 2 ? .5 : .62]);
-      });
-      // Primeiro todas as peças, depois todos os miolos.
-      Object.keys(cores).sort(function (a, b) { return (a[0] === "+") - (b[0] === "+"); }).forEach(function (k) {
-        g.fillStyle = k.replace("+", ""); g.beginPath();
-        cores[k].forEach(function (p) { quarto(g, p[0], p[1], p[2], p[3], p[4]); });
-        g.fill();
+        luz = Math.max(0, luz); luz = luz * luz * (3 - 2 * luz);
+        var fundo = misturar(TONS[tom][0], [255, 255, 255], luz), miolo = misturar(TONS[tom][1], [94, 167, 255], luz);
+        g.fillStyle = fundo; g.beginPath(); quarto(g, x, y, l, giro); g.fill();
+        g.fillStyle = miolo; g.beginPath(); quarto(g, x, y, l, giro, tom % 2 ? .5 : .62); g.fill();
       });
     },
     fluxo: function (s, g, t, dt) {
@@ -366,10 +365,9 @@
         // Dia livre é um ponto; dia contratado cresce, vira quadro e dá um quarto de volta ao mudar.
         (grupos[b] = grupos[b] || []).push([Math.max(r, Math.min(s.w - r, o[0])), Math.max(r, Math.min(s.h - r, o[1])), r, 1 - .62 * p.v, p.v * VOLTA]);
       });
-      var mistura = function (a, b, k) { return "rgb(" + a.map(function (x, i) { return Math.round(x + (b[i] - x) * k); }).join() + ")"; };
       var vazio = [190, 201, 218], meio = [137, 170, 243], cheio = [37, 99, 235];
       Object.keys(grupos).forEach(function (b) { var x = b / 8; 
-        g.fillStyle = x < .5 ? mistura(vazio, meio, x * 2) : mistura(meio, cheio, x * 2 - 1); g.beginPath();
+        g.fillStyle = x < .5 ? misturar(vazio, meio, x * 2) : misturar(meio, cheio, x * 2 - 1); g.beginPath();
         grupos[b].forEach(function (p) { quadro4(g, p[0], p[1], p[2], p[3], p[4]); });
         g.fill();
       });

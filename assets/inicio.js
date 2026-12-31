@@ -12,8 +12,7 @@
   try { escolha = localStorage.getItem("trustio_movimento"); } catch (e) { /* sem armazenamento: vale só nesta visita */ }
   var reduzido = { get matches() { return escolha === "nao" || (sistema.matches && escolha !== "sim"); } };
   var filtroLigado = true, plano = 1, ondas = [];
-  // Um anel de cada vez: acender em sequência faria a tela piscar, um risco para quem tem fotossensibilidade.
-  var ultimaOnda = -9999, onda = function () { var n = performance.now(); if (n - ultimaOnda > 2400) { ultimaOnda = n; ondas.push(n); } };
+  var onda = function () { ondas.push(performance.now()); };
 
   // ---------------------------------------------------------------- pergunta
   var campo = $("#q"), digitando = 0, exemplo = "";
@@ -49,6 +48,7 @@
   });
   campo.addEventListener("focus", completar);
   campo.addEventListener("input", function () {
+    onda();
     mostrar("inicio");
     if (!campo.value.trim()) LOJA.apagar();
   });
@@ -64,9 +64,11 @@
       exemplo = b.textContent.trim();
       mostrar("inicio");
       if (reduzido.matches) { campo.value = exemplo; return; }
+      onda();
       digitando = setInterval(function () {
         i += 2;
         campo.value = exemplo.slice(0, i);
+        if (i % 16 === 0) onda();
         if (i >= exemplo.length) completar();
       }, 22);
     });
@@ -159,10 +161,14 @@
   // Uma ideia só: o quarto de círculo, a curva do símbolo da Trustio. Cada peça gira de 90 em 90 graus;
   // soltas são desordem, giradas juntas formam círculos, leques e folhas.
   var MAPA = "0 1q5sa9s 7n94g74 7n9qxa8 ornb0xds d5jevjsw s27tfny8 s27tnqps s27to074 s27to0zk s27to3c0 s27to3cg 68hqlcquw cgzh6phq6 cgzh6phq7 oxyydezgf cgzh6phq7 cgzh6phq6 1j8v5jb3w 1dzg6q1h4 vkhsvlk 7w4g7w0 1z141y8 hra0gw hra0gw hra0gw 4fti3k 27wr1c 27wr0g 27wr0g 27wr0g 27wqyo 27wqyo jz6dc 9zi80 4zg1s 4z3eo 2ghs0 2ghs0 9y6tc jxs74 13vke8 27r4sg jcpog 4dbls 18y68 18y68 0".split(" ");
-  var fluxo = [], brasil = [], pontosAno = [], fora = [], anoT = -9, porta = 1, VOLTA = Math.PI / 2;
+  var esfera = [], fluxo = [], brasil = [], pontosAno = [], fora = [], anoT = -9, porta = 1, VOLTA = Math.PI / 2;
   var a = 7, sorteio = function () { a = (a * 16807) % 2147483647; return a / 2147483647; };
   (function semear() {
-    var i;
+    var i, n = 7600, ouro = Math.PI * (3 - Math.sqrt(5));
+    for (i = 0; i < n; i++) {
+      var y = 1 - 2 * (i + .5) / n, r = Math.sqrt(1 - y * y), th = ouro * i;
+      esfera.push([y, r * Math.cos(th), r * Math.sin(th)]);
+    }
     for (var l = 0; l < 7; l++) for (i = 0; i < 18; i++) { var u = (i + (l * .382) % 1) / 18; fluxo.push({ l: l, u: u, falta: 0, g: 0, tipo: (i * 2 + l * 3) % 4 }); }
     MAPA.forEach(function (linha, y) {
       var b = parseInt(linha, 36).toString(2).padStart(46, "0");
@@ -222,7 +228,7 @@
     for (var j = 0; j < linhas; j++) for (var i = 0; i < colunas; i++) {
       // "c" conta do centro, sempre de dois em dois: assim os círculos fecham inteiros nas bordas de um painel estreito.
       var c = i - 2 * Math.round(colunas / 4), o = Math.floor(sorteio() * 4);
-      lista.push({ i: i, j: j, c: c, de: o, para: o, t: -9, demora: Math.hypot(i - colunas / 2 + .5, (j + .5) * 1.2) * .075, branco: 0, cima: false });
+      lista.push({ i: i, j: j, c: c, de: o, para: o, t: -9, demora: Math.hypot(i - colunas / 2 + .5, (j + .5) * 1.2) * .075 });
     }
     return { colunas: colunas, linhas: linhas, lista: lista, figura: -1, troca: 0, espera: espera };
   }
@@ -244,9 +250,9 @@
   }
 
   // Movimento da pessoa: "inclina" é a inclinação do celular (-1 a 1, em relação a como ela o segura);
-  // "empuxo" é o tranco que a rolagem e o arrasto dão em todos os desenhos, como se o celular inclinasse.
-  // Assim há movimento mesmo sem o sensor.
-  var inclina = { x: 0, y: 0, alvoX: 0, alvoY: 0 }, empuxo = { x: 0, y: 0 };
+  // "giro" é o quanto o globo rodou com o dedo e com a rolagem; "empuxo" é o tranco que a rolagem e o arrasto dão
+  // em todos os desenhos, como se o celular inclinasse. Assim há movimento mesmo sem o sensor.
+  var inclina = { x: 0, y: 0, alvoX: 0, alvoY: 0 }, giro = { x: 0, y: 0, vx: 0 }, empuxo = { x: 0, y: 0 };
   var limitar = function (v) { return Math.max(-1, Math.min(1, v)); };
   // O ponteiro ou o dedo empurra os pontos que estão perto dele. O dedo cobre a tela: empurra mais e mais longe,
   // e o toque ainda solta um anel que corre pelo desenho.
@@ -266,35 +272,29 @@
   }
 
   function misturar(a, b, k) { return "rgb(" + a.map(function (x, i) { return Math.round(x + (b[i] - x) * k); }).join() + ")"; }
-  // Azuis da marca, em pares: a peça e o miolo dela.
-  var TONS = [[[37, 99, 235], [94, 167, 255]], [[18, 51, 107], [37, 99, 235]], [[94, 167, 255], [15, 39, 81]], [[23, 63, 134], [5, 7, 11]],
-    [[37, 99, 235], [15, 39, 81]], [[15, 39, 81], [63, 127, 240]], [[63, 127, 240], [244, 246, 250]]];
-
   var CENAS = {
-    mosaico: function (s, g, t, dt) {
-      var linhas = 4, u = s.h / linhas, colunas = 2 * Math.ceil(s.w / u / 2 + .5), q = s.painel;
-      if (!q || q.colunas !== colunas) { q = s.painel = painel(colunas, linhas, 3.6); if (t > 5) q.troca = t - 9; }
-      compor(q, t, dt > 1);
-      var agora = performance.now(), x0 = s.w / 2 - colunas / 2 * u, torce = (inclina.x + inclina.y) * .22;
-      ondas = ondas.filter(function (o) { return agora - o < 2200; });
-      q.lista.forEach(function (p) {
-        var x = x0 + (p.i + .5) * u, y = (p.j + .5) * u;
-        // Ponteiro ou dedo: a peça tocada dá mais um quarto de volta e sai da figura; a próxima figura a recolhe.
-        var sobre = !!s.m && !s.solto && Math.abs(s.m.x - x) < u / 2 && Math.abs(s.m.y - y) < u / 2;
-        if (sobre && !p.cima && t - p.t > .6) { girar(p, p.para + 1, t); p.branco = 1; }
-        p.cima = sobre;
-        p.branco = Math.max(0, p.branco - (dt < 1 ? dt * 1.1 : 1));
-        // Uma pergunta enviada acende as peças em anel, do campo para fora.
-        var luz = p.branco, d = Math.hypot(x - s.w / 2, y);
-        ondas.forEach(function (o) { luz = Math.max(luz, 1 - Math.abs(d - (agora - o) * .7) / (u * 1.3)); });
-        // A cor é do bloco de 2 por 2: quando a figura é o círculo, cada um fecha inteiro em uma cor.
-        var bi = Math.floor(p.c / 2), bj = p.j >> 1, tom = ((bi * 3 + bj * 5) % 7 + 7) % 7;
-        var giro = anguloDe(p, t) * VOLTA + torce, l = u * encaixe(p, t, torce);
-        luz = Math.max(0, luz); luz = luz * luz * (3 - 2 * luz);
-        var fundo = misturar(TONS[tom][0], [255, 255, 255], luz), miolo = misturar(TONS[tom][1], [94, 167, 255], luz);
-        g.fillStyle = fundo; g.beginPath(); quarto(g, x, y, l, giro); g.fill();
-        g.fillStyle = miolo; g.beginPath(); quarto(g, x, y, l, giro, tom % 2 ? .5 : .62); g.fill();
+    globo: function (s, g, t) {
+      var w = s.w, h = s.h, R = Math.max(w * .6, 420), cx = w / 2, cy = R + 24;
+      var rola = t * .05 + giro.y + inclina.y * .35, vira = giro.x + inclina.x * .5;
+      var c = Math.cos(rola), n = Math.sin(rola), cv = Math.cos(vira), nv = Math.sin(vira);
+      g.strokeStyle = "rgba(94,167,255,.5)"; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.stroke();
+      var agora = performance.now(), tons = [[], [], [], []], quentes = [];
+      ondas = ondas.filter(function (q) { return agora - q < 1800; });
+      esfera.forEach(function (p) {
+        var y = p[1] * c - p[2] * n;
+        if (y < 0) return;
+        var fundo = p[1] * n + p[2] * c, z = fundo * cv - p[0] * nv;
+        if (z < .02) return;
+        var sx = cx + (p[0] * cv + fundo * nv) * R, sy = cy - y * R;
+        if (sy > h + 6 || sx < -6 || sx > w + 6) return;
+        var r = 1 + z * 2.6, quente = false, dc = Math.hypot(sx - cx, sy + 40);
+        ondas.forEach(function (q) { var e = Math.abs(dc - (agora - q) * .75); if (e < 46) { r += (1 - e / 46) * 2; quente = true; } });
+        var o = empurrar(s, sx, sy, 130, 26);
+        if (o[1] < sy) o[1] = (o[1] + sy) / 2; // para cima empurra menos: o alto do desenho cortaria os pontos
+        (quente ? quentes : tons[Math.min(3, (z * 5) | 0)]).push([o[0], o[1], r]);
       });
+      ["#34609c", "#4279c0", "#5096ec", "#5ea7ff"].forEach(function (k, i) { pontos(g, k, tons[i]); });
+      pontos(g, "#ffffff", quentes);
     },
     fluxo: function (s, g, t, dt) {
       var w = s.w, h = s.h, meio = w / 2, vao = h / 7, r = vao * .3, passo = r * 2.7, pistas = [], recuo = r * 1.7, VAO = 1.06, abriu = s.ligado && !filtroLigado;
@@ -453,6 +453,7 @@
     inclina.alvoX = limitar(sx + empuxo.x); inclina.alvoY = limitar(sy + empuxo.y);
     empuxo.x *= Math.exp(-dt * 3); empuxo.y *= Math.exp(-dt * 3);
     inclina.x += (inclina.alvoX - inclina.x) * k; inclina.y += (inclina.alvoY - inclina.y) * k;
+    giro.x += giro.vx * dt; giro.vx *= Math.exp(-dt * (dedo && performance.now() - dedo.t > 90 ? 14 : 2.4)); // dedo parado segura o globo
     telas.forEach(function (s) {
       s.f = Math.max(0, Math.min(1, s.f + (s.solto ? -3 : 9) * dt));
       if (s.solto && !s.f) s.m = null;
@@ -485,20 +486,21 @@
 
   // ---------------------------------------------------------------- dedo, rolagem e inclinação do celular
   // Tudo passivo: nada aqui impede a página de rolar.
-  var abertura = telas[0];
+  var globo = telas[0];
   function tocar(e) {
     var d = e.touches[0];
     if (!d || reduzido.matches) return;
     telas.forEach(function (s) { if (s.visivel) mirar(s, d); });
     if (e.type === "touchstart" || !dedo || dedo.id !== d.identifier) {
-      dedo = { id: d.identifier, x: d.clientX, t: e.timeStamp, naAbertura: d.target === abertura.el };
+      dedo = { id: d.identifier, x: d.clientX, t: e.timeStamp, noGlobo: d.target === globo.el };
       if (e.type === "touchstart") telas.forEach(function (s) {
         if (s.el !== d.target || !s.m) return;
         s.anel = { x: s.m.x, y: s.m.y, r: 0 };
-        if (dedo.naAbertura) onda();
+        if (dedo.noGlobo) onda();
       });
     } else {
-      var andou = d.clientX - dedo.x;
+      var andou = d.clientX - dedo.x, passou = Math.max(8, e.timeStamp - dedo.t) / 1000;
+      if (dedo.noGlobo) giro.vx = Math.max(-2.5, Math.min(2.5, andou / Math.max(globo.w * .6, 420) / passou));
       empuxo.x = limitar(empuxo.x + andou * .014);
       dedo.x = d.clientX; dedo.t = e.timeStamp;
     }
@@ -513,6 +515,7 @@
     var andou = window.scrollY - rolagem;
     rolagem = window.scrollY;
     if (Math.abs(andou) > 600) return; // salto por link do menu, não rolagem
+    giro.y += andou * .0012;
     empuxo.y = limitar(empuxo.y + andou * .01);
   }, { passive: true });
 

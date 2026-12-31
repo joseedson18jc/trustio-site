@@ -92,13 +92,13 @@ h1 span{display:block}
 .nota{margin-top:14px;font-size:16px;color:var(--t3)}
 .nota [data-aviso]{color:var(--t1);font-weight:500}
 .nota button{min-height:44px;margin:-10px 0;padding:0;border:0;background:transparent;color:var(--signal);font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.mosaico{position:relative;height:clamp(260px,30vw,440px);margin-top:clamp(28px,3vw,44px)}
+.globo{position:relative;height:clamp(260px,30vw,440px);margin-top:4px}
 
 .controles{position:absolute;left:0;right:0;bottom:20px;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
 .controles .gho{background:var(--raised);pointer-events:auto}
 .controles:not(.parado){flex-flow:row wrap;justify-content:flex-end;gap:8px;padding:0 max(24px,calc(50% - 596px))}
 .controles:not(.parado) .gho{min-height:44px;padding:0 11px;font-size:13px;font-weight:500}
-/* Movimento desligado pelo aparelho: o botão fica no alto do mosaico, já na primeira tela do celular. */
+/* Movimento desligado pelo aparelho: o botão fica no alto do globo, já na primeira tela do celular. */
 .controles.parado{top:20px;bottom:auto}
 
 /* 2. filtro */
@@ -212,7 +212,7 @@ h1 span{display:block}
 @media (max-width:640px){.barra,.acoes{gap:8px}}
 @media (max-width:560px){
   .ask{flex-wrap:wrap}.ask .pri{width:100%;min-height:54px}.ask input{flex-basis:100%;min-height:52px;padding:0 12px}
-  /* Exemplos em uma linha que rola de lado: o mosaico, que se move, já aparece na primeira tela. */
+  /* Exemplos em uma linha que rola de lado: o globo, que se move, já aparece na primeira tela. */
   .depois{margin-top:14px}
   .exemplos{flex-wrap:nowrap;overflow-x:auto;margin:-8px -24px;padding:8px 24px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 24px}
   .exemplos::-webkit-scrollbar{display:none}
@@ -222,7 +222,7 @@ h1 span{display:block}
   .temas::-webkit-scrollbar{display:none}
   .temas button{justify-self:start;scroll-snap-align:start}
   .abre .nota{margin-top:12px}
-  .abre .wrap{position:relative;z-index:1}.mosaico{margin-top:16px}
+  .abre .wrap{position:relative;z-index:1}.globo{margin-top:-14px}
   .barra{gap:8px}.acoes{gap:2px}
   .lang-switch span,.lang-switch .lang-switch-troca{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .signin,.cta-longa{display:none}.cta-curta{display:inline}

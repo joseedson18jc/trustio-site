@@ -33,14 +33,13 @@ GitHub Actions (`.github/workflows/supabase.yml`) a cada push na `main` que toqu
    `aguarde_resposta` / `aguarde_intervalo` com `retry_after` no corpo. Pagos, liberados, assinantes e
    equipe não têm ritmo. A função manda `X-Trustio-Plano: pago|teste` ao modelo; o gateway do Mac
    (`~/bin/trustio_fila.py`) atende sempre os pagantes antes de quem está no teste.
-   **O teste de 3 dias do WhatsApp está desligado desde 19/10/2026** (`20261019130000_desliga_teste_whatsapp.sql`,
-   revisão legal G2: o Agentio roda em Baileys). Com `app_settings.whatsapp_teste_aberto = false`:
-   - `request_whatsapp_trial` devolve `teste_encerrado`;
-   - a confirmação do e-mail não começa o teste;
-   - o banco recusa qualquer escrita que leve o teste para `solicitado` ou `ativo`, o que inclui os itens 7 e 8.
-
-   Testes já ativos vão até o fim do prazo, e encerrar continua possível. Para reabrir:
-   `update public.app_settings set value = 'true'::jsonb, updated_at = now() where key = 'whatsapp_teste_aberto';`
+   **O teste de 3 dias do WhatsApp voltou a abrir** (`20261231210000_agentio_contatos_e_teste.sql`).
+   Tinha sido desligado em 19/10/2026 (`20261019130000_desliga_teste_whatsapp.sql`, revisão legal G2:
+   o Agentio no WhatsApp ainda passa pelo Baileys). Com a chave aberta, `request_whatsapp_trial`
+   grava o número e, se o e-mail já está confirmado, ativa o teste na hora. Sem confirmação, fica
+   `solicitado` e a confirmação ativa. Um teste por conta e um por número (`numero_em_uso`).
+   Para fechar de novo: `update public.app_settings set value = 'false'::jsonb, updated_at = now() where key = 'whatsapp_teste_aberto';`
+   Conta autenticada lê só `hermes_numero` e `hermes_telegram` em `app_settings`; as outras chaves continuam só para admin.
 7. No `/crm/`, "Ativar 3 dias" chama `activate_whatsapp_trial(lead_id, 3)` (vale para quem pediu e para
    quem só deixou telefone no cadastro). Trocar o seletor para "Ativo" tem o mesmo efeito: o período
    começa na hora e dura `hermes_trial_dias`.
